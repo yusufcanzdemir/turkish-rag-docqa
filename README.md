@@ -7,12 +7,12 @@ This capstone project develops a Retrieval-Augmented Generation (RAG) assistant 
 
 ## Status
 
-✅ **Phase 0 – Environment and repository skeleton** (done) · next: Phase 1
+✅ **Phase 1 – Data collection and PDF parsing** (done) · next: Phase 2
 
 | Phase | Description                               | Status      |
 |-------|-------------------------------------------|-------------|
 | 0     | Environment and repository skeleton       | Done        |
-| 1     | Data collection and PDF parsing           | Planned     |
+| 1     | Data collection and PDF parsing           | Done        |
 | 2     | Chunking (baseline)                       | Planned     |
 | 3     | Embedding and indexing                    | Planned     |
 | 4     | Dense retrieval and answer generation     | Planned     |
@@ -35,6 +35,7 @@ This capstone project develops a Retrieval-Augmented Generation (RAG) assistant 
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
+pip install -e .
 ```
 
 ```bash
@@ -42,12 +43,21 @@ pip install -r requirements.txt
 python3.11 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+pip install -e .
 ```
 
 Pull the default local LLM (requires a running Ollama server):
 
 ```bash
 ollama pull qwen3.5:4b
+```
+
+## Usage
+
+```bash
+# 1. Put the source PDFs into data/raw/ (see data/README.md)
+# 2. Parse and clean them into data/processed/pages/*.jsonl
+python scripts/ingest.py --config configs/baseline.yaml
 ```
 
 ## Development
@@ -61,6 +71,8 @@ pytest                # run tests
 ## Project structure
 
 ```
+configs/             # YAML experiment configs
+scripts/             # CLI entry points (inspect_pdfs, ingest)
 src/rag_assistant/   # Core library (ingestion, chunking, retrieval, generation, ...)
 tests/               # Unit tests
 data/                # Documents (not committed) and evaluation set, see data/README.md
