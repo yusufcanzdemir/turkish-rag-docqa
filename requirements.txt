@@ -1,0 +1,5 @@
+# Pinned dependencies. Runtime libraries are added phase by phase.
+
+# --- Development tools ---
+ruff==0.17.0
+pytest==9.1.1
