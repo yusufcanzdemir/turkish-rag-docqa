@@ -1,2 +1,6 @@
 # turkish-rag-docqa
 A Turkish question-answering assistant over institutional documents, built with Retrieval-Augmented Generation. Every answer is grounded in and cited to its source, and the assistant explicitly says when it doesn’t know. Includes a systematic comparison of RAG configurations using open-source LLMs.
+
+---
+This capstone project develops a Retrieval-Augmented Generation (RAG) assistant that answers Turkish questions over institutional document collections, using publicly available ÖSYM documents (exam guides, regulations, and university placement guides) as a case study. Each answer is linked to the exact source document and page it was derived from, and the system explicitly abstains when the answer is not found in the documents. Beyond building the assistant, the project systematically compares RAG configurations (chunking strategies, Turkish embedding models, vector databases, sparse and dense retrieval combined through hybrid search, and cross-encoder re-ranking) using open-source language models. Configurations are evaluated on answer accuracy, citation consistency, hallucination rate, and response latency, and the best-performing combination powers the final question-answering interface.
+---
