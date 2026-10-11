@@ -1,5 +1,11 @@
 # Pinned dependencies. Runtime libraries are added phase by phase.
 
+# --- PDF parsing ---
+pymupdf==1.28.2
+
+# --- Config ---
+pyyaml==6.0.3
+
 # --- Development tools ---
 ruff==0.17.0
 pytest==9.1.1

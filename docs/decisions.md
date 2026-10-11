@@ -53,3 +53,16 @@ the embedding and re-ranker models. A smoke test showed that with thinking enabl
 whole 4096-token context reasoning and never produced an answer (~2m20s). With thinking disabled the same
 question was answered in ~2.2s (~70 tokens/s). Without retrieved context the answers contained factual
 errors (wrong expansion of the acronym "ÖSYM", invented exams), which motivates grounding answers in documents.
+
+---
+
+## D-005: Citations use the physical PDF page number
+
+**Date:** 2026-10-12
+
+**Decision:** The `page` metadata of every chunk is the 1-based physical page index in the PDF
+(the number a PDF viewer shows), not the number printed on the page.
+
+**Why:** Printed numbers are missing on cover/contents pages and are offset from the physical page
+(e.g. physical page 6 of the YDS/2 guide is printed as "3"). The physical index is unambiguous and lets
+the UI open the PDF directly at the cited page (`file.pdf#page=6`).
