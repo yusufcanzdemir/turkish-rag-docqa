@@ -4,3 +4,69 @@ A Turkish question-answering assistant over institutional documents, built with 
 ---
 This capstone project develops a Retrieval-Augmented Generation (RAG) assistant that answers Turkish questions over institutional document collections, using publicly available ÖSYM documents (exam guides, regulations, and university placement guides) as a case study. Each answer is linked to the exact source document and page it was derived from, and the system explicitly abstains when the answer is not found in the documents. Beyond building the assistant, the project systematically compares RAG configurations (chunking strategies, Turkish embedding models, vector databases, sparse and dense retrieval combined through hybrid search, and cross-encoder re-ranking) using open-source language models. Configurations are evaluated on answer accuracy, citation consistency, hallucination rate, and response latency, and the best-performing combination powers the final question-answering interface.
 ---
+
+## Status
+
+✅ **Phase 0 – Environment and repository skeleton** (done) · next: Phase 1
+
+| Phase | Description                               | Status      |
+|-------|-------------------------------------------|-------------|
+| 0     | Environment and repository skeleton       | Done        |
+| 1     | Data collection and PDF parsing           | Planned     |
+| 2     | Chunking (baseline)                       | Planned     |
+| 3     | Embedding and indexing                    | Planned     |
+| 4     | Dense retrieval and answer generation     | Planned     |
+| 5     | Streamlit interface                       | Planned     |
+| 6     | Evaluation framework                      | Planned     |
+| 7     | BM25 and hybrid search                    | Planned     |
+| 8     | Re-ranking                                | Planned     |
+| 9     | Experiment matrix                         | Planned     |
+| 10    | Analysis and final release                | Planned     |
+
+## Requirements
+
+- Python 3.11+
+- [Ollama](https://ollama.com/) for running open-source LLMs locally
+
+## Setup
+
+```powershell
+# Windows (PowerShell)
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+```bash
+# Linux / macOS
+python3.11 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+Pull the default local LLM (requires a running Ollama server):
+
+```bash
+ollama pull qwen3.5:4b
+```
+
+## Development
+
+```bash
+ruff check .          # lint
+ruff format .         # format
+pytest                # run tests
+```
+
+## Project structure
+
+```
+src/rag_assistant/   # Core library (ingestion, chunking, retrieval, generation, ...)
+tests/               # Unit tests
+data/                # Documents (not committed) and evaluation set, see data/README.md
+docs/                # Design decisions, architecture and experiment log
+```
+
+## License
+
+Code is released under the [MIT License](LICENSE). ÖSYM documents are not included and remain the property of ÖSYM.
