@@ -20,6 +20,7 @@ from rag_assistant.ingestion.cleaning import (
     remove_repeated_margin_lines,
 )
 from rag_assistant.ingestion.sources import SourceInfo, load_sources
+from rag_assistant.ingestion.tables import TableFilter, merge_tables
 from rag_assistant.utils.config import load_config
 from rag_assistant.utils.logging import setup_logging
 
@@ -40,7 +41,11 @@ def main() -> None:
     out_dir = Path(paths["processed_dir"]) / "pages"
     out_dir.mkdir(parents=True, exist_ok=True)
     sources = load_sources(Path(paths["sources_file"]))
-    pdf_parser = build_parser(ing["parser"])
+    table_cfg = ing["tables"]
+    pdf_parser = build_parser(ing["parser"], extract_tables=table_cfg["enabled"])
+    table_filter = TableFilter(
+        max_cols=table_cfg["max_cols"], max_duplicate_ratio=table_cfg["max_duplicate_ratio"]
+    )
 
     pdfs = sorted(raw_dir.glob("*.pdf"))
     logger.info("Found %d PDFs in %s (parser=%s)", len(pdfs), raw_dir, ing["parser"])
@@ -58,6 +63,13 @@ def main() -> None:
         )
         removed = before - sum(len(p.lines) for p in raw_pages)
 
+        accepted = rejected = 0
+        if table_cfg["enabled"]:
+            merged = [merge_tables(p, table_filter) for p in raw_pages]
+            raw_pages = [page for page, _, _ in merged]
+            accepted = sum(a for _, a, _ in merged)
+            rejected = sum(r for _, _, r in merged)
+
         pages = [
             PageText(
                 source=pdf.name,
@@ -74,7 +86,13 @@ def main() -> None:
                 f.write(json.dumps(asdict(page), ensure_ascii=False) + "\n")
 
         logger.info(
-            "%s: %d pages, %d margin lines removed -> %s", pdf.name, len(pages), removed, out_path
+            "%s: %d pages, %d margin lines removed, tables %d accepted / %d rejected -> %s",
+            pdf.name,
+            len(pages),
+            removed,
+            accepted,
+            rejected,
+            out_path,
         )
 
 

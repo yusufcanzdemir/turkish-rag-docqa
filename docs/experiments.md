@@ -1,0 +1,57 @@
+# Experiments and Findings
+
+Log of experiments and observations, newest phase last.
+
+---
+
+## Phase 1: PDF extraction observations (2026-10-12)
+
+**Corpus:** 5 ÖSYM PDFs, 312 pages (YKS, ALES, YDS/2, YÖK-YKDS guides and the list of application
+centres). All pages contain a text layer, so no OCR is needed.
+
+### Text
+
+| Observation | Example | Handling |
+|---|---|---|
+| Embedded PDF titles are leftovers from Word templates | "PROTOKOL", "2008" | Titles/years come from `data/sources.yaml` |
+| Extraction order ≠ visual order | Footer page number is extracted before the body | `get_text(sort=True)` + position-based cleaning |
+| Running headers on some documents only | "2026-YDS/2" on 29/31 pages, none in YKS | Remove margin lines repeated on ≥ 50% of pages |
+| Printed page number ≠ physical page | YDS/2 physical p.6 is printed "3" | Cite physical page (D-005) |
+| Section numbers split from their titles | `"2.1. \nBAŞVURU KOŞULLARI"` | Re-attach numbering tokens (`2.1.`, `a)`) |
+| Bullets extracted as Private Use Area chars | `` | Map U+F000–U+F0FF to `•` |
+
+**Bug found:** the first margin-cleaning rule also removed numeric table cells near the page edge
+(YKS p.16 exam-centre codes "231", "453" share the key `#` with page numbers). Fixed by removing only
+the occurrence closest to the page edge per page (regression test added).
+
+### Tables
+
+`page.find_tables()` was compared with plain text on representative pages:
+
+| Type | Example | `find_tables()` | Plain text |
+|---|---|---|---|
+| Real grid table | ALES p.26 score weights, p.38 banks; application centres | ✅ Correct rows/columns | ❌ Row–column link lost (`Halkbank ✓ ✓ ✓ –`) |
+| Multi-column list | YKS p.16 "Liste 1. Sınav Merkezleri" (3 code/name pairs side by side) | ❌ 20 columns, each cell repeated 3–5× | ✅ Code and name stay adjacent |
+| False positive | ALES p.19 framed bullet list, p.37 application form | ❌ Text duplicated across columns | ✅ |
+
+Tables are therefore accepted only if they pass simple quality checks (D-006). Result with the
+baseline thresholds:
+
+| Document | Accepted | Rejected |
+|---|---|---|
+| YKS guide | 85 | 39 |
+| ALES guide | 2 (p.26, p.38) | 6 (p.19 ×5, p.37) |
+| YDS/2 guide | 1 | 4 |
+| YÖK-YKDS guide | 0 | 1 |
+| Application centres | 76 | 0 |
+
+### Known issues (open)
+
+- **Vertically merged cells** come out as `None`; they are filled from the row above so each row is
+  self-contained. Horizontally merged cells cannot be told apart and may be filled wrongly.
+- **Tables spanning several pages** (e.g. YKS "Tablo 4 A") are handled page by page, not merged.
+- **Sample answer sheets** (YKS p.27–29) produce long runs of single digits ("0 0 0 …") and a
+  meaningless 2-column "table". To be filtered later (low-information chunks).
+- `find_tables()` makes ingestion slower (~1 min for 312 pages instead of a few seconds); it can be
+  switched off with `ingestion.tables.enabled: false`.
+- Alternative parsers (pdfplumber, `pymupdf_layout`) are left for the Phase 9 parser comparison.

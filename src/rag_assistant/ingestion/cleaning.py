@@ -3,6 +3,7 @@
 import re
 import unicodedata
 from collections import Counter
+from dataclasses import replace
 
 from rag_assistant.ingestion.base import Line, RawPage
 
@@ -75,7 +76,7 @@ def remove_repeated_margin_lines(
                 to_remove[key] = ln
         removed_ids = {id(ln) for ln in to_remove.values()}
         lines = [ln for ln in page.lines if id(ln) not in removed_ids]
-        cleaned.append(RawPage(page=page.page, height=page.height, lines=lines))
+        cleaned.append(replace(page, lines=lines))
     return cleaned
 
 

@@ -66,3 +66,19 @@ errors (wrong expansion of the acronym "ÖSYM", invented exams), which motivates
 **Why:** Printed numbers are missing on cover/contents pages and are offset from the physical page
 (e.g. physical page 6 of the YDS/2 guide is printed as "3"). The physical index is unambiguous and lets
 the UI open the PDF directly at the cited page (`file.pdf#page=6`).
+
+---
+
+## D-006: Tables rendered as Markdown only when they pass quality checks
+
+**Date:** 2026-10-12
+
+**Decision:** Tables detected by PyMuPDF `find_tables()` replace the plain-text lines in their area with
+a Markdown table, but only if they have at least 2 rows and 2–8 columns, a fully filled header row,
+and at most 30% of textual cells repeating their left neighbour. Otherwise the plain text is kept.
+Vertically merged cells are filled from the row above. All thresholds live in `configs/*.yaml`.
+
+**Why:** On real grid tables Markdown keeps the row–column relation that plain text loses
+(needed for questions such as "the weight of the verbal test in the ALES equal-weight score").
+But `find_tables()` also fires on multi-column lists and framed text, where it duplicates cells
+and is worse than plain text. See `docs/experiments.md`, Phase 1.

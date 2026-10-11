@@ -9,3 +9,7 @@ ingestion:
   parser: pymupdf            # see rag_assistant.ingestion.PARSERS
   margin_band_ratio: 0.08    # top/bottom band (fraction of page height) checked for headers/footers
   min_repeat_ratio: 0.5      # a margin line repeated on >= this fraction of pages is removed
+  tables:
+    enabled: true            # detect tables and render trusted ones as Markdown
+    max_cols: 8              # wider "tables" are usually multi-column lists
+    max_duplicate_ratio: 0.3 # share of textual cells repeating their left neighbour
