@@ -82,3 +82,29 @@ Vertically merged cells are filled from the row above. All thresholds live in `c
 (needed for questions such as "the weight of the verbal test in the ALES equal-weight score").
 But `find_tables()` also fires on multi-column lists and framed text, where it duplicates cells
 and is worse than plain text. See `docs/experiments.md`, Phase 1.
+
+---
+
+## D-007: Baseline chunking: fixed size with overlap, per page, section from TOC
+
+**Date:** 2026-10-12
+
+**Decision:** Pages are split into chunks of at most 1000 characters with ~200 characters of overlap,
+breaking at the last paragraph break, line break or space in the second half of the window.
+Chunks never span pages. Each chunk is labelled with the section that covers most of it
+(last heading before its midpoint). A numbered line counts as a heading only if the document's
+table of contents lists the same number with a matching title; appendix titles ("TABLO 3A ...")
+also start a section. Chunks whose share of real words is below 0.3 are dropped.
+
+**Why:**
+- Per-page chunks keep page citations exact (D-005); the cost is that paragraphs crossing a page
+  break are split.
+- 1000 characters is expected to stay below the 512-token limit of E5-style encoders; this is an
+  estimate to be measured with the real tokenizer in Phase 3.
+- Numbered lines are ambiguous ("4. BABA ADI:" on a form, "1. Adaylar ..." in a list); matching
+  against the TOC removes these false positives. Without appendix titles, the last numbered
+  section ("9") was carried over ~100 appendix pages of the YKS guide.
+- A letter-share filter did not catch sample answer sheets ("A B C D E 17 17"); the word-share
+  filter separates them cleanly (≤ 0.23 vs ≥ 0.50 for all other chunks).
+- Gold sources in the evaluation set will be (document, page), not chunk ids, because chunk ids
+  change with the chunking config.

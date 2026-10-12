@@ -1,0 +1,21 @@
+# Baseline configuration. Experiments copy this file and change single values.
+
+paths:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  sources_file: data/sources.yaml
+
+ingestion:
+  parser: pymupdf            # see rag_assistant.ingestion.PARSERS
+  margin_band_ratio: 0.08    # top/bottom band (fraction of page height) checked for headers/footers
+  min_repeat_ratio: 0.5      # a margin line repeated on >= this fraction of pages is removed
+  tables:
+    enabled: true            # detect tables and render trusted ones as Markdown
+    max_cols: 8              # wider "tables" are usually multi-column lists
+    max_duplicate_ratio: 0.3 # share of textual cells repeating their left neighbour
+
+chunking:
+  strategy: fixed_size       # see rag_assistant.chunking.CHUNKERS
+  chunk_size: 500           # max characters per chunk (chunks never span pages)
+  overlap: 100               # characters shared by consecutive chunks
+  min_word_ratio: 0.3        # drop chunks with fewer real words (e.g. sample answer sheets)
