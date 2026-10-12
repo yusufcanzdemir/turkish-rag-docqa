@@ -55,3 +55,33 @@ baseline thresholds:
 - `find_tables()` makes ingestion slower (~1 min for 312 pages instead of a few seconds); it can be
   switched off with `ingestion.tables.enabled: false`.
 - Alternative parsers (pdfplumber, `pymupdf_layout`) are left for the Phase 9 parser comparison.
+
+---
+
+## Phase 2: Baseline chunking (2026-10-12)
+
+Config: `configs/baseline.yaml` (`fixed_size`, 1000 chars, overlap 200, `min_word_ratio` 0.3).
+
+| Metric | Value |
+|---|---|
+| Chunks | 1640 |
+| Chunk length (chars) | median 909, min 72, max 999 |
+| Chunks with a section label | 70% (the YÖK-YKDS guide and the application-centre list have no numbered sections) |
+| Dropped as low-information | 15 (all from the YKS sample answer sheets, p.27–29) |
+
+### Observations
+
+- **Section detection** needed three iterations, each driven by real data:
+  1. Upper-case rule → false positives on form fields ("4. BABA ADI:"). Replaced by TOC matching.
+  2. Wrapped TOC entries without dot leaders were detected as headings on the TOC page (ALES p.3).
+     Pages with ≥ 3 TOC lines are now skipped.
+  3. Section "9" was carried over the whole YKS appendix (p.49–146). Appendix table/list titles
+     are now headings ("Tablo 3A", "Tablo 7B").
+- Using the section active at the **chunk start** labelled chunks that begin with a parent heading
+  ("2. BAŞVURU" followed by "2.1. BAŞVURU KOŞULLARI") with the parent; the **midpoint** rule fixes this.
+- A table can still be split across two chunks; rows stay intact because breaks happen at line ends,
+  and merged cells were filled in Phase 1, so each row remains self-contained. The header row is
+  only in the first part.
+- Pages with two short tables (YKS p.51, Tablo 1C and 1D) get one label only (the one before the midpoint).
+- Table-of-contents pages are kept as chunks; they may be retrieved for broad questions and should be
+  watched in the Phase 6 evaluation.

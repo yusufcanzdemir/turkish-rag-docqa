@@ -7,13 +7,13 @@ This capstone project develops a Retrieval-Augmented Generation (RAG) assistant 
 
 ## Status
 
-✅ **Phase 1 – Data collection and PDF parsing** (done) · next: Phase 2
+✅ **Phase 2 – Chunking (baseline)** (done) · next: Phase 3
 
 | Phase | Description                               | Status      |
 |-------|-------------------------------------------|-------------|
 | 0     | Environment and repository skeleton       | Done        |
 | 1     | Data collection and PDF parsing           | Done        |
-| 2     | Chunking (baseline)                       | Planned     |
+| 2     | Chunking (baseline)                       | Done        |
 | 3     | Embedding and indexing                    | Planned     |
 | 4     | Dense retrieval and answer generation     | Planned     |
 | 5     | Streamlit interface                       | Planned     |
@@ -58,6 +58,8 @@ ollama pull qwen3.5:4b
 # 1. Put the source PDFs into data/raw/ (see data/README.md)
 # 2. Parse and clean them into data/processed/pages/*.jsonl
 python scripts/ingest.py --config configs/baseline.yaml
+# 3. Split the pages into chunks with citation metadata -> data/processed/chunks/baseline.jsonl
+python scripts/build_chunks.py --config configs/baseline.yaml
 ```
 
 ## Development
@@ -72,7 +74,7 @@ pytest                # run tests
 
 ```
 configs/             # YAML experiment configs
-scripts/             # CLI entry points (inspect_pdfs, ingest)
+scripts/             # CLI entry points (inspect_pdfs, ingest, build_chunks)
 src/rag_assistant/   # Core library (ingestion, chunking, retrieval, generation, ...)
 tests/               # Unit tests
 data/                # Documents (not committed) and evaluation set, see data/README.md
