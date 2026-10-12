@@ -85,3 +85,41 @@ Config: `configs/baseline.yaml` (`fixed_size`, 1000 chars, overlap 200, `min_wor
 - Pages with two short tables (YKS p.51, Tablo 1C and 1D) get one label only (the one before the midpoint).
 - Table-of-contents pages are kept as chunks; they may be retrieved for broad questions and should be
   watched in the Phase 6 evaluation.
+
+---
+
+## Phase 3: Embedding sanity check (2026-10-12)
+
+Four hand-written questions against all 1640 baseline chunks, `multilingual-e5-large`, cosine similarity:
+
+| Question | Top-1 result | Correct? |
+|---|---|---|
+| ALES eşit ağırlık puanında sözel testin ağırlığı kaç? | ALES p.26, §3.9 (chunk with the weight table) | ✅ |
+| Sınav ücretini hangi bankalara yatırabilirim? | ALES p.38 bank table (YDS/2 p.30 second) | ✅ |
+| Sınava girerken yanımda hangi kimlik belgeleri olmalı? | YDS/2 p.16, §3.1 | ✅ |
+| Kozan'daki ÖSYM başvuru merkezinin adresi nedir? | Generic "başvuru merkezi" text (YKS p.2) | ❌ The application-centre table is not in the top 3 |
+
+Observations:
+- Dense retrieval finds the right topic even without shared wording, but fails on an exact lookup of a
+  named entity ("Kozan") inside a large table. This is the expected weakness that BM25 / hybrid search
+  (Phase 7) should address.
+- Scores are compressed into a narrow band (0.84–0.91), as the model card warns (temperature 0.01).
+  The failed query's best score (0.843) is lower than the successful ones (0.89–0.91), which hints that
+  a score threshold for "I don't know" (Phase 4) is possible but must be calibrated on the evaluation set.
+- With vs. without the E5 prefixes, the top-3 results were identical for these 4 queries and scores
+  differed by < 0.01. Four queries are not enough to measure the effect; it will be an ablation in Phase 9.
+
+### Index build (baseline)
+
+- 1640 chunks embedded in 23.4 s (70 chunks/s, fp16, batch 32) and stored in Chroma in ~3 s.
+- A single search from the command line takes ~0.7 s including the first CUDA call.
+
+### Known issues (open)
+
+- **Section labels at the end of documents:** pages after the last numbered section inherit it,
+  e.g. the ALES bank table (p.38) is labelled "§4.5.4 GEÇİCİ ENGELİ OLAN ADAYLAR". Same mechanism as
+  the YKS appendix problem fixed in Phase 2, but these back-matter pages have no "Tablo" title.
+- **Near-duplicate content across documents:** every guide contains its own bank table and similar
+  rules. "Sınav ücretini hangi bankalara yatırabilirim?" returns ALES, YDS/2 and YKS versions with
+  almost equal scores. Answers must say which exam they refer to; questions without an exam name are
+  ambiguous and should be part of the evaluation set (Phase 6).

@@ -7,14 +7,14 @@ This capstone project develops a Retrieval-Augmented Generation (RAG) assistant 
 
 ## Status
 
-✅ **Phase 2 – Chunking (baseline)** (done) · next: Phase 3
+✅ **Phase 3 – Embedding and indexing** (done) · next: Phase 4
 
 | Phase | Description                               | Status      |
 |-------|-------------------------------------------|-------------|
 | 0     | Environment and repository skeleton       | Done        |
 | 1     | Data collection and PDF parsing           | Done        |
 | 2     | Chunking (baseline)                       | Done        |
-| 3     | Embedding and indexing                    | Planned     |
+| 3     | Embedding and indexing                    | Done        |
 | 4     | Dense retrieval and answer generation     | Planned     |
 | 5     | Streamlit interface                       | Planned     |
 | 6     | Evaluation framework                      | Planned     |
@@ -34,6 +34,8 @@ This capstone project develops a Retrieval-Augmented Generation (RAG) assistant 
 # Windows (PowerShell)
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
+# PyTorch with CUDA first (pick the CUDA build matching your GPU/driver; cu130 for RTX 50xx)
+pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cu130
 pip install -r requirements.txt
 pip install -e .
 ```
@@ -42,6 +44,7 @@ pip install -e .
 # Linux / macOS
 python3.11 -m venv .venv
 source .venv/bin/activate
+pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cu130   # or the CPU build
 pip install -r requirements.txt
 pip install -e .
 ```
@@ -60,6 +63,10 @@ ollama pull qwen3.5:4b
 python scripts/ingest.py --config configs/baseline.yaml
 # 3. Split the pages into chunks with citation metadata -> data/processed/chunks/baseline.jsonl
 python scripts/build_chunks.py --config configs/baseline.yaml
+# 4. Embed the chunks and build the vector index -> indexes/chroma
+python scripts/build_index.py --config configs/baseline.yaml
+# 5. Search the index (retrieval only, no LLM yet); omit the question for interactive mode
+python scripts/search.py "Sınav ücretini hangi bankalara yatırabilirim?" -k 5
 ```
 
 ## Development
@@ -74,7 +81,7 @@ pytest                # run tests
 
 ```
 configs/             # YAML experiment configs
-scripts/             # CLI entry points (inspect_pdfs, ingest, build_chunks)
+scripts/             # CLI entry points (ingest, build_chunks, build_index, search, ...)
 src/rag_assistant/   # Core library (ingestion, chunking, retrieval, generation, ...)
 tests/               # Unit tests
 data/                # Documents (not committed) and evaluation set, see data/README.md

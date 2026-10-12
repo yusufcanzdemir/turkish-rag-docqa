@@ -19,3 +19,16 @@ chunking:
   chunk_size: 1000           # max characters per chunk (chunks never span pages)
   overlap: 200               # characters shared by consecutive chunks
   min_word_ratio: 0.3        # drop chunks with fewer real words (e.g. sample answer sheets)
+
+embedding:
+  backend: sentence_transformers   # see rag_assistant.embedding.EMBEDDERS
+  model_name: intfloat/multilingual-e5-large
+  query_prefix: "query: "          # required by E5 (model card)
+  passage_prefix: "passage: "
+  device: auto                     # cuda if available
+  batch_size: 32
+  fp16: true                       # half precision on CUDA (3.3x faster, same vectors)
+
+vectorstore:
+  backend: chroma                  # see rag_assistant.vectorstore.VECTOR_STORES
+  path: indexes/chroma             # one collection per config name (git-ignored)

@@ -1,0 +1,104 @@
+"""Vector store backed by a persistent local Chroma database."""
+
+import logging
+from dataclasses import asdict
+from pathlib import Path
+from typing import Any
+
+import chromadb
+import numpy as np
+from chromadb.config import Settings
+
+from rag_assistant.chunking.base import Chunk
+from rag_assistant.vectorstore.base import SearchResult
+
+logger = logging.getLogger(__name__)
+
+# Chunk fields stored as Chroma metadata (chunk_id is the record id, text the document).
+_METADATA_FIELDS = ("source", "title", "year", "page", "section", "section_title")
+
+
+def _to_metadata(chunk: Chunk) -> dict[str, Any]:
+    # Chroma rejects None values, so missing fields are left out and restored on read.
+    values = asdict(chunk)
+    return {key: values[key] for key in _METADATA_FIELDS if values[key] is not None}
+
+
+def _to_chunk(chunk_id: str, text: str, metadata: dict[str, Any]) -> Chunk:
+    return Chunk(chunk_id=chunk_id, text=text, **{k: metadata.get(k) for k in _METADATA_FIELDS})
+
+
+class ChromaStore:
+    """Store chunk embeddings in a Chroma collection using cosine distance.
+
+    Embeddings are computed by our own embedder, so Chroma's built-in embedding
+    function is disabled.
+
+    Args:
+        path: Folder of the persistent database.
+        collection: Collection name (3-512 chars of ``[a-zA-Z0-9._-]``); one per config.
+    """
+
+    def __init__(self, path: str | Path, collection: str) -> None:
+        """Open (or create) the database and the collection."""
+        self.path = Path(path)
+        self.collection_name = collection
+        # Telemetry off: nothing about the local index is sent anywhere.
+        self.client = chromadb.PersistentClient(
+            path=str(self.path), settings=Settings(anonymized_telemetry=False)
+        )
+        self.collection = self._get_or_create()
+
+    def _get_or_create(self, metadata: dict[str, str] | None = None) -> Any:
+        return self.client.get_or_create_collection(
+            self.collection_name,
+            configuration={"hnsw": {"space": "cosine"}},
+            metadata=metadata,
+            embedding_function=None,
+        )
+
+    def reset(self, metadata: dict[str, str] | None = None) -> None:
+        """Delete all stored vectors and start an empty index."""
+        if self.collection_name in [c.name for c in self.client.list_collections()]:
+            self.client.delete_collection(self.collection_name)
+        self.collection = self._get_or_create(metadata)
+
+    def add(self, chunks: list[Chunk], embeddings: np.ndarray) -> None:
+        """Store chunks with their embeddings in batches."""
+        if len(chunks) != len(embeddings):
+            raise ValueError(f"{len(chunks)} chunks but {len(embeddings)} embeddings")
+        batch = self.client.get_max_batch_size()
+        for start in range(0, len(chunks), batch):
+            part = chunks[start : start + batch]
+            self.collection.add(
+                ids=[c.chunk_id for c in part],
+                embeddings=embeddings[start : start + batch],
+                documents=[c.text for c in part],
+                metadatas=[_to_metadata(c) for c in part],
+            )
+
+    def search(self, query_embedding: np.ndarray, k: int) -> list[SearchResult]:
+        """Return the k most similar chunks, best first."""
+        result = self.collection.query(
+            query_embeddings=[query_embedding],
+            n_results=k,
+            include=["documents", "metadatas", "distances"],
+        )
+        return [
+            SearchResult(chunk=_to_chunk(cid, text, meta), score=1.0 - distance)
+            for cid, text, meta, distance in zip(
+                result["ids"][0],
+                result["documents"][0],
+                result["metadatas"][0],
+                result["distances"][0],
+                strict=True,
+            )
+        ]
+
+    def count(self) -> int:
+        """Number of stored chunks."""
+        return self.collection.count()
+
+    def index_metadata(self) -> dict[str, str]:
+        """Index-level information stored by ``reset``."""
+        return dict(self.collection.metadata or {})
