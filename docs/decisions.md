@@ -146,3 +146,45 @@ an index depends on (embedding model, passage prefix, chunks file) are stored as
 let several configs (e.g. `baseline`, `small_chunks`) coexist for experiments. Storing the index
 signature prevents silently querying vectors produced by a different model or prefix — that would
 return plausible but wrong results without any error.
+
+---
+
+## D-010: Answer generation via the Ollama REST API with a Turkish grounding prompt
+
+**Date:** 2026-10-12
+
+**Decision:** The LLM is called through `POST /api/chat` with `httpx` (no `ollama` Python package),
+non-streaming, `think: false`, `temperature: 0`, `seed: 42`, `num_ctx: 8192`, `num_predict: 512`,
+`keep_alive: 30m`. Retrieved chunks are numbered `[1]..[k]` with a source label (document, page,
+section); the Turkish system prompt requires citations after every statement, naming the exam,
+not generalising rules that belong to another programme, and answering exactly
+"Bu bilgi dokümanlarda yer almıyor." when the context is insufficient. Citation markers are
+parsed and mapped back to chunks; markers pointing to no chunk are reported. Answers cut off by
+`num_predict` are flagged via `done_reason == "length"`.
+
+**Why:** The documentation of the Python package did not cover `think` or the sampling options,
+while the REST fields were verified against the running server (0.32.14). Deterministic settings
+make experiment runs reproducible. The prompt is Turkish because both the documents and the
+expected answers are Turkish; it is data, not code, so the English-only rule for code does not apply.
+`keep_alive` avoids an ~8 s model reload after the server's default 5-minute idle timeout.
+
+---
+
+## D-011: Two-layer abstention — conservative score threshold, paraphrase-aware LLM check
+
+**Date:** 2026-10-12
+
+**Decision:** Layer 1 skips the LLM when the best retrieval score is below **0.80**. Layer 2 relies on
+the prompt ("write only and exactly: Bu bilgi dokümanlarda yer almıyor.") and on a detector that also
+accepts paraphrases: the answer counts as an abstention if it contains the exact sentence or if its
+first sentence mentions the documents/context together with a negation ("yer almamaktadır",
+"bulunmamaktadır", "belirtilmemiş", ...). Abstentions are always shown as the exact sentence.
+
+**Why:** In a 15-question experiment (8 answerable, 7 unanswerable) the top-1 scores overlap:
+answerable 0.843–0.909, unanswerable 0.787–0.871 (e.g. "KPSS 2026 başvuruları" scored 0.871, higher
+than the answerable "TYT'de hangi testler var?" at 0.863). A score threshold alone cannot separate
+near-miss questions, so it is set low enough to only catch clearly off-topic questions (the weather
+question, 0.787) without risking answerable ones. The LLM, on the other hand, recognised all 7
+unanswerable questions, but initially used the exact sentence only 2 times out of 7; with a stricter
+prompt and the paraphrase detector all 7 were detected. The threshold will be re-calibrated on the
+Phase 6 evaluation set.

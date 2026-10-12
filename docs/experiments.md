@@ -123,3 +123,46 @@ Observations:
   rules. "Sınav ücretini hangi bankalara yatırabilirim?" returns ALES, YDS/2 and YKS versions with
   almost equal scores. Answers must say which exam they refer to; questions without an exam name are
   ambiguous and should be part of the evaluation set (Phase 6).
+
+---
+
+## Phase 4: First generated answers (2026-10-12)
+
+`qwen3.5:4b`, top-5 dense retrieval, no score threshold. Warm timings: retrieval 0.05–0.6 s,
+generation 3–6 s; ~1700–2000 prompt tokens. Both models fit on the GPU (`ollama ps`: 100% GPU,
+context 8192).
+
+| Question | Result | Problem type |
+|---|---|---|
+| ALES eşit ağırlık puanında sözel testin ağırlığı kaç? | ✅ "0,50 [1]", ALES p.26 | After the prompt change the model added an uncited explanation ("eşit performans göstermesini hedefler") — mild hallucination |
+| Sınav ücretini hangi bankalara yatırabilirim? | ⚠️ YKS banks listed, but claims the ALES/YDS bank list is "not specified" | **Retrieval/chunking:** the ALES table is in chunk `p038-c01`; only the heading + intro (`c00`) was retrieved |
+| YKS'ye başvurmak için hangi şartlar gerekiyor? | ❌ Lists criminal-record and guarantor conditions from p.140 as general YKS requirements | **Wrong context:** p.140 lists requirements of a specific programme in the appendix; the answer is cited but misleading |
+
+A second version of the prompt (rules against generalising other programmes' rules and against
+claiming "the guide does not contain X"; max 6–8 sentences) removed the truncation (512 → ~300 tokens)
+but did **not** fix the two content errors. Conclusions:
+
+- The cited-but-wrong answer is the most dangerous failure: citations make it look trustworthy.
+  The evaluation must check **citation faithfulness**, not only whether a citation exists.
+- Both content errors originate in retrieval (missing chunk, misleading chunk). Expected remedies:
+  re-ranking (Phase 8), structure-aware chunking that keeps a heading with its table (Phase 9) and
+  larger LLMs (Phase 9).
+- Further prompt tuning on three questions would overfit; it waits for the evaluation set (Phase 6).
+
+### Abstention experiment (2026-10-12)
+
+8 answerable questions (answer verified in the documents) and 7 unanswerable ones that look related:
+past statistics and previous years (the corpus only contains 2026 guides), other exams/universities
+and one off-topic question. No score threshold, so every question reached the LLM.
+
+| | Top-1 score range | Run 1: exact-sentence detector | Run 2: stricter prompt + paraphrase detector |
+|---|---|---|---|
+| Unanswerable (7) | 0.787–0.871 | 2 / 7 detected (the other 5 said "yer almamaktadır" in their own words, with citations) | **7 / 7** abstained |
+| Answerable (8) | 0.843–0.909 | 8 / 8 answered | 7 / 8 answered; "Kozan" abstained |
+
+- The LLM did **not** invent answers for any unanswerable question in either run; the failures in run 1
+  were in our detection, not in the model.
+- "Kozan" is answerable but the application-centre table is never retrieved (Phase 3); abstaining is the
+  honest outcome given the retrieved context. In evaluation this counts as a *false abstention* caused
+  by retrieval.
+- Score distributions overlap, so the layer-1 threshold is conservative (0.80; see D-011).

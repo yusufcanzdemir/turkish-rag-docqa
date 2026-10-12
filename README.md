@@ -7,7 +7,7 @@ This capstone project develops a Retrieval-Augmented Generation (RAG) assistant 
 
 ## Status
 
-✅ **Phase 3 – Embedding and indexing** (done) · next: Phase 4
+✅ **Phase 4 – Dense retrieval and answer generation** (done) · next: Phase 5
 
 | Phase | Description                               | Status      |
 |-------|-------------------------------------------|-------------|
@@ -15,7 +15,7 @@ This capstone project develops a Retrieval-Augmented Generation (RAG) assistant 
 | 1     | Data collection and PDF parsing           | Done        |
 | 2     | Chunking (baseline)                       | Done        |
 | 3     | Embedding and indexing                    | Done        |
-| 4     | Dense retrieval and answer generation     | Planned     |
+| 4     | Dense retrieval and answer generation     | Done        |
 | 5     | Streamlit interface                       | Planned     |
 | 6     | Evaluation framework                      | Planned     |
 | 7     | BM25 and hybrid search                    | Planned     |
@@ -67,6 +67,8 @@ python scripts/build_chunks.py --config configs/baseline.yaml
 python scripts/build_index.py --config configs/baseline.yaml
 # 5. Search the index (retrieval only, no LLM yet); omit the question for interactive mode
 python scripts/search.py "Sınav ücretini hangi bankalara yatırabilirim?" -k 5
+# 6. Ask a question: cited answer from the local LLM (Ollama must be running)
+python scripts/ask.py "ALES eşit ağırlık puanında sözel testin ağırlığı kaç?"
 ```
 
 ## Development
@@ -81,7 +83,7 @@ pytest                # run tests
 
 ```
 configs/             # YAML experiment configs
-scripts/             # CLI entry points (ingest, build_chunks, build_index, search, ...)
+scripts/             # CLI entry points (ingest, build_chunks, build_index, search, ask, ...)
 src/rag_assistant/   # Core library (ingestion, chunking, retrieval, generation, ...)
 tests/               # Unit tests
 data/                # Documents (not committed) and evaluation set, see data/README.md
