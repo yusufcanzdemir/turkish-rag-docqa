@@ -4,6 +4,8 @@ The prompt text is Turkish on purpose: the model should answer in Turkish, and
 instructions in the same language as the documents work more reliably.
 """
 
+from dataclasses import dataclass
+
 from rag_assistant.vectorstore.base import SearchResult
 
 # Exact sentence used for abstention, both by the score threshold and by the LLM.
@@ -48,5 +50,78 @@ def build_messages(question: str, results: list[SearchResult]) -> list[dict[str,
     user = f"Bağlam:\n\n{format_context(results)}\n\nSoru: {question}"
     return [
         {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "user", "content": user},
+    ]
+
+
+# --- follow-up question rewriting ----------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Turn:
+    """One earlier question-answer pair of the conversation."""
+
+    question: str
+    answer: str
+
+
+# Earlier answers are shortened in the rewrite prompt; the topic is usually in the first lines.
+MAX_HISTORY_ANSWER_CHARS = 500
+
+REWRITE_SYSTEM_PROMPT = """Sana bir sohbet geçmişi ve kullanıcının son sorusu verilecek. \
+Görevin, son soruyu sohbet geçmişini görmeyen birinin de anlayabileceği tek başına bir soruya \
+dönüştürmek.
+
+Kurallar:
+1. Yalnızca yeniden yazılmış soruyu yaz. Açıklama, cevap, tırnak işareti veya başlık ekleme.
+2. Son soruda eksik olan bağlamı (sınav adı, adayın durumu, konu) sohbet geçmişinden tamamla.
+3. Son soru zaten tek başına anlaşılıyorsa ya da yeni bir konuya geçiyorsa onu değiştirmeden yaz.
+4. Soruyu ASLA cevaplama. Çıktın her zaman soru işaretiyle biten bir soru olmalı.
+5. Kullanıcı bir metin alıntılamışsa, son sorudaki "bu", "bunu", "burada" gibi ifadeler \
+o metni işaret eder; alıntının konusunu soruya ekle.
+
+Örnek 1 (eksik bağlam tamamlanır):
+Sohbet geçmişi: Kullanıcı: YKS'ye kimler başvurabilir? / Asistan: Lise son sınıflar ve mezunlar...
+Son soru: Başvuru ücreti ne kadar?
+Tek başına soru: YKS başvuru ücreti ne kadar?
+
+Örnek 2 (konu değişti, soru aynen kalır):
+Sohbet geçmişi: Kullanıcı: ALES'te hangi puan türleri var? / Asistan: Sayısal, sözel, eşit...
+Son soru: Sınava giriş belgemi kaybedersem ne yapmalıyım?
+Tek başına soru: Sınava giriş belgemi kaybedersem ne yapmalıyım?
+
+Örnek 3 (zamir çözülür, cevap verilmez):
+Sohbet geçmişi: Kullanıcı: YDS hangi dillerde yapılıyor? / Asistan: Almanca, Arapça, İngilizce...
+Son soru: Bunların sınav süresi ne kadar?
+Tek başına soru: YDS'de dil sınavlarının süresi ne kadar?
+
+Örnek 4 (alıntı kullanılır):
+Alıntılanan metin: Aday Başvuru Formunu eksiksiz doldurmalıdır
+Son soru: Bunu nasıl dolduracağım?
+Tek başına soru: YKS Aday Başvuru Formu nasıl doldurulur?"""
+
+
+def build_rewrite_messages(
+    question: str, history: list[Turn], quote: str | None = None
+) -> list[dict[str, str]]:
+    """Build the chat messages that turn a follow-up into a standalone question.
+
+    Args:
+        question: The user's latest question.
+        history: Earlier turns, oldest first (may be empty if only a quote is given).
+        quote: Text the user selected from an earlier answer and replied to.
+    """
+    lines = []
+    for turn in history:
+        answer = " ".join(turn.answer.split())
+        if len(answer) > MAX_HISTORY_ANSWER_CHARS:
+            answer = answer[:MAX_HISTORY_ANSWER_CHARS] + "…"
+        lines += [f"Kullanıcı: {turn.question}", f"Asistan: {answer}"]
+    user = "Sohbet geçmişi:\n" + ("\n".join(lines) or "(yok)")
+    if quote:
+        user += f"\n\nAlıntılanan metin: {' '.join(quote.split())}"
+    user += f"\n\nSon soru: {question}\n\nTek başına soru:"
+    return [
+        {"role": "system", "content": REWRITE_SYSTEM_PROMPT},
         {"role": "user", "content": user},
     ]

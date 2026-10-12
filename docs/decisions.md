@@ -188,3 +188,53 @@ question, 0.787) without risking answerable ones. The LLM, on the other hand, re
 unanswerable questions, but initially used the exact sentence only 2 times out of 7; with a stricter
 prompt and the paraphrase detector all 7 were detected. The threshold will be re-calibrated on the
 Phase 6 evaluation set.
+
+---
+
+## D-012: FastAPI backend + hand-written web UI instead of Streamlit
+
+**Date:** 2026-10-12
+
+**Decision:** The interface is a FastAPI application (`app/api.py`) exposing `POST /api/ask`,
+`GET /api/health` and `GET /pdf/{file}`, plus a static HTML/CSS/JS page. This deviates from the
+original plan (Streamlit).
+
+**Why:**
+- A JSON API separates the RAG system from its presentation; the evaluation runner (Phase 6) and any
+  future client can use the same endpoint.
+- Streamlit apps share a recognisable default look and limit layout control; a small static page
+  allows a deliberate design (answer next to the cited PDF page) without a frontend framework.
+- Models are loaded once at startup; requests are serialised with a lock because the models share one
+  GPU; LLM errors are returned as HTTP 503 instead of crashing.
+- `/pdf/` serves only files listed in `data/sources.yaml` (no path traversal), inline, so the browser's
+  PDF viewer opens the cited page via `#page=N` (see D-005).
+
+**Cost:** one extra step compared with Streamlit and some HTML/CSS/JS to read and maintain.
+
+---
+
+## D-013: Conversation memory by rewriting follow-up questions
+
+**Date:** 2026-10-12
+
+**Decision:** The client keeps the conversation and sends recent turns with each request
+(`history` in `POST /api/ask`); the server stays stateless. If a question comes with a history,
+the LLM first rewrites it into a standalone question using the last 3 turns (`conversation` section
+of the config); this standalone question is used for both retrieval and answer generation and is
+shown in the UI ("şöyle anladım: …"). The rewrite prompt contains three examples (context completion,
+topic switch, pronoun resolution), and a rewrite that does not end with "?" is discarded in favour of
+the original question.
+
+**Why:** The retriever only sees the question text, so passing the history to the answer prompt alone
+would still retrieve the wrong chunks for "Peki şu an yapmam gerekenler neler?". A first version
+without examples sometimes *answered* the question instead of rewriting it, once inventing a fact
+("go to the nearest ALES centre"), which turned a previously correct answer into an abstention. Examples
+fixed all three test conversations; the "?" guard makes the worst case equal to having no memory.
+Cost: one extra LLM call (~1.2–1.5 s) for follow-up questions only.
+
+**Addendum — quoting (2026-10-12):** the user can select text in an answer and reply to it
+("Alıntıla"). The quote is sent as `quote` in `POST /api/ask` and given to the rewrite step
+("Alıntılanan metin: …"), with a fourth example in the rewrite prompt; a quote triggers rewriting even
+without history. If the rewrite is rejected, the query falls back to `"<question> (Alıntı: <quote>)"`
+so the quoted text still reaches retrieval. Tested: «Aday Başvuru Formu» + "Bunu nasıl dolduracağım?"
+→ "2026-YKS Aday Başvuru Formu nasıl doldurulur?" (YKS p.17).

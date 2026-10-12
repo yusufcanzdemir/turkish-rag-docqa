@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ÖSYM Doküman Asistanı</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="layout" id="layout">
+    <main class="chat">
+      <header class="topbar">
+        <div class="brand">ÖSYM Kılavuz Asistanı</div>
+        <div class="topbar-right">
+          <span class="status" id="status" title="Sistem durumu">
+            <span class="status-dot"></span><span class="status-text">bağlanıyor</span>
+          </span>
+          <button class="icon-button" id="new-chat" type="button" title="Yeni sohbet (geçmişi temizle)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+          <button class="icon-button" id="panel-toggle" type="button"
+                  aria-controls="pdf-panel" aria-expanded="false" title="Kaynak panelini aç/kapat">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM14 4v16"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <section class="messages" id="messages" aria-live="polite">
+        <div class="empty" id="empty">
+          <h1>ÖSYM kılavuzlarına soru sor</h1>
+          <p>Cevaplar yalnızca kılavuzlardan üretilir ve her bilgi kaynağına bağlanır.
+             Cevap kılavuzlarda yoksa bunu açıkça söyler.</p>
+          <div class="examples">
+            <button type="button" class="example">ALES eşit ağırlık puanında sözel testin ağırlığı kaç?</button>
+            <button type="button" class="example">YKS'ye kimler başvurabilir?</button>
+            <button type="button" class="example">Sınava giriş belgemi kaybedersem ne yapmalıyım?</button>
+            <button type="button" class="example">Ortaöğretim başarı puanı nasıl hesaplanır?</button>
+          </div>
+        </div>
+      </section>
+
+      <form class="composer" id="composer" autocomplete="off">
+        <div class="composer-quote" id="composer-quote" hidden>
+          <span class="composer-quote-text" id="composer-quote-text"></span>
+          <button type="button" class="quote-remove" id="quote-remove" title="Alıntıyı kaldır"
+                  aria-label="Alıntıyı kaldır">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+        <div class="composer-row">
+          <textarea id="question" rows="1" maxlength="500" placeholder="Sorunu yaz…"
+                    aria-label="Soru"></textarea>
+          <button type="submit" class="send" id="send" title="Gönder (Enter)" aria-label="Gönder">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+      </form>
+
+      <button type="button" class="quote-button" id="quote-button" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17H5v-4l2-6h3l-2 6h1zM19 17h-4v-4l2-6h3l-2 6h1z"/></svg>
+        Alıntıla
+      </button>
+    </main>
+
+    <div class="resizer" id="resizer" role="separator" aria-orientation="vertical"
+         title="Genişliği ayarlamak için sürükle"></div>
+
+    <aside class="pdf-panel" id="pdf-panel" aria-label="Kaynak belge">
+      <header class="pdf-header">
+        <div class="pdf-title">
+          <span class="pdf-doc" id="pdf-doc">Kaynak seçilmedi</span>
+          <span class="pdf-meta" id="pdf-meta"></span>
+        </div>
+        <div class="pdf-actions">
+          <a class="icon-button" id="pdf-open" target="_blank" rel="noopener" title="Yeni sekmede aç">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg>
+          </a>
+          <button class="icon-button" id="pdf-close" type="button" title="Paneli kapat">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+      </header>
+      <div class="pdf-body">
+        <iframe id="pdf-frame" title="PDF görüntüleyici"></iframe>
+        <p class="pdf-placeholder" id="pdf-placeholder">
+          Bir cevaptaki <span class="cite-sample">1</span> işaretine ya da kaynak listesine
+          tıkla; ilgili sayfa burada açılır.
+        </p>
+      </div>
+    </aside>
+  </div>
+
+  <template id="tpl-turn">
+    <article class="turn">
+      <blockquote class="turn-quote" hidden></blockquote>
+      <p class="turn-question"></p>
+      <p class="turn-rewrite" hidden></p>
+      <div class="turn-answer"></div>
+      <div class="turn-sources"></div>
+      <p class="turn-meta"></p>
+    </article>
+  </template>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -7,7 +7,7 @@ This capstone project develops a Retrieval-Augmented Generation (RAG) assistant 
 
 ## Status
 
-✅ **Phase 4 – Dense retrieval and answer generation** (done) · next: Phase 5
+✅ **Phase 5 – Web interface** (done) · next: Phase 6
 
 | Phase | Description                               | Status      |
 |-------|-------------------------------------------|-------------|
@@ -16,7 +16,7 @@ This capstone project develops a Retrieval-Augmented Generation (RAG) assistant 
 | 2     | Chunking (baseline)                       | Done        |
 | 3     | Embedding and indexing                    | Done        |
 | 4     | Dense retrieval and answer generation     | Done        |
-| 5     | Streamlit interface                       | Planned     |
+| 5     | Web interface (FastAPI + HTML)            | Done        |
 | 6     | Evaluation framework                      | Planned     |
 | 7     | BM25 and hybrid search                    | Planned     |
 | 8     | Re-ranking                                | Planned     |
@@ -69,6 +69,10 @@ python scripts/build_index.py --config configs/baseline.yaml
 python scripts/search.py "Sınav ücretini hangi bankalara yatırabilirim?" -k 5
 # 6. Ask a question: cited answer from the local LLM (Ollama must be running)
 python scripts/ask.py "ALES eşit ağırlık puanında sözel testin ağırlığı kaç?"
+# 7. Start the API + web UI, then open http://127.0.0.1:8000 (API explorer: /docs)
+#    The UI remembers the conversation (follow-up questions), lets you quote part of an
+#    answer and opens cited PDF pages in a side panel.
+uvicorn app.api:app
 ```
 
 ## Development
@@ -82,6 +86,7 @@ pytest                # run tests
 ## Project structure
 
 ```
+app/                 # FastAPI backend (api.py) and web UI (static/)
 configs/             # YAML experiment configs
 scripts/             # CLI entry points (ingest, build_chunks, build_index, search, ask, ...)
 src/rag_assistant/   # Core library (ingestion, chunking, retrieval, generation, ...)

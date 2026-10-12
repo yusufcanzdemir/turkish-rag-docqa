@@ -166,3 +166,33 @@ and one off-topic question. No score threshold, so every question reached the LL
   honest outcome given the retrieved context. In evaluation this counts as a *false abstention* caused
   by retrieval.
 - Score distributions overlap, so the layer-1 threshold is conservative (0.80; see D-011).
+
+---
+
+## Phase 5: API latency (2026-10-12)
+
+On Windows, `localhost` is resolved to IPv6 (`::1`) first; servers listening on IPv4 only cause a
+~2 s connection delay before the fallback to `127.0.0.1`. This affected **every LLM call**, because the
+Ollama host was configured as `http://localhost:11434`.
+
+| Request (warm) | Ollama via `localhost` | Ollama via `127.0.0.1` |
+|---|---|---|
+| `GET /api/version` (Ollama) | 2.48 s | 0.43 s |
+| ALES weight question, end to end through the API | 5.8–8.4 s | **1.9 s** (retrieval 0.07 s, generation 1.8 s) |
+| Off-topic question (layer-1 abstention, no LLM) | 2.5 s | 0.07 s |
+
+The generation times reported for Phase 4 (3–6 s) include this delay. The config now uses
+`http://127.0.0.1:11434`, and the UI should be opened at `http://127.0.0.1:8000`.
+
+### Conversation memory (2026-10-12)
+
+Three two-turn conversations; the second question depends on the first.
+
+| Conversation | Without memory | Rewrite v1 (rules only) | Rewrite v2 (+3 examples, "?" guard) |
+|---|---|---|---|
+| "Ortaöğretimi bitirdim, YKS'ye başvurabilir miyim?" → "Peki şu an yapmam gerekenler neler?" | ❌ abstained (no context) | ✅ | ✅ |
+| "ALES'te hangi puan türleri var?" → "Bunlardan eşit ağırlıkta sözel testin ağırlığı?" | — | ⚠️ rewrite *answered* the question ("…ağırlığı %50'dir.") | ✅ proper standalone question |
+| "ALES'te hangi puan türleri var?" → "Sınava giriş belgemi kaybedersem ne yapmalıyım?" (topic switch) | ✅ | ❌ rewrite invented an answer → abstained | ✅ ("ALES sınavına giriş belgemi kaybedersem…?") |
+
+Follow-up questions cost one extra LLM call: rewrite 1.2–1.5 s. Multi-turn questions should be a
+category of the Phase 6 evaluation set.
