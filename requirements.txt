@@ -6,6 +6,14 @@ pymupdf==1.28.2
 # --- Config ---
 pyyaml==6.0.3
 
+# --- Embedding ---
+# Install torch first with the CUDA build for your GPU, see README (Setup).
+torch==2.14.1
+sentence-transformers==6.1.0
+
+# --- Vector store ---
+chromadb==1.5.9
+
 # --- Development tools ---
 ruff==0.17.0
 pytest==9.1.1

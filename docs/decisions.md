@@ -108,3 +108,41 @@ also start a section. Chunks whose share of real words is below 0.3 are dropped.
   filter separates them cleanly (≤ 0.23 vs ≥ 0.50 for all other chunks).
 - Gold sources in the evaluation set will be (document, page), not chunk ids, because chunk ids
   change with the chunking config.
+
+---
+
+## D-008: Baseline embedding model `intfloat/multilingual-e5-large` in fp16
+
+**Date:** 2026-10-12
+
+**Decision:** Chunks and queries are embedded with `intfloat/multilingual-e5-large` via
+sentence-transformers, with the `query: ` / `passage: ` prefixes required by the model card,
+L2-normalized, in half precision on CUDA. `BAAI/bge-m3` is compared in Phase 9.
+
+**Why:**
+- MIT license, 1024-dim vectors, 512-token limit; 560M parameters (~2.2 GB VRAM in fp32), which fits
+  next to the 3.1 GB LLM on an 8 GB GPU.
+- Measured on our chunks: median 229 tokens, p90 453, 4 of 1640 chunks (0.2%, all dense Markdown
+  tables) exceed 512 tokens and lose their tail. 1000-character chunks are therefore compatible.
+- fp16 was 3.3x faster than fp32 (109 vs 33 chunks/s on 400 chunks) with a minimum cosine similarity of
+  0.99976 between fp32 and fp16 vectors.
+- The wrapper adds the prefixes itself and refuses E5 models configured without them.
+- PyTorch is installed separately from the CUDA wheel index (`cu130` for the RTX 5050 / Blackwell GPU);
+  `requirements.txt` pins `torch==2.14.1`, which the `+cu130` build satisfies.
+
+---
+
+## D-009: Chroma as the baseline vector store, one collection per config
+
+**Date:** 2026-10-12
+
+**Decision:** Chunk embeddings are stored in a local persistent Chroma database (`indexes/chroma`,
+git-ignored) with cosine distance (`score = 1 − distance`). Each config gets its own collection named
+after the config file, and the index is rebuilt from scratch by `scripts/build_index.py`. The settings
+an index depends on (embedding model, passage prefix, chunks file) are stored as collection metadata;
+`scripts/search.py` refuses to search an index built with different settings. Chroma telemetry is off.
+
+**Why:** Chroma runs in-process without a server, which keeps the prototype simple. Separate collections
+let several configs (e.g. `baseline`, `small_chunks`) coexist for experiments. Storing the index
+signature prevents silently querying vectors produced by a different model or prefix — that would
+return plausible but wrong results without any error.
