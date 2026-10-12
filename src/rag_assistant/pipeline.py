@@ -101,9 +101,12 @@ def build_llm_from_config(config: PipelineConfig) -> LLM:
 def build_rag_from_config(config: PipelineConfig) -> RAGPipeline:
     """Create the full question-answering pipeline of a config."""
     retrieval = config["retrieval"]
+    conversation = config.data.get("conversation", {})
     return RAGPipeline(
         retriever=build_retriever_from_config(config),
         llm=build_llm_from_config(config),
         top_k=retrieval["top_k"],
         min_score=retrieval["min_score"],
+        rewrite_followups=conversation.get("rewrite_followups", False),
+        max_history_turns=conversation.get("max_history_turns", 0),
     )

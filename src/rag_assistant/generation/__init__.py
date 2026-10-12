@@ -4,8 +4,9 @@ from typing import Any
 
 from rag_assistant.generation.answer import LLM, Answer, RAGPipeline
 from rag_assistant.generation.ollama_client import OllamaClient
+from rag_assistant.generation.prompts import Turn
 
-__all__ = ["LLM", "Answer", "RAGPipeline", "build_llm"]
+__all__ = ["LLM", "Answer", "RAGPipeline", "Turn", "build_llm"]
 
 LLMS: dict[str, type] = {
     "ollama": OllamaClient,

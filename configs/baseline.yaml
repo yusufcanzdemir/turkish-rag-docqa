@@ -41,10 +41,14 @@ retrieval:
 generation:
   backend: ollama                  # see rag_assistant.generation.LLMS
   model: qwen3.5:4b
-  host: http://localhost:11434
+  host: http://127.0.0.1:11434     # not "localhost": on Windows it tries IPv6 first (~2 s delay)
   temperature: 0.0                 # deterministic answers for reproducible experiments
   seed: 42
   num_ctx: 8192                    # context window: prompt + retrieved chunks + answer
   num_predict: 512                 # max answer tokens
   think: false                     # thinking used the whole context in the Phase 0 test (D-004)
   keep_alive: 30m                  # keep the model loaded between questions (reload ~8 s)
+
+conversation:
+  rewrite_followups: true          # rewrite follow-ups into standalone questions before retrieval
+  max_history_turns: 3             # most recent question-answer pairs used for rewriting

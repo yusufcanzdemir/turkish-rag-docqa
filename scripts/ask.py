@@ -1,6 +1,6 @@
 """Ask a question and get a cited answer from the documents.
 
-Usage:
+Usage (interactive mode remembers the conversation for follow-up questions):
     python scripts/ask.py "ALES eşit ağırlık puanında sözel testin ağırlığı kaç?"
     python scripts/ask.py --show-context "..."   # also print the retrieved chunks
     python scripts/ask.py                         # interactive mode, empty line to quit
@@ -12,7 +12,7 @@ import sys
 import textwrap
 from pathlib import Path
 
-from rag_assistant.generation import Answer, RAGPipeline
+from rag_assistant.generation import Answer, RAGPipeline, Turn
 from rag_assistant.generation.prompts import format_source_label
 from rag_assistant.pipeline import PipelineConfig, build_rag_from_config
 from rag_assistant.utils.logging import setup_logging
@@ -61,14 +61,19 @@ def print_answer(answer: Answer, show_context: bool) -> None:
     print(f"\n({', '.join(parts)})")
 
 
-def ask(pipeline: RAGPipeline, question: str, show_context: bool) -> None:
+def ask(
+    pipeline: RAGPipeline, question: str, show_context: bool, history: list[Turn] | None = None
+) -> Answer | None:
     """Answer one question and print it, reporting LLM errors without a traceback."""
     try:
-        answer = pipeline.answer(question)
+        answer = pipeline.answer(question, history)
     except RuntimeError as exc:
         print(f"\nHata: {exc}")
-        return
+        return None
+    if answer.rewritten_question:
+        print(f"\n(şöyle anladım: {answer.rewritten_question})")
     print_answer(answer, show_context)
+    return answer
 
 
 def main() -> None:
@@ -88,8 +93,12 @@ def main() -> None:
     if args.question:
         ask(pipeline, args.question, args.show_context)
         return
+    # Interactive mode keeps the conversation so follow-up questions work.
+    history: list[Turn] = []
     while question := input("\nSoru (boş satır = çıkış): ").strip():
-        ask(pipeline, question, args.show_context)
+        answer = ask(pipeline, question, args.show_context, history)
+        if answer:
+            history.append(Turn(question, answer.text))
 
 
 if __name__ == "__main__":

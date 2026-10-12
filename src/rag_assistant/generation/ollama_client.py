@@ -51,7 +51,7 @@ class OllamaClient:
     def __init__(
         self,
         model: str,
-        host: str = "http://localhost:11434",
+        host: str = "http://127.0.0.1:11434",
         temperature: float = 0.0,
         seed: int = 42,
         num_ctx: int = 8192,

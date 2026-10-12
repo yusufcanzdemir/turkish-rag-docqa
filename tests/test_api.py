@@ -1,0 +1,174 @@
+"""API tests with a fake pipeline (no models, no Ollama)."""
+
+import threading
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.api import AppState, create_app
+from rag_assistant.chunking.base import Chunk
+from rag_assistant.generation.answer import Answer
+from rag_assistant.generation.citations import Citation
+from rag_assistant.generation.ollama_client import LLMResponse
+from rag_assistant.vectorstore import SearchResult
+
+PDF_NAME = "ales.pdf"
+REWRITE = "ALES eşit ağırlık puanında sözel testin ağırlığı?"
+
+
+def _result(page: int) -> SearchResult:
+    chunk = Chunk(
+        chunk_id=f"ales-p{page:03d}-c00",
+        source=PDF_NAME,
+        title="2026 ALES Kılavuzu",
+        year=2026,
+        page=page,
+        section="3.9",
+        section_title="DEĞERLENDİRME",
+        text="| ALES Eşit Ağırlık Puanı | 0,50 | 0,50 |",
+    )
+    return SearchResult(chunk=chunk, score=0.891234)
+
+
+class FakePipeline:
+    def __init__(self, error: str | None = None) -> None:
+        self.error = error
+        self.histories: list[list] = []
+        self.quotes: list[str | None] = []
+
+    def answer(
+        self, question: str, history: list | None = None, quote: str | None = None
+    ) -> Answer:
+        self.histories.append(history or [])
+        self.quotes.append(quote)
+        if self.error:
+            raise RuntimeError(self.error)
+        retrieved = [_result(26), _result(4)]
+        return Answer(
+            question=question,
+            text="Sözel testin ağırlığı 0,50'dir [1].",
+            abstained=False,
+            abstain_reason=None,
+            rewritten_question=REWRITE if history else None,
+            quote=quote,
+            citations=[Citation(number=1, result=retrieved[0])],
+            retrieved=retrieved,
+            timings={"retrieval": 0.1, "generation": 2.0, "total": 2.1},
+            llm=LLMResponse("...", 100, 10, 2.0),
+        )
+
+
+def _client(tmp_path: Path, pipeline: FakePipeline | None = None) -> TestClient:
+    (tmp_path / PDF_NAME).write_bytes(b"%PDF-1.7 fake")
+    (tmp_path / "secret.txt").write_text("do not serve")
+    state = AppState(
+        pipeline=pipeline or FakePipeline(),
+        config_name="test",
+        raw_dir=tmp_path,
+        pdf_files={PDF_NAME},
+        llm_host="http://127.0.0.1:9",  # nothing listens here
+        llm_model="fake-llm",
+        lock=threading.Lock(),
+    )
+    return TestClient(create_app(lambda: state))
+
+
+@pytest.fixture
+def client(tmp_path: Path):
+    with _client(tmp_path) as c:
+        yield c
+
+
+def test_ask_returns_answer_with_cited_sources(client: TestClient) -> None:
+    response = client.post("/api/ask", json={"question": "  ALES eşit ağırlık?  "})
+    assert response.status_code == 200
+    body = response.json()
+    assert body["question"] == "ALES eşit ağırlık?"
+    assert body["answer"] == "Sözel testin ağırlığı 0,50'dir [1]."
+    assert [s["number"] for s in body["sources"]] == [1]
+    assert body["sources"][0]["pdf_url"] == "/pdf/ales.pdf#page=26"
+    assert body["sources"][0]["score"] == 0.8912
+    assert len(body["retrieved"]) == 2
+
+
+@pytest.mark.parametrize("question", ["", "   ", "x" * 501])
+def test_invalid_questions_are_rejected(client: TestClient, question: str) -> None:
+    assert client.post("/api/ask", json={"question": question}).status_code == 422
+
+
+def test_llm_errors_become_503(tmp_path: Path) -> None:
+    with _client(tmp_path, FakePipeline(error="Ollama is not reachable")) as c:
+        response = c.post("/api/ask", json={"question": "Soru?"})
+    assert response.status_code == 503
+    assert "Ollama" in response.json()["detail"]
+
+
+def test_listed_pdf_is_served_inline(client: TestClient) -> None:
+    response = client.get(f"/pdf/{PDF_NAME}")
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "application/pdf"
+    assert response.headers["content-disposition"].startswith("inline")
+
+
+@pytest.mark.parametrize("name", ["secret.txt", "..%2F..%2Fpyproject.toml", "missing.pdf"])
+def test_unlisted_files_are_not_served(client: TestClient, name: str) -> None:
+    assert client.get(f"/pdf/{name}").status_code == 404
+
+
+def test_health_reports_unreachable_llm(client: TestClient) -> None:
+    body = client.get("/api/health").json()
+    assert body == {
+        "status": "degraded",
+        "config": "test",
+        "llm_model": "fake-llm",
+        "llm_reachable": False,
+    }
+
+
+def test_ui_and_static_files_are_served(client: TestClient) -> None:
+    page = client.get("/")
+    assert page.status_code == 200 and "text/html" in page.headers["content-type"]
+    assert '<script src="/static/app.js">' in page.text
+    assert client.get("/static/style.css").status_code == 200
+    assert client.get("/static/app.js").status_code == 200
+
+
+def test_history_is_passed_to_the_pipeline_and_rewrite_returned(tmp_path: Path) -> None:
+    pipeline = FakePipeline()
+    history = [{"question": "ALES puan türleri?", "answer": "Üç puan türü var [1]."}]
+    with _client(tmp_path, pipeline) as c:
+        body = c.post("/api/ask", json={"question": "Peki sözel?", "history": history}).json()
+    turns = pipeline.histories[0]
+    assert [(t.question, t.answer) for t in turns] == [
+        ("ALES puan türleri?", "Üç puan türü var [1].")
+    ]
+    assert body["rewritten_question"] == REWRITE
+
+
+def test_first_question_has_no_rewrite(client: TestClient) -> None:
+    body = client.post("/api/ask", json={"question": "ALES?"}).json()
+    assert body["rewritten_question"] is None
+
+
+def test_too_long_history_is_rejected(client: TestClient) -> None:
+    history = [{"question": "q", "answer": "a"}] * 11
+    response = client.post("/api/ask", json={"question": "Soru?", "history": history})
+    assert response.status_code == 422
+
+
+def test_quote_is_passed_and_echoed(tmp_path: Path) -> None:
+    pipeline = FakePipeline()
+    with _client(tmp_path, pipeline) as c:
+        body = c.post("/api/ask", json={"question": "Bu ne?", "quote": "  Eşit Ağırlık  "}).json()
+    assert pipeline.quotes == ["Eşit Ağırlık"]
+    assert body["quote"] == "Eşit Ağırlık"
+
+
+def test_blank_quote_is_ignored_and_long_quote_rejected(tmp_path: Path) -> None:
+    pipeline = FakePipeline()
+    with _client(tmp_path, pipeline) as c:
+        assert c.post("/api/ask", json={"question": "Soru?", "quote": "   "}).status_code == 200
+        long_quote = {"question": "Soru?", "quote": "x" * 1001}
+        assert c.post("/api/ask", json=long_quote).status_code == 422
+    assert pipeline.quotes == [None]
