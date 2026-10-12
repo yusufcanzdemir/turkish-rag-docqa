@@ -15,12 +15,7 @@ import time
 from pathlib import Path
 
 from rag_assistant.embedding import Embedder
-from rag_assistant.pipeline import (
-    PipelineConfig,
-    build_embedder_from_config,
-    build_store_from_config,
-    index_signature,
-)
+from rag_assistant.pipeline import PipelineConfig, build_embedder_from_config, open_index
 from rag_assistant.utils.logging import setup_logging
 from rag_assistant.vectorstore import VectorStore
 
@@ -53,14 +48,10 @@ def main() -> None:
 
     setup_logging(logging.WARNING)
     config = PipelineConfig(args.config)
-    store = build_store_from_config(config)
-    if store.count() == 0:
-        sys.exit(f"Index '{config.name}' is empty. Run scripts/build_index.py first.")
-    if store.index_metadata() != index_signature(config):
-        sys.exit(
-            f"Index '{config.name}' was built with different settings "
-            f"({store.index_metadata()}). Rebuild it with scripts/build_index.py."
-        )
+    try:
+        store = open_index(config)
+    except RuntimeError as exc:
+        sys.exit(str(exc))
     embedder = build_embedder_from_config(config)
 
     if args.question:

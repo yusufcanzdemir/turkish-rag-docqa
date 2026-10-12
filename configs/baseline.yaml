@@ -32,3 +32,19 @@ embedding:
 vectorstore:
   backend: chroma                  # see rag_assistant.vectorstore.VECTOR_STORES
   path: indexes/chroma             # one collection per config name (git-ignored)
+
+retrieval:
+  strategy: dense                  # dense now; bm25 / hybrid in Phase 7
+  top_k: 5                         # chunks given to the LLM
+  min_score: 0.80                  # "I don't know" layer 1: skip the LLM below this top-1 score (D-011)
+
+generation:
+  backend: ollama                  # see rag_assistant.generation.LLMS
+  model: qwen3.5:4b
+  host: http://localhost:11434
+  temperature: 0.0                 # deterministic answers for reproducible experiments
+  seed: 42
+  num_ctx: 8192                    # context window: prompt + retrieved chunks + answer
+  num_predict: 512                 # max answer tokens
+  think: false                     # thinking used the whole context in the Phase 0 test (D-004)
+  keep_alive: 30m                  # keep the model loaded between questions (reload ~8 s)

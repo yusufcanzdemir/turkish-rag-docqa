@@ -10,6 +10,8 @@ from typing import Any
 
 from rag_assistant.chunking.base import Chunk
 from rag_assistant.embedding import Embedder, build_embedder
+from rag_assistant.generation import LLM, RAGPipeline, build_llm
+from rag_assistant.retrieval import DenseRetriever, Retriever
 from rag_assistant.utils.config import load_config
 from rag_assistant.vectorstore import VectorStore, build_vector_store
 
@@ -63,3 +65,45 @@ def index_signature(config: PipelineConfig) -> dict[str, str]:
         "passage_prefix": embedding.get("passage_prefix", ""),
         "chunks_file": config.chunks_path.as_posix(),
     }
+
+
+def open_index(config: PipelineConfig) -> VectorStore:
+    """Open the vector store of a config and check that it matches the config.
+
+    Raises:
+        RuntimeError: If the index is empty or was built with different settings.
+    """
+    store = build_store_from_config(config)
+    if store.count() == 0:
+        raise RuntimeError(f"Index '{config.name}' is empty. Run scripts/build_index.py first.")
+    if store.index_metadata() != index_signature(config):
+        raise RuntimeError(
+            f"Index '{config.name}' was built with different settings "
+            f"({store.index_metadata()}). Rebuild it with scripts/build_index.py."
+        )
+    return store
+
+
+def build_retriever_from_config(config: PipelineConfig) -> Retriever:
+    """Create the retriever described in the ``retrieval`` section."""
+    strategy = config["retrieval"]["strategy"]
+    if strategy != "dense":
+        raise ValueError(f"Unknown retrieval strategy '{strategy}'. Available: ['dense']")
+    return DenseRetriever(build_embedder_from_config(config), open_index(config))
+
+
+def build_llm_from_config(config: PipelineConfig) -> LLM:
+    """Create the LLM client described in the ``generation`` section."""
+    options = dict(config["generation"])
+    return build_llm(options.pop("backend"), **options)
+
+
+def build_rag_from_config(config: PipelineConfig) -> RAGPipeline:
+    """Create the full question-answering pipeline of a config."""
+    retrieval = config["retrieval"]
+    return RAGPipeline(
+        retriever=build_retriever_from_config(config),
+        llm=build_llm_from_config(config),
+        top_k=retrieval["top_k"],
+        min_score=retrieval["min_score"],
+    )
