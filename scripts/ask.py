@@ -14,7 +14,7 @@ from pathlib import Path
 
 from rag_assistant.generation import Answer, RAGPipeline, Turn
 from rag_assistant.generation.prompts import format_source_label
-from rag_assistant.pipeline import PipelineConfig, build_rag_from_config
+from rag_assistant.pipeline import DEFAULT_CONFIG, PipelineConfig, build_rag_from_config
 from rag_assistant.utils.logging import setup_logging
 
 PREVIEW_CHARS = 200
@@ -35,9 +35,7 @@ def print_answer(answer: Answer, show_context: bool) -> None:
         for citation in sorted(answer.citations, key=lambda c: c.number):
             chunk = citation.result.chunk
             print(f"  [{citation.number}] {format_source_label(citation.result)}")
-            print(
-                f"      {chunk.source}#page={chunk.page}  (benzerlik {citation.result.score:.3f})"
-            )
+            print(f"      {chunk.source}#page={chunk.page}  (puan {citation.result.score:.3f})")
     elif not answer.abstained:
         print("\nUyarı: cevapta kaynak numarası yok.")
     if answer.invalid_citations:
@@ -80,7 +78,7 @@ def main() -> None:
     """Answer questions from the command line or interactively."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("question", nargs="?", help="omit for interactive mode")
-    parser.add_argument("--config", default="configs/baseline.yaml", type=Path)
+    parser.add_argument("--config", default=DEFAULT_CONFIG, type=Path)
     parser.add_argument("--show-context", action="store_true", help="print retrieved chunks")
     args = parser.parse_args()
 

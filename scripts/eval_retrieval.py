@@ -3,7 +3,7 @@
 Retrieval only, no LLM. Results are written to results/<timestamp>_<config>_retrieval/.
 
 Usage:
-    python scripts/eval_retrieval.py [--config configs/baseline.yaml]
+    python scripts/eval_retrieval.py [--config configs/hybrid.yaml]
                                      [--eval-set data/eval/questions.yaml] [-k 1 3 5 10]
 """
 
@@ -15,7 +15,7 @@ from pathlib import Path
 from rag_assistant.evaluation import EvalSetError, load_eval_set
 from rag_assistant.evaluation.results import create_run_dir, save_run
 from rag_assistant.evaluation.retrieval_eval import evaluate_retrieval, summarize_retrieval
-from rag_assistant.pipeline import PipelineConfig, build_retriever_from_config
+from rag_assistant.pipeline import DEFAULT_CONFIG, PipelineConfig, build_retriever_from_config
 from rag_assistant.utils.logging import setup_logging
 
 logger = logging.getLogger("eval_retrieval")
@@ -34,7 +34,7 @@ def log_table(summary: dict, ks: list[int]) -> None:
 def main() -> int:
     """Run the retrieval evaluation; return the process exit code."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--config", default="configs/baseline.yaml", type=Path)
+    parser.add_argument("--config", default=DEFAULT_CONFIG, type=Path)
     parser.add_argument("--eval-set", default="data/eval/questions.yaml", type=Path)
     parser.add_argument("-k", nargs="+", type=int, default=[1, 3, 5, 10])
     parser.add_argument("--results-dir", default="results", type=Path)

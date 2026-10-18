@@ -3,7 +3,7 @@
 Each output line is one page: {"source", "title", "year", "page", "text"}.
 
 Usage:
-    python scripts/ingest.py [--config configs/baseline.yaml]
+    python scripts/ingest.py [--config configs/hybrid.yaml]
 """
 
 import argparse
@@ -21,6 +21,7 @@ from rag_assistant.ingestion.cleaning import (
 )
 from rag_assistant.ingestion.sources import SourceInfo, load_sources
 from rag_assistant.ingestion.tables import TableFilter, merge_tables
+from rag_assistant.pipeline import DEFAULT_CONFIG
 from rag_assistant.utils.config import load_config
 from rag_assistant.utils.logging import setup_logging
 
@@ -30,7 +31,7 @@ logger = logging.getLogger("ingest")
 def main() -> None:
     """Run ingestion for every PDF in the raw data folder."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--config", default="configs/baseline.yaml", type=Path)
+    parser.add_argument("--config", default=DEFAULT_CONFIG, type=Path)
     args = parser.parse_args()
 
     setup_logging()

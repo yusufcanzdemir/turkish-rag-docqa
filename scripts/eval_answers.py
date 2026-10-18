@@ -4,7 +4,7 @@ Abstention, key-fact accuracy, citation accuracy and latency; no judge model. Re
 written to results/<timestamp>_<config>_answers/ and are the input of the LLM-judge pass.
 
 Usage:
-    python scripts/eval_answers.py [--config configs/baseline.yaml]
+    python scripts/eval_answers.py [--config configs/hybrid.yaml]
                                    [--eval-set data/eval/questions.yaml]
 """
 
@@ -17,7 +17,7 @@ from pathlib import Path
 from rag_assistant.evaluation import EvalSetError, load_eval_set
 from rag_assistant.evaluation.answer_eval import run_answers, summarize_answers
 from rag_assistant.evaluation.results import create_run_dir, save_run
-from rag_assistant.pipeline import PipelineConfig, build_rag_from_config
+from rag_assistant.pipeline import DEFAULT_CONFIG, PipelineConfig, build_rag_from_config
 from rag_assistant.utils.logging import setup_logging
 
 logger = logging.getLogger("eval_answers")
@@ -51,7 +51,7 @@ def log_summary(summary: dict) -> None:
 def main() -> int:
     """Run the answer evaluation; return the process exit code."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--config", default="configs/baseline.yaml", type=Path)
+    parser.add_argument("--config", default=DEFAULT_CONFIG, type=Path)
     parser.add_argument("--eval-set", default="data/eval/questions.yaml", type=Path)
     parser.add_argument("--results-dir", default="results", type=Path)
     args = parser.parse_args()

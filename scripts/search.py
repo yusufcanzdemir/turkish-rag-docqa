@@ -1,4 +1,4 @@
-"""Search the index of a config and print the best matching chunks.
+"""Search with the retriever of a config (dense, BM25 or hybrid) and print the best chunks.
 
 Retrieval only, no LLM: shows what would be passed to the answer generator.
 
@@ -14,21 +14,22 @@ import textwrap
 import time
 from pathlib import Path
 
-from rag_assistant.embedding import Embedder
-from rag_assistant.pipeline import PipelineConfig, build_embedder_from_config, open_index
+from rag_assistant.pipeline import DEFAULT_CONFIG, PipelineConfig, build_retriever_from_config
+from rag_assistant.retrieval import Retriever
 from rag_assistant.utils.logging import setup_logging
-from rag_assistant.vectorstore import VectorStore
+from rag_assistant.vectorstore.base import abstention_score
 
 PREVIEW_CHARS = 300
 
 
-def run_query(question: str, embedder: Embedder, store: VectorStore, k: int) -> None:
-    """Embed one question, search and print the results."""
+def run_query(question: str, retriever: Retriever, k: int) -> None:
+    """Retrieve chunks for one question and print them."""
     start = time.perf_counter()
-    results = store.search(embedder.embed_queries([question])[0], k)
+    results = retriever.retrieve(question, k)
     elapsed_ms = (time.perf_counter() - start) * 1000
 
-    print(f"\n{question}  ({elapsed_ms:.0f} ms)")
+    gate = abstention_score(results)
+    print(f"\n{question}  ({elapsed_ms:.0f} ms, abstention score {gate:.3f})")
     for rank, result in enumerate(results, start=1):
         c = result.chunk
         section = f" | §{c.section} {c.section_title or ''}".rstrip() if c.section else ""
@@ -43,22 +44,20 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("question", nargs="?", help="omit for interactive mode")
     parser.add_argument("-k", type=int, default=5, help="number of results")
-    parser.add_argument("--config", default="configs/baseline.yaml", type=Path)
+    parser.add_argument("--config", default=DEFAULT_CONFIG, type=Path)
     args = parser.parse_args()
 
     setup_logging(logging.WARNING)
-    config = PipelineConfig(args.config)
     try:
-        store = open_index(config)
+        retriever = build_retriever_from_config(PipelineConfig(args.config))
     except RuntimeError as exc:
         sys.exit(str(exc))
-    embedder = build_embedder_from_config(config)
 
     if args.question:
-        run_query(args.question, embedder, store, args.k)
+        run_query(args.question, retriever, args.k)
         return
     while question := input("\nSoru (boş satır = çıkış): ").strip():
-        run_query(question, embedder, store, args.k)
+        run_query(question, retriever, args.k)
 
 
 if __name__ == "__main__":
