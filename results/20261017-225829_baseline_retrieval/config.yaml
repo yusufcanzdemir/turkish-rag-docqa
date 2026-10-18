@@ -1,0 +1,55 @@
+# Baseline configuration. Experiments copy this file and change single values.
+
+paths:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  sources_file: data/sources.yaml
+
+ingestion:
+  parser: pymupdf            # see rag_assistant.ingestion.PARSERS
+  margin_band_ratio: 0.08    # top/bottom band (fraction of page height) checked for headers/footers
+  min_repeat_ratio: 0.5      # a margin line repeated on >= this fraction of pages is removed
+  tables:
+    enabled: true            # detect tables and render trusted ones as Markdown
+    max_cols: 8              # wider "tables" are usually multi-column lists
+    max_duplicate_ratio: 0.3 # share of textual cells repeating their left neighbour
+
+chunking:
+  strategy: fixed_size       # see rag_assistant.chunking.CHUNKERS
+  chunk_size: 1000           # max characters per chunk (chunks never span pages)
+  overlap: 200               # characters shared by consecutive chunks
+  min_word_ratio: 0.3        # drop chunks with fewer real words (e.g. sample answer sheets)
+
+embedding:
+  backend: sentence_transformers   # see rag_assistant.embedding.EMBEDDERS
+  model_name: intfloat/multilingual-e5-large
+  query_prefix: "query: "          # required by E5 (model card)
+  passage_prefix: "passage: "
+  device: auto                     # cuda if available
+  batch_size: 32
+  fp16: true                       # half precision on CUDA (3.3x faster, same vectors)
+
+vectorstore:
+  backend: chroma                  # see rag_assistant.vectorstore.VECTOR_STORES
+  path: indexes/chroma             # one collection per config name (git-ignored)
+
+retrieval:
+  strategy: dense                  # dense now; bm25 / hybrid in Phase 7
+  top_k: 5                         # chunks given to the LLM
+  min_score: 0.80                  # "I don't know" layer 1: skip the LLM below this top-1 score (D-011)
+
+generation:
+  backend: ollama                  # see rag_assistant.generation.LLMS
+  model: qwen3.5:4b
+  host: http://127.0.0.1:11434     # not "localhost": on Windows it tries IPv6 first (~2 s delay)
+  auto_start: true                 # start `ollama serve` in the background if it is not running
+  temperature: 0.0                 # deterministic answers for reproducible experiments
+  seed: 42
+  num_ctx: 8192                    # context window: prompt + retrieved chunks + answer
+  num_predict: 512                 # max answer tokens
+  think: false                     # thinking used the whole context in the Phase 0 test (D-004)
+  keep_alive: 30m                  # keep the model loaded between questions (reload ~8 s)
+
+conversation:
+  rewrite_followups: true          # rewrite follow-ups into standalone questions before retrieval
+  max_history_turns: 3             # most recent question-answer pairs used for rewriting

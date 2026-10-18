@@ -7,7 +7,14 @@ This capstone project develops a Retrieval-Augmented Generation (RAG) assistant 
 
 ## Status
 
-✅ **Phase 5 – Web interface** (done) · next: Phase 6
+✅ **Phase 6 – Evaluation framework** (done) · next: Phase 7
+
+**Baseline** (dense retrieval, `qwen3.5:4b`, 35-question set; details in
+[docs/experiments.md](docs/experiments.md)):
+
+| Hit@5 | MRR@10 | Correct answers (human) | Hallucinated sentences (human) | Unanswerable refused | Mean latency |
+|---|---|---|---|---|---|
+| 0.80 | 0.69 | 0.48 | 0.32 | 9/10 | 2.9 s |
 
 | Phase | Description                               | Status      |
 |-------|-------------------------------------------|-------------|
@@ -17,7 +24,7 @@ This capstone project develops a Retrieval-Augmented Generation (RAG) assistant 
 | 3     | Embedding and indexing                    | Done        |
 | 4     | Dense retrieval and answer generation     | Done        |
 | 5     | Web interface (FastAPI + HTML)            | Done        |
-| 6     | Evaluation framework                      | Planned     |
+| 6     | Evaluation framework                      | Done        |
 | 7     | BM25 and hybrid search                    | Planned     |
 | 8     | Re-ranking                                | Planned     |
 | 9     | Experiment matrix                         | Planned     |
@@ -49,10 +56,11 @@ pip install -r requirements.txt
 pip install -e .
 ```
 
-Pull the default local LLM (requires a running Ollama server):
+Pull the default local LLM, and the judge model if you run the evaluation:
 
 ```bash
 ollama pull qwen3.5:4b
+ollama pull qwen3.5:9b   # LLM judge (see docs/decisions.md, D-016)
 ```
 
 ## Usage
@@ -67,12 +75,34 @@ python scripts/build_chunks.py --config configs/baseline.yaml
 python scripts/build_index.py --config configs/baseline.yaml
 # 5. Search the index (retrieval only, no LLM yet); omit the question for interactive mode
 python scripts/search.py "Sınav ücretini hangi bankalara yatırabilirim?" -k 5
-# 6. Ask a question: cited answer from the local LLM (Ollama must be running)
+# 6. Ask a question: cited answer from the local LLM
+#    (Ollama is started in the background if needed: generation.auto_start in the config)
 python scripts/ask.py "ALES eşit ağırlık puanında sözel testin ağırlığı kaç?"
 # 7. Start the API + web UI, then open http://127.0.0.1:8000 (API explorer: /docs)
 #    The UI remembers the conversation (follow-up questions), lets you quote part of an
 #    answer and opens cited PDF pages in a side panel.
 uvicorn app.api:app
+```
+
+### Evaluation
+
+The evaluation set and its format are described in [data/eval/README.md](data/eval/README.md).
+Every run writes its config, environment, summary and per-question results to `results/`.
+
+```bash
+# Validate the hand-made question set against the processed pages
+python scripts/check_eval_set.py
+# Retrieval metrics: Hit@k, Recall@k, MRR (no LLM)
+python scripts/eval_retrieval.py --config configs/baseline.yaml
+# Full pipeline + rule-based answer metrics (abstention, key facts, citations, latency)
+python scripts/eval_answers.py --config configs/baseline.yaml
+# LLM judge: sentence-level hallucination and answer correctness (judges in configs/judges.yaml)
+python scripts/judge_answers.py --run results/<timestamp>_baseline_answers --judge qwen3.5:9b
+# Blind human review: write review.yaml, label it, then measure judge-human agreement
+python scripts/export_review.py --run results/<timestamp>_baseline_answers
+python scripts/score_review.py --run results/<timestamp>_baseline_answers
+# Abstention threshold: score distribution plot and threshold sweep
+python scripts/calibrate_threshold.py --run results/<timestamp>_baseline_answers
 ```
 
 ## Development
@@ -88,11 +118,12 @@ pytest                # run tests
 ```
 app/                 # FastAPI backend (api.py) and web UI (static/)
 configs/             # YAML experiment configs
-scripts/             # CLI entry points (ingest, build_chunks, build_index, search, ask, ...)
-src/rag_assistant/   # Core library (ingestion, chunking, retrieval, generation, ...)
+scripts/             # CLI entry points (ingest, build_index, ask, eval_*, judge_answers, ...)
+src/rag_assistant/   # Core library (ingestion, chunking, retrieval, generation, evaluation, ...)
 tests/               # Unit tests
 data/                # Documents (not committed) and evaluation set, see data/README.md
-docs/                # Design decisions, architecture and experiment log
+results/             # Experiment runs: config, environment, metrics, judge and human labels
+docs/                # Design decisions and experiment log
 ```
 
 ## License

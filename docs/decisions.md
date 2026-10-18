@@ -238,3 +238,89 @@ Cost: one extra LLM call (~1.2–1.5 s) for follow-up questions only.
 without history. If the rewrite is rejected, the query falls back to `"<question> (Alıntı: <quote>)"`
 so the quoted text still reaches retrieval. Tested: «Aday Başvuru Formu» + "Bunu nasıl dolduracağım?"
 → "2026-YKS Aday Başvuru Formu nasıl doldurulur?" (YKS p.17).
+
+---
+
+## D-014: Start a local Ollama server automatically
+
+**Date:** 2026-10-17
+
+**Decision:** With `generation.auto_start: true`, building the pipeline checks `GET /api/version` and,
+if the server does not answer, starts `ollama serve` in the background (no console window, detached
+from our process) and waits up to 30 s. Only local hosts are started; a remote host that does not
+answer is an error. The executable is looked up on `PATH`, then in the default Windows install folder.
+
+**Why:** The web UI, `ask.py` and the evaluation scripts all failed with a connection error when
+Ollama had not been started by hand. The server is detached on purpose: like the Ollama desktop app
+it keeps running after the UI stops, so the next run finds the model still loaded (~8 s saved).
+
+---
+
+## D-015: Evaluation design — page-level gold sources, rules first, judge on fixed sentences
+
+**Date:** 2026-10-17
+
+**Decision:**
+- The evaluation set (`data/eval/questions.yaml`) is hand-checked YAML. Gold sources are
+  (file, page) pairs, any of which counts as a hit; `key_facts` are short phrases copied from the
+  page. `scripts/check_eval_set.py` verifies that every key fact occurs on a gold page.
+- Retrieval: Hit@k, Recall@k and MRR at page level, without an LLM.
+- Answers, rule-based: abstention rates, key-fact recall, citation of a gold page, latency.
+  Multi-turn questions are answered after their history, so the follow-up rewrite is exercised.
+- Answers, LLM judge: the answer is split into sentences **by code**; the judge labels each sentence
+  (supported / unsupported / contradicted / no_claim) against the retrieved context and rates the
+  whole answer against the reference (correct / partial / incorrect). Output is constrained by a
+  JSON schema whose sentence array has exactly one item per sentence.
+- A value correctly derived from the context (700 TL + 50% → 1.050 TL) counts as supported.
+
+**Why:**
+- Page-level gold sources keep the metrics comparable across chunking configs (D-007).
+- Rule-based metrics are cheap and unbiased but only a bound: Turkish suffixes make a correct
+  "Sistemlerdir" miss the key fact "Sistemleri", and an answer that contains the key fact can still
+  contain wrong claims.
+- Fixed sentences make judges and human reviewers label the same units, which is what makes their
+  agreement measurable. A first version let the judge number the sentences: it confused sentence
+  numbers with the citation markers inside them ("[5]"), causing 2 and 10 malformed outputs. A
+  fixed array length (`minItems` = `maxItems`, enforced by Ollama) removed all of them.
+- While building the set, two "misses" turned out to be missing gold pages (the same fact on
+  another page). Failing questions are therefore read one by one before blaming the system.
+
+---
+
+## D-016: Judge `qwen3.5:9b`, chosen by blind human agreement; human labels for the baseline
+
+**Date:** 2026-10-18
+
+**Decision:** The LLM judge is `qwen3.5:9b` (`num_ctx` 4096, fully on the 8 GB GPU). The baseline
+hallucination rate and accuracy reported in the thesis are the human-labelled ones. In later
+comparisons the judge and the rule-based metrics are used as relative indicators, and the best
+configurations are again checked by blind human review. The judge prompt is not tuned on the 96
+labelled sentences; a tuned prompt would need new labels to be validated.
+
+**Why:** Two judges were compared against 96 blindly labelled sentences and 23 rated answers
+(`scripts/export_review.py` hides all verdicts; `scripts/score_review.py`):
+
+| | qwen3.5:9b | aya-expanse:8b |
+|---|---|---|
+| Sentence label, Cohen's kappa | 0.26 | 0.12 |
+| Hallucinated or not, kappa | 0.27 | 0.05 |
+| Answer correctness, kappa | 0.36 | 0.27 |
+
+`aya-expanse:8b` (different model family, Turkish explicitly supported) was included because a
+judge from the generator's family may favour its answers. It was worse on every measure, labelled
+clear errors as correct and used "no_claim" for factual sentences. Both judges mostly fail on
+sentences whose words are in the context but whose claim is not supported by it (rules of one
+programme presented as general YKS rules): 12–13 sentences the human labelled unsupported were
+labelled supported. Agreement is fair at best (kappa ≈ 0.3; with 96 sentences roughly ±0.2), so
+the judge alone is not trusted for absolute numbers.
+
+---
+
+## D-011 addendum: threshold re-checked on the evaluation set (2026-10-18)
+
+With follow-up rewriting, the lowest top-1 score of an answerable question is 0.830 and the highest
+of an unanswerable one 0.893 (`scripts/calibrate_threshold.py`). `min_score` stays at **0.80**:
+0 answerable questions lost, 2 of 10 unanswerable caught by layer 1 (the LLM catches 7 more).
+Raising it to 0.82 would catch one more question that the LLM already refuses, while leaving a
+margin of only 0.01 to the lowest answerable score on 35 questions. Re-check with the larger set
+in Phase 9.

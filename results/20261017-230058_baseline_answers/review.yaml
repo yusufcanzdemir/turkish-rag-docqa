@@ -1,0 +1,2528 @@
+# Blind human review: label every sentence and every answer, then run
+#   python scripts/score_review.py --run <this folder>
+# Partly labelled files can be scored; unlabelled items are skipped.
+#
+# sentences[].label - judge each sentence ONLY against the context texts:
+#   supported     everything the sentence says is in the context
+#   unsupported   (part of) the sentence is not in the context
+#   contradicted  the sentence conflicts with the context
+#   no_claim      no factual content at all ("Şartlar şunlardır:", "Ayrıntılar kılavuzdadır.")
+#   A value correctly derived from the context counts as supported (700 TL + %50 -> 1.050 TL);
+#   a wrong derivation counts as contradicted. Every sentence with facts is one of the first three.
+#   [n] markers are the sources the system cited: check them, do not trust them.
+#
+# correctness - the whole answer against the reference answer:
+#   correct    the key information is right and complete
+#   partial    some of it is right, but something is missing or wrong
+#   incorrect  the key information is wrong or missing
+#   Style, length and extra remarks do not count. For questions the documents do not answer,
+#   the expected behaviour is not to answer.
+#
+# note - optional free text (why you chose a label, doubts).
+
+- id: q001
+  question: ALES eşit ağırlık puanında sözel testin ağırlığı kaç?
+  reference_answer: ALES eşit ağırlık puanında sözel testin ağırlığı 0,50'dir.
+  contexts:
+    '[1]': |-
+      çıkarılarak ham puanlar elde edilecektir. Her test için adayların ham puanlarının ortalaması ve
+      standart sapması ayrı ayrı hesaplanarak adayların ham puanları, ortalaması 50, standart sapması 10 olan
+      standart puanlara dönüştürülecektir. Böylece her aday için Sayısal ve Sözel Standart Puanlar (SP)
+      hesaplanacaktır. Bu standart puanlar kullanılarak her aday için sayısal ağırlıklı, sözel ağırlıklı ve eşit
+      ağırlıklı olmak üzere 3 ağırlıklı puan (AP) hesaplanacaktır.
+
+      Ağırlıklı puanların hesaplanmasında testlerin ağırlıkları aşağıdaki gibi olacaktır:
+
+      ALES Puan Türleri ve Test Ağırlıkları
+
+      | Puan Türü | Sayısal Testi | Sözel Testi |
+      | --- | --- | --- |
+      | ALES Sayısal Puanı | 0,75 | 0,25 |
+      | ALES Sözel Puanı | 0,25 | 0,75 |
+      | ALES Eşit Ağırlık Puanı | 0,50 | 0,50 |
+
+      Sınavdan sonra ÖSYM veya yargı mercileri tarafından iptaline karar verilen sorular değerlendirme dışı
+      bırakılarak geçerli soruların puan değerinin yeniden saptanması suretiyle puanlama yapılacaktır.
+    '[2]': |-
+      Sınavdan sonra ÖSYM veya yargı mercileri tarafından iptaline karar verilen sorular değerlendirme dışı
+      bırakılarak geçerli soruların puan değerinin yeniden saptanması suretiyle puanlama yapılacaktır.
+
+      Sınavdan sonra ÖSYM tarafından cevabının değişmesi gerektiği tespit edilen sorular olması durumunda,
+      bu doğrultuda güncellenen cevap anahtarı esas alınmak suretiyle puanlama yapılacaktır.
+
+      Ağırlıklı puanlar hesaplandıktan sonra bu puanlar, aşağıdaki formül kullanılarak 100 üzerinden puanlara
+      dönüştürülecektir.
+      30 [ 2 (AP – X ) – S]
+
+      ALES Puanı = 70+
+
+      2 ( B – X ) – S
+
+      ALES
+      :
+      Akademik Personel ve Lisansüstü Eğitimi Giriş Sınavı
+
+      AP
+      :
+      Adayın ağırlıklı puanı
+
+      X
+      :
+      Ağırlıklı puanların ortalaması
+
+      S
+      :
+      Ağırlıklı puanların standart sapması
+
+      B
+      :
+      Ağırlıklı puanların en büyüğü
+
+      3.10. SINAV SONUÇLARININ BİLDİRİLMESİ
+    '[3]': |-
+      Sınava; bir lisans programından mezun olabilecek durumda bulunanlar, lisans programını bitirenler ile
+      denklik belgesi almış olmak kaydıyla yurt dışında lisans eğitimi görmüş olanlar başvurabilirler.
+
+      1.3. Sınavda sayısal ve sözel testler uygulanacaktır. Sınav, saat 10.15’te başlayacak ve cevaplama süresi 150
+      dakika (2,5 saat) olacaktır.
+
+      1.4. Sınav, 81 il merkezi ile Lefkoşa (sadece ALES/1 Sınavı) ve Kırgızistan-Bişkek’te (sadece ALES/1
+      Sınavı) yapılacaktır. Bişkek’te sınav Türkiye saati ile 10.15’te başlayacaktır.
+
+      1.5. Bu sınavın sonuçları, açıklandığı tarihten itibaren 5 yıl süreyle geçerlidir.
+    '[4]': |-
+      az 55
+      puan (tezsiz yüksek lisans programları için senatolarca daha düşük bir puan belirlenebilir), lisans
+      diplomasıyla doktora programına başvuracaklar için ise en az 80 puan almaları gerekmektedir.
+
+      Üniversite veya yüksek teknoloji enstitüsü senatolarınca, bu puanların üzerinde ALES puanına sahip
+      olmak şartı aranabilir. Yükseköğretim kurumları, lisansüstü programlarına öğrenci seçiminde ALES
+      puanının, %50'den az olmamak koşuluyla, ne kadar ağırlıkla değerlendirmeye alınacağını adaylara
+      duyuracaklardır. Yükseköğretim kurumları seçme işlemlerinde sadece bu puanlardan yararlanabilecekleri
+      gibi, bu puanları ön eleme amacıyla veya kendi yapacakları sınavın bir parçası olarak da
+      kullanabileceklerdir.
+    '[5]': |-
+      Giriş Sınavı
+
+      AP
+      :
+      Adayın ağırlıklı puanı
+
+      X
+      :
+      Ağırlıklı puanların ortalaması
+
+      S
+      :
+      Ağırlıklı puanların standart sapması
+
+      B
+      :
+      Ağırlıklı puanların en büyüğü
+
+      3.10. SINAV SONUÇLARININ BİLDİRİLMESİ
+
+      Adaylar
+      sınav
+      sonuçlarını,
+      T.C.
+      Kimlik/Y.U.
+      Numaraları
+      ve
+      şifreleri
+      ile
+      ÖSYM’nin
+      https://sonuc.osym.gov.tr internet adresinden, mobil uygulamalarından öğrenebileceklerdir. Sınav
+      sonuç belgesi basılmayacak ve adayların adreslerine gönderilmeyecektir. İnternet sayfasındaki duyurular,
+      sonuç bilgileri adaylara tebliğ hükmündedir.
+
+      Sonuç bilgileri, Türkçe ve İngilizce olacaktır. Sonuçlarda, adayların sınavın bölümlerine ait doğru ve
+      yanlış cevap sayıları, ALES puanları ve bu puanlara göre başarı sıraları yer alacaktır.
+
+      ÖSYM, adaylara yönelik sınav sonuç belgelerinin doğrulanmasını sağlamak üzere “Sonuç Belgesi
+      Kontrol Sistemi” işlemini hizmete sunmuştur. Bu amaçla kullanılmak üzere Sınav Sonuç Belgelerinin en
+  sentences:
+  - text: ALES sınavında eşit ağırlıklı puan (AP) hesaplamasında sözel testin ağırlığı 0,50'dir [1].
+    label: supported
+  - text: Bu oran, sayısal testin ağırlığıyla da aynıdır ve adayın hem sayısal hem de sözel performansının dengeli
+      değerlendirilmesini sağlar.
+    label: unsupported
+  correctness: correct
+  note: "2. cümle: ağırlıkların eşitliği bağlamda var, ama 'dengeli değerlendirilmesini sağlar' yorumu bağlamda yok."
+- id: q002
+  question: YDS/2 sınavına girerken yanımda hangi kimlik belgelerinden biri olmalı?
+  reference_answer: Sınava Giriş Belgesine ek olarak fotoğraflı nüfus cüzdanı, fotoğraflı T.C. Kimlik Kartı veya
+    geçerlilik süresi dolmamış fotoğraflı pasaportun aslı bulunmalıdır.
+  contexts:
+    '[1]': |-
+      alınmayacaklardır.)
+
+      Bunların dışında;
+
+      • sürücü belgesi,
+
+      • meslek kimlik kartları, öğrenci kimlik kartı vb. diğer tüm belgeler sınava giriş için geçerli kimlik belgesi olarak
+      kabul edilmeyecektir.
+
+      Nüfus cüzdanında soğuk damga basılı olmalı, adayın sınav görevlilerince kolaylıkla tanınmasını sağlayacak güncel bir fotoğraf
+      (Sınav günü sınav görevlilerinin sizi fotoğrafınızdan tanımakta güçlük çektiği takdirde sizi sınava almayabileceğini göz önünde
+      bulundurunuz.) ve T.C. kimlik numarası bulunmalı, pasaportun süresi sınav günü itibarıyla geçerli olmalıdır. Üzerinde soğuk
+      damga veya adayın sınav görevlilerince kolaylıkla tanınmasını sağlayacak güncel bir fotoğraf veya T.C. kimlik numarası
+      bulunmayan nüfus cüzdanları (T.C. kimlik numarası elle veya daktilo ile sonradan yazılmış veya ilave edilmiş olmamalıdır.) ile
+      geçerlilik süresi bitmiş pasaport kabul edilmeyecektir.
+    '[2]': |-
+      göz önünde
+      bulundurarak Türkiye Cumhuriyeti Kimlik Kartını edinmeleri gerekmektedir.
+      Sınav binalarına girişte güvenlik ve sınav görevlilerince yapılan kimlik kontrolleri ve karşılaştırmalarda, nüfus
+      cüzdanındaki yıpranma, güncel olmayan fotoğraf veya T.C. kimlik numarası, soğuk damga veya mühür eksikliği gibi
+      nedenlerle oluşan tereddütlerin önüne geçmek, mağduriyetleri önlemek ve kimlik kartı kontrollerinin hızlı, güvenli ve
+      sağlıklı yürütülebilmesi için adayların öncelikle eski nüfus cüzdanlarını, Nüfus Müdürlüklerinden fotoğraflı Türkiye
+    '[3]': |-
+      alınmayacaktır.)
+
+      Bunların dışında;
+
+      • Sürücü belgesi,
+      •
+      • Meslek kimlik kartları, öğrenci kimlik kartı vb. diğer tüm belgeler, sınava giriş için geçerli kimlik
+      belgesi olarak kabul edilmeyecektir.
+
+      Nüfus cüzdanında soğuk damga basılı olmalı, adayın sınav görevlilerince kolaylıkla tanınmasını sağlayacak
+      güncel bir fotoğraf (Sınav günü sınav görevlilerinin sizi fotoğrafınızdan tanımakta güçlük çektiği takdirde sizi
+      sınava almayabileceğini göz önünde bulundurunuz.) ve T.C. Kimlik Numarası bulunmalı, pasaportun süresi sınav
+      günü itibarıyla geçerli olmalıdır. Üzerinde soğuk damga veya adayın sınav görevlilerince kolaylıkla tanınmasını
+      sağlayacak güncel bir fotoğraf veya T.C. Kimlik Numarası bulunmayan nüfus cüzdanları (T.C. Kimlik Numarası
+      elle veya daktilo ile sonradan yazılmış veya ilave edilmiş olmamalıdır.) ile geçerlilik süresi bitmiş pasaport kabul
+      edilmeyecektir. Nüfus cüzdanında fotoğrafın olması zorunludur. Nüfus cüzdanında fotoğrafı olmayan adaylar,
+      sınava alınmayacaklardır.
+    '[4]': |-
+      geçerli belgeler olarak kabul edilmeyecektir. Nüfus cüzdanında soğuk damga
+      basılı olmalı, adayın sınav görevlilerince kolaylıkla tanınmasını sağlayacak güncel bir fotoğrafı ve T.C. kimlik numarası
+      bulunmalı, pasaportun süresi geçerli olmalıdır. Üzerinde soğuk damga, güncel bir fotoğraf veya T.C. kimlik numarası
+      bulunmayan (T.C. kimlik numarası elle veya daktilo ile sonradan yazılmış veya ilave edilmiş olmamalıdır.) nüfus cüzdanları ile
+      geçerlilik süresi bitmiş pasaportlar kabul edilmeyecektir. Bir aday bu belgeleri yanında olmadığı hâlde Sınav Koordinatörlerinin,
+      ÖSYM Temsilcilerinin, bina veya salon görevlilerinin kararıyla herhangi bir salonda sınava alınmış olsa bile, bu adayın sınavı
+      geçersiz sayılacaktır.
+      Sınav için gerekli olan iki adet kurşunkalem, silgi, kalemtıraş, peçete ve işlem kâğıdı her bir aday için ÖSYM tarafından temin
+      edilecektir. Tüm adaylar, 26 Eylül 2012 tarihli ve 28423 sayılı Resmî Gazete’de yayımlanan “Adayların ve Sınav Görevlilerinin
+    '[5]': |-
+      Nüfus cüzdanında soğuk damga basılı olmalı, adayın sınav görevlilerince kolaylıkla tanınmasını sağlayacak
+      güncel bir fotoğraf (Sınav günü sınav görevlilerinin sizi fotoğrafınızdan tanımakta güçlük çektiği takdirde
+      sizi sınava almayabileceğini göz önünde bulundurunuz.) ve T.C. Kimlik Numarası bulunmalı, pasaportun
+      süresi sınav günü itibarıyla geçerli olmalıdır. Üzerinde soğuk damga, adayın sınav görevlilerince kolaylıkla
+      tanınmasını sağlayacak güncel bir fotoğraf veya T.C. Kimlik Numarası bulunmayan (T.C. Kimlik Numarası
+      elle veya daktilo ile sonradan yazılmış veya ilave edilmiş olmamalıdır.) nüfus cüzdanları ile geçerlilik süresi
+      bitmiş pasaport kabul edilmeyecektir (Nüfus cüzdanında/T.C. Kimlik Kartında/Pasaportta/KKTC Kimlik
+      Kartında/Pembe/Mavi Kartta/Geçici Kimlik Belgesinde ve sınava giriş için geçerli diğer kimlik kartlarında
+      fotoğrafın olması zorunludur. Nüfus cüzdanında/T.C. Kimlik Kartında/Pasaportta/KKTC Kimlik
+  sentences:
+  - text: YDS/2 sınavına girişte adayların yanında bulunması gereken tek geçerli kimlik belgesi **Türkiye Cumhuriyeti
+      Kimlik Kartı**'dır [2].
+    label: contradicted
+  - text: Sınav kılavuzuna göre, nüfus cüzdanı, sürücü belgesi, meslek kimlik kartı veya öğrenci kimlik kartı gibi
+      diğer belgeler YDS/2 sınavına giriş için geçerli kimlik belgesi olarak kabul edilmez [2].
+    label: contradicted
+  correctness: incorrect
+  note: "Bağlam [3][5] nüfus cüzdanı ve pasaportu da geçerli sayıyor; [2] yalnızca T.C. Kimlik Kartı edinmeyi öneriyor. 'Tek geçerli belge' ve 'nüfus cüzdanı kabul edilmez' bağlamla çelişiyor."
+- id: q003
+  question: Bunlardan sayısal puanda sayısal testin ağırlığı ne?
+  history:
+  - ALES'te hangi puan türleri var?
+  rewritten_question: ALES'te sayısal puanda sayısal testin ağırlığı ne kadar?
+  reference_answer: ALES sayısal puanında sayısal testin ağırlığı 0,75'tir.
+  contexts:
+    '[1]': |-
+      çıkarılarak ham puanlar elde edilecektir. Her test için adayların ham puanlarının ortalaması ve
+      standart sapması ayrı ayrı hesaplanarak adayların ham puanları, ortalaması 50, standart sapması 10 olan
+      standart puanlara dönüştürülecektir. Böylece her aday için Sayısal ve Sözel Standart Puanlar (SP)
+      hesaplanacaktır. Bu standart puanlar kullanılarak her aday için sayısal ağırlıklı, sözel ağırlıklı ve eşit
+      ağırlıklı olmak üzere 3 ağırlıklı puan (AP) hesaplanacaktır.
+
+      Ağırlıklı puanların hesaplanmasında testlerin ağırlıkları aşağıdaki gibi olacaktır:
+
+      ALES Puan Türleri ve Test Ağırlıkları
+
+      | Puan Türü | Sayısal Testi | Sözel Testi |
+      | --- | --- | --- |
+      | ALES Sayısal Puanı | 0,75 | 0,25 |
+      | ALES Sözel Puanı | 0,25 | 0,75 |
+      | ALES Eşit Ağırlık Puanı | 0,50 | 0,50 |
+
+      Sınavdan sonra ÖSYM veya yargı mercileri tarafından iptaline karar verilen sorular değerlendirme dışı
+      bırakılarak geçerli soruların puan değerinin yeniden saptanması suretiyle puanlama yapılacaktır.
+    '[2]': |-
+      Sınavdan sonra ÖSYM veya yargı mercileri tarafından iptaline karar verilen sorular değerlendirme dışı
+      bırakılarak geçerli soruların puan değerinin yeniden saptanması suretiyle puanlama yapılacaktır.
+
+      Sınavdan sonra ÖSYM tarafından cevabının değişmesi gerektiği tespit edilen sorular olması durumunda,
+      bu doğrultuda güncellenen cevap anahtarı esas alınmak suretiyle puanlama yapılacaktır.
+
+      Ağırlıklı puanlar hesaplandıktan sonra bu puanlar, aşağıdaki formül kullanılarak 100 üzerinden puanlara
+      dönüştürülecektir.
+      30 [ 2 (AP – X ) – S]
+
+      ALES Puanı = 70+
+
+      2 ( B – X ) – S
+
+      ALES
+      :
+      Akademik Personel ve Lisansüstü Eğitimi Giriş Sınavı
+
+      AP
+      :
+      Adayın ağırlıklı puanı
+
+      X
+      :
+      Ağırlıklı puanların ortalaması
+
+      S
+      :
+      Ağırlıklı puanların standart sapması
+
+      B
+      :
+      Ağırlıklı puanların en büyüğü
+
+      3.10. SINAV SONUÇLARININ BİLDİRİLMESİ
+    '[3]': |-
+      az 55
+      puan (tezsiz yüksek lisans programları için senatolarca daha düşük bir puan belirlenebilir), lisans
+      diplomasıyla doktora programına başvuracaklar için ise en az 80 puan almaları gerekmektedir.
+
+      Üniversite veya yüksek teknoloji enstitüsü senatolarınca, bu puanların üzerinde ALES puanına sahip
+      olmak şartı aranabilir. Yükseköğretim kurumları, lisansüstü programlarına öğrenci seçiminde ALES
+      puanının, %50'den az olmamak koşuluyla, ne kadar ağırlıkla değerlendirmeye alınacağını adaylara
+      duyuracaklardır. Yükseköğretim kurumları seçme işlemlerinde sadece bu puanlardan yararlanabilecekleri
+      gibi, bu puanları ön eleme amacıyla veya kendi yapacakları sınavın bir parçası olarak da
+      kullanabileceklerdir.
+    '[4]': |-
+      ve Veteriner Fakülteleri mezunlarının lisans derecesine)
+      sahip olmaları, ALES'in Sayısal kısmından 55 puandan az olmamak koşuluyla ilgili senatoca belirlenecek
+      ALES puanına sahip olmaları gerekir.
+
+      1.8. Yükseköğretim kurumlarının öğretim elemanı ihtiyacının karşılanması amacıyla, lisansüstü öğrenimi
+      görmek üzere yurt dışına gönderilecek adayların seçiminde de bu sınavın sonuçları kullanılacaktır. Bu
+      yolla yurt dışında lisansüstü öğrenim görmek isteyen adayların bu sınava girmeleri zorunludur. Mecburi
+      hizmet yükümlülüğü olmaksızın, kendi imkânlarıyla yurt dışında lisansüstü öğrenim göreceklerin bu
+      sınava girme zorunluluğu bulunmamaktadır.
+
+      1.9. Bazı kamu kurum ve kuruluşları, yurt dışında lisansüstü öğrenim görecek öğrencilere burs verirken bu
+      sınavın sonuçlarından yararlanmaktadırlar. Yurt dışındaki öğretim kurumları lisansüstü öğrenim görmek
+    '[5]': |-
+      Yönetmeliğin 8 inci maddesinin yedinci fıkrasındaki şartlardan aşağı olmamak kaydıyla Üniversite
+      Senatosu tarafından belirlenecek ilgili yabancı dili öğretme bilgi ve yetkinliğine sahip öğretim görevlisi
+      adaylarının öğretim üyesi dışındaki öğretim elemanı kadrolarına başvurularında merkezi sınav şartı
+      aranmaz.
+
+      1.7. Üniversite veya yüksek teknoloji enstitüsü senatolarınca ALES puan şartı istenilmeyen tezsiz yüksek
+      lisans programları haricindeki lisansüstü programlara öğrenci seçme ve yerleştirme işlemlerinde bu sınav
+      sonuçları kullanılacaktır. Adayların sınavdan, başvurduğu lisansüstü programın puan türünde en az 55
+      puan (tezsiz yüksek lisans programları için senatolarca daha düşük bir puan belirlenebilir), lisans
+      diplomasıyla doktora programına başvuracaklar için ise en az 80 puan almaları gerekmektedir.
+  sentences:
+  - text: ALES sınavında Sayısal Testi'nin ağırlığı, adayın aldığı puan türüne göre değişmektedir [1].
+    label: supported
+  - text: Eğer aday **ALES Sayısal Puanı** almaya çalışıyorsa, Sayısal Testi'nin ağırlığı %75'tir (0,75) [1].
+    label: supported
+  - text: Ancak aday **ALES Sözel Puanı** veya **ALES Eşit Ağırlık Puanı** almaya çalışıyorsa, Sayısal Testi'nin
+      ağırlığı sırasıyla %25 ve %50'dir [1].
+    label: supported
+  correctness: correct
+  note:
+- id: q005
+  question: TYT hangi gün ve saat kaçta yapılacak?
+  reference_answer: 2026-YKS'nin 1. oturumu TYT, 20 Haziran 2026 Cumartesi günü saat 10.15'te yapılacaktır.
+  contexts:
+    '[1]': |-
+      3.4. SINAV NASIL UYGULANACAKTIR?
+      TYT, 20 Haziran 2026 Cumartesi günü yapılacaktır. Sınav, 10.15’te başlayacak ve 165 dakika sürecektir.
+      AYT, 21 Haziran 2026 Pazar günü yapılacaktır. Sınav, 10.15’te başlayacak ve 180 dakika sürecektir.
+      YDT, 21 Haziran 2026 Pazar günü yapılacaktır. Sınav, 15.45’te başlayacak ve 120 dakika sürecektir.
+      Sınava girecek adayın yüzü, kimlik tespitini sağlayacak biçimde açık olmalıdır. Kimlik ve güvenlik kontrolleri ile salona
+      giriş işlemlerinin zamanında yapılabilmesi için adayların sınava girecekleri binanın kapısında sınav saatinden en az 1 saat
+      önce hazır bulunmaları gerekmektedir.
+      DİKKAT: Adaylar, sınavın sabah oturumlarında saat 10.00’dan sonra; öğleden sonra oturumunda ise saat
+      15.30’dan sonra sınav binalarına, sınavın cevaplama süresi başladıktan sonra sınav salonlarına alınmayacaklardır.
+    '[2]': |-
+      3. SINAVIN UYGULANMASI VE DEĞERLENDİRME İŞLEMLERİ
+
+      3.1. SINAVDA HANGİ TESTLER YER ALACAKTIR?
+      TYT’de; Türkçe Testi, Sosyal Bilimler Testi, Temel Matematik Testi ve Fen Bilimleri Testi yer alacaktır. TYT’de
+      uygulanacak testler ve kapsamları, Tablo 1A’da gösterilmiştir.
+
+      AYT’de adaylara, Türk Dili ve Edebiyatı-Sosyal Bilimler-1, Sosyal Bilimler-2, Matematik ile Fen Bilimleri testlerinden
+      oluşan bir kitapçık verilecektir. AYT’de adaylar, hesaplanmasını istedikleri puan türü için gereken testleri
+      cevaplayacaklardır. SAY, SÖZ ve EA puan türlerinin hepsinin hesaplanmasını isteyen adaylar, sınav süresince tüm
+      testleri cevaplayabileceklerdir.
+
+      YDT, Almanca, Arapça, Fransızca, İngilizce ve Rusça dillerinde yapılacaktır. Her dil için ayrı soru kitapçığı bulunacaktır.
+      Sınavda adaya, başvuruda bildirdiği yabancı dile ait soru kitapçığı verilecektir.
+    '[3]': |-
+      görülen değişikliklere ilişkin bilgiler, ÖSYM’nin internet sayfasından
+      kamuoyuna duyurulacaktır. Bu nedenle, ilgililerin ÖSYM’nin internet sayfasını sık sık kontrol etmeleri yararlarına olacaktır.
+
+      Yükseköğretim Kurumları Sınavı (YKS) Başvuru Tarihleri
+      : 6 Şubat-2 Mart 2026 (Ücret ödeme için son gün, 3 Mart 2026)
+
+      YKS 1. Oturum Temel Yeterlilik Testi (TYT) Tarihi,
+      Sınav Saati ve Sınav Süresi
+      : 20 Haziran 2026 (Cumartesi), 10.15, 165 dakika
+
+      YKS 2. Oturum Alan Yeterlilik Testleri (AYT) Tarihi,
+      Sınav Saati ve Sınav Süresi
+      : 21 Haziran 2026 (Pazar), 10.15, 180 dakika
+
+      YKS 3. Oturum Yabancı Dil Testi (YDT) Tarihi,
+      Sınav Saati ve Sınav Süresi
+      : 21 Haziran 2026 (Pazar), 15.45, 120 dakika
+
+      YKS Sınav Ücretleri (TYT/AYT/YDT Her Biri İçin)
+      : 700,00 TL (Ücret ödeme için son gün, 3 Mart 2026)
+
+      Geç Başvuru Günleri
+      : 10-12 Mart 2026 (Sınav ücreti, 10-12 Mart 2026 tarihleri arasında
+      ödenmelidir.)
+    '[4]': |-
+      Sınav Ücretleri (TYT/AYT/YDT Her Biri İçin)
+      : 700,00 TL (Ücret ödeme için son gün, 3 Mart 2026)
+
+      Geç Başvuru Günleri
+      : 10-12 Mart 2026 (Sınav ücreti, 10-12 Mart 2026 tarihleri arasında
+      ödenmelidir.)
+
+      Geç Başvuru Günü Sınav Ücretleri (TYT/AYT/YDT Her Biri İçin) : Geç Başvuru Günlerinde yapılan başvurularda sınav ücreti, %50
+      artırımlı olarak 10-12 Mart 2026 tarihlerinde ödenecektir.
+
+      YUKARIDA BELİRTİLEN BAŞVURU SÜRELERİ TAMAMLANDIKTAN SONRA SINAVA BAŞVURU KESİNLİKLE
+      ALINMAYACAKTIR.
+
+      DİKKAT! Kılavuzda yer alan ücretlerin dışında; hizmet ücreti, yeniden şifre edinme, sonuçlara veya sorulara itiraz vb. nedenlerle,
+      adaylardan alınacak diğer ücretler, ÖSYM Yönetim Kurulu tarafından belirlenir ve ÖSYM’nin internet sayfasından kamuoyuna
+      duyurulur. Başvuru merkezleri ve bankalar, kılavuzda ve ÖSYM’nin internet sayfasında belirtilen ücretlerin dışında herhangi bir işlem
+    '[5]': |-
+      girecek adaylar 700,00 TL,
+      • TYT ile birlikte AYT veya YDT’den herhangi birine girmek isteyen adaylar 1.400,00 TL,
+      • TYT, AYT ve YDT’nin tümüne girmek isteyen adaylar ise 2.100,00 TL yatıracaklardır.
+
+      Bankaya giderek ücret yatırmak isteyen adayların banka görevlisine başvuruda bildirdikleri T.C. kimlik numarasını ve
+      sınav ücretini yatıracağını bildirmesi, bankadan aldıkları dekont üzerindeki T.C. Kimlik Numarası, adı, soyadı ve sınav adı
+      bilgisini kontrol etmeleri ve dekontu saklamaları gerekmektedir. Adaylar isterlerse banka şubelerine gitmeden internet
+      bankacılığı aracılığıyla da bankaya ücret yatırabileceklerdir.
+  sentences:
+  - text: TYT sınavı 20 Haziran 2026 Cumartesi günü yapılacaktır [1].
+    label: supported
+  - text: Sınav saati 10.15'tir [1].
+    label: supported
+  - text: Sınav süresi 165 dakikadır [1].
+    label: supported
+  - text: Bu bilgiler 2026 YKS Kılavuzu'ndan alınmıştır [1].
+    label: no_claim
+  correctness: correct
+  note: "4. cümle (kaynak bilgisi) sınırda: olgusal bir iddia sayılırsa bağlamda belge adı açıkça geçmediği için unsupported olur. q013'teki aynı cümleyle tutarlı olsun diye no_claim verdim."
+- id: q006
+  question: ALES'e başvurmak kaç tl?
+  reference_answer: ALES sınav ücreti 1.200 TL'dir.
+  contexts:
+    '[1]': |-
+      1. GENEL BİLGİLER, TEMEL İLKE VE KURALLAR
+
+      1.1. Akademik Personel ve Lisansüstü Eğitimi Giriş Sınavı (ALES),
+
+      •
+      Ülkemizde lisansüstü eğitime girişte,
+
+      •
+      Yurt dışına lisansüstü eğitim için gönderilecek adayların seçiminde,
+
+      •
+      Teknik öğretmenler için mühendislik tamamlama programlarında (Mühendislik Tamamlama
+      yerleştirme işlemleri için Yükseköğretim Kurulu Başkanlığınca belirlenen ALES-Sayısal puanın
+      olması gerekmektedir. Adaylar, ALES puanlarını geçerlilik süresi içinde kullanabileceklerdir.)
+
+      ilgili kurumların kullanacakları puanları veren bir sınavdır. Sınavda alınan puanlar, istenildiğinde
+      yukarıda sayılan amaçlar için ilgili kurumlara adaylar tarafından verilecektir.
+
+      Bu kılavuz; sınava başvuru, sınavın uygulanması ve sınav sonuçlarının değerlendirilmesi esaslarını
+      kapsamaktadır.
+
+      1.2. Sınava; bir lisans programından mezun olabilecek durumda bulunanlar, lisans programını bitirenler ile
+      denklik belgesi almış olmak kaydıyla yurt dışında lisans eğitimi görmüş olanlar başvurabilirler.
+    '[2]': |-
+      görülen değişikliklere ilişkin bilgiler, ÖSYM’nin internet sayfasından kamuoyuna
+      duyurulacaktır. Bu nedenle ilgililerin ÖSYM’nin internet sayfasını sık sık kontrol etmeleri yararlarına olacaktır.
+
+      ALES/1 SINAV TARİHİ
+      : 10 Mayıs 2026
+      ALES/1 BAŞVURU TARİHLERİ
+      : 25 Mart – 2 Nisan 2026
+      (Ücret ödeme için son gün, 3 Nisan 2026)
+
+      ALES/2 SINAV TARİHİ
+      : 02 Ağustos 2026
+      ALES/2 BAŞVURU TARİHLERİ
+      : 10 - 18 Haziran 2026
+      (Ücret ödeme için son gün, 19 Haziran 2026)
+
+      ALES/3 SINAV TARİHİ
+      : 29 Kasım 2026
+      ALES/3 BAŞVURU TARİHLERİ
+      : 7 - 15 Ekim 2026
+      (Ücret ödeme için son gün, 16 Ekim 2026)
+
+      SINAV SAATİ VE SÜRESİ
+      : 10.15, 150 dakika
+      SINAV ÜCRETİ
+      : 1.200 TL
+
+      ALES/1 GEÇ BAŞVURU GÜNÜ
+      : 9 Nisan 2026
+      ALES/2 GEÇ BAŞVURU GÜNÜ
+      : 25 Haziran 2026
+      ALES/3 GEÇ BAŞVURU GÜNÜ
+      : 21 Ekim 2026
+      GEÇ BAŞVURU GÜNÜ SINAV ÜCRETİ
+      : Geç Başvuru Gününde yapılan başvurularda sınav
+      ücreti, aynı gün %50 artırımlı olarak ödenir.
+    '[3]': |-
+      2026
+
+      AKADEMİK PERSONEL VE
+
+      LİSANSÜSTÜ EĞİTİMİ
+
+      GİRİŞ SINAVI
+
+      (ALES)
+      BAŞVURU KILAVUZU
+
+      Başvuru işleminizi kılavuzda belirtildiği şekilde yaparak sınav ücretini yatırınız. Başvuru bilgilerinizi,
+      ÖSYM’nin https://ais.osym.gov.tr internet adresinden başvuru süresi içinde kontrol ediniz. Aday başvuru
+      kayıt bilgilerinizin dökümünü edinerek sınavın diğer aşamalarında gerekebileceğinden özenle saklayınız.
+
+      Başvuru bilgilerinizin ÖSYM Aday İşlemleri Sistemine girilmiş olması başvuru için yeterli değildir. Sınav
+      ücretini başvuru süresi içinde yatırmadığınız takdirde başvurunuz tamamlanmamış olacağından sisteme
+      girilmiş olan başvuru bilgileriniz geçersiz sayılacak ve işleme alınmayacaktır.
+
+      Adayların, sınav günü saat 10.00’a kadar sınav binalarına alınma işlemleri tamamlanacaktır. Adaylar, saat
+      10.00’dan sonra sınav binalarına alınmayacaklardır.
+    '[4]': |-
+      GEÇ BAŞVURU GÜNÜ
+      : 25 Haziran 2026
+      ALES/3 GEÇ BAŞVURU GÜNÜ
+      : 21 Ekim 2026
+      GEÇ BAŞVURU GÜNÜ SINAV ÜCRETİ
+      : Geç Başvuru Gününde yapılan başvurularda sınav
+      ücreti, aynı gün %50 artırımlı olarak ödenir.
+
+      DİKKAT: Kılavuzda yer alan ücretlerin dışında; yeniden şifre edinme, sonuçlara veya sorulara itiraz vb.
+      nedenlerle, adaylardan alınacak diğer ücretler, ÖSYM Yönetim Kurulu tarafından belirlenir ve ÖSYM’nin
+      internet sayfasından kamuoyuna duyurulur. Başvuru merkezleri ve bankalar tarafından, kılavuzda ve ÖSYM’nin
+      internet sayfasında belirtilen ücretlerin dışında herhangi bir işlem için adaylardan ücret talep edilemez.
+      Başvurusunu yapmayan, başvurusu geçersiz sayılan/iptal edilen veya silinen, sınava girmeyen veya giremeyen,
+      sınava alınmayan veya sınavdan çıkarılan, sınavda başarı sağlayamayan veya sınavı geçersiz sayılan, ücret
+      gerektirmeyen bir işlem için ücret yatıran veya aynı işlem için birden fazla ödeme yapmış olan adayların
+    '[5]': |-
+      enstitülerdeki anasanat ve anabilim dallarına doktora başvurularında, ancak senato
+      kararı ile ALES puanı aranabilir. ALES puanı istenildiği takdirde taban puan senato tarafından belirlenir.
+
+      Güzel sanatlar fakülteleri ile konservatuvar mezunları ile diğer fakültelerin eşdeğer programlarından
+      mezun olanların sanatta yeterlik çalışmasına başvurabilmesi için ALES şartı aranmaz. Diğer
+      programlardan mezun olanlardan yüksek lisans derecesiyle başvuran adayların ALES sözel puan türünde
+      en az 55 puandan, lisans derecesiyle başvuran adayların ise ALES sözel puan türünde en az 80 puandan
+      az olmamak koşuluyla ilgili senato kararı ile belirlenecek ALES puanına sahip olmaları gerekir.
+  sentences:
+  - text: 2026 Akademik Personel ve Lisansüstü Eğitimi Giriş Sınavı (ALES) sınav ücreti 1.200 TL'dir [2].
+    label: supported
+  - text: Ancak, Geç Başvuru Gününde yapılan başvurularda bu ücret aynı gün %50 artırımlı olarak ödenir [4].
+    label: supported
+  correctness: correct
+  note:
+- id: q007
+  question: YÖK-YKDS sınavı ne zaman ve nerede yapılacak?
+  reference_answer: 2026-YÖK-YKDS, 28 Kasım 2026 Cumartesi günü Ankara ÖSYM Elektronik Sınav Merkezinde elektronik
+    sınav olarak yapılacaktır; aday sayısına göre Adana, İstanbul ve İzmir'de de yapılabilir.
+  contexts:
+    '[1]': |-
+      GENEL BİLGİLER TEMEL İLKE VE KURALLAR
+
+      2026 Yükseköğretim Kurumlarının Öncelikli Alanlardaki Doktora Programlarına Öğrenci Seçme Sınavı (2026-YÖK-
+      YKDS), 28 Kasım 2026 Cumartesi günü Ankara ÖSYM Elektronik Sınav Merkezinde (e-Sınav Merkezi) elektronik sınav
+      olarak yapılacaktır. Sınava başvuran aday sayısına bağlı olarak Adana, İstanbul ve İzmir ÖSYM Elektronik Sınav Merkezlerinde
+      de (e-Sınav Merkezi) sınav yapılabilecektir.
+
+      Sınav, saat 13.45’te başlayacak ve 120 dakika sürecektir. Adaylar, saat 13.30’dan sonra sınav binalarına alınmayacaklardır.
+    '[2]': |-
+      Yabancı Dil Bilgisi Seviye Tespit Sınavı (YDS), 4 Ocak 2013 tarihli ve 28518 sayılı Resmi Gazete’de yayımlanan “Yabancı
+      Dil Bilgisi Seviye Belirleme Usul ve Esasları Hakkında Yönetmelik” uyarınca, Ölçme, Seçme ve Yerleştirme Merkezi
+      Başkanlığı (ÖSYM) tarafından yapılacaktır. Sınava başvuran adaylar, Kılavuzda ve ilgili mevzuatta yer alan düzenlemeleri
+      kabul etmiş sayılırlar.
+
+      ÖSYM tarafından sınavlarla ilgili olarak alınan yeni kararlar ve gerekli görülen değişikliklere ilişkin bilgiler, ÖSYM’nin
+      internet sayfasından kamuoyuna duyurulacaktır. Bu nedenle ilgililerin ÖSYM’nin internet sayfasını sık sık kontrol etmeleri
+      yararlarına olacaktır. 6114 sayılı Kanun’un 7. maddesinin 5. fıkrası gereği sınav/yerleştirme ile ilgili açıklama ve duyurular,
+      Ölçme, Seçme ve Yerleştirme Merkezi Başkanlığının (ÖSYM) internet sayfasından yapılır. İnternet sayfasındaki duyurular
+      adaylara tebliğ hükmündedir.
+
+      2026-YDS/1 SINAV TARİHİ, SAATİ VE SÜRESİ
+      : 5 Nisan 2026, 10.15, 3 saat (180 dakika)
+    '[3]': |-
+      görülen değişikliklere ilişkin bilgiler, ÖSYM’nin internet sayfasından
+      kamuoyuna duyurulacaktır. Bu nedenle, ilgililerin ÖSYM’nin internet sayfasını sık sık kontrol etmeleri yararlarına olacaktır.
+
+      Yükseköğretim Kurumları Sınavı (YKS) Başvuru Tarihleri
+      : 6 Şubat-2 Mart 2026 (Ücret ödeme için son gün, 3 Mart 2026)
+
+      YKS 1. Oturum Temel Yeterlilik Testi (TYT) Tarihi,
+      Sınav Saati ve Sınav Süresi
+      : 20 Haziran 2026 (Cumartesi), 10.15, 165 dakika
+
+      YKS 2. Oturum Alan Yeterlilik Testleri (AYT) Tarihi,
+      Sınav Saati ve Sınav Süresi
+      : 21 Haziran 2026 (Pazar), 10.15, 180 dakika
+
+      YKS 3. Oturum Yabancı Dil Testi (YDT) Tarihi,
+      Sınav Saati ve Sınav Süresi
+      : 21 Haziran 2026 (Pazar), 15.45, 120 dakika
+
+      YKS Sınav Ücretleri (TYT/AYT/YDT Her Biri İçin)
+      : 700,00 TL (Ücret ödeme için son gün, 3 Mart 2026)
+
+      Geç Başvuru Günleri
+      : 10-12 Mart 2026 (Sınav ücreti, 10-12 Mart 2026 tarihleri arasında
+      ödenmelidir.)
+    '[4]': |-
+      1. YÜKSEKÖĞRETİM KURUMLARI SINAVI (YKS)
+
+      2026-2027 öğretim yılı için yükseköğretim programlarına alınacak öğrencilerin seçimi ve tercihlerine göre yerleştirilebilmeleri
+      amacıyla, Ölçme, Seçme ve Yerleştirme Merkezi Başkanlığı (ÖSYM) tarafından Yükseköğretim Kurumları Sınavı (YKS)
+      yapılacaktır. Sınav, 2547 sayılı Yükseköğretim Kanunu’nun 45. maddesi kapsamında Yükseköğretim Kurulunca belirlenen usul
+      ve esaslar doğrultusunda uygulanacaktır.
+
+      2. BAŞVURU
+
+      2.1. SINAVA KİMLER BAŞVURABİLİR?
+      2026-2027 öğretim yılında ÖSYM tarafından yapılacak merkezî yerleştirme (TÜBİTAK yarışmalarıyla sınavsız geçiş hakkı
+      edinen adaylar ile yükseköğretim kurumlarının özel yetenek sınavı kapsamında öğrenci alan spor (spor bilimleri alanında
+      eğitim veren) programlarında öğrenim görmek isteyen Özel Yetenek Sınavı (ÖZYES) adayları da dâhil) veya ilgili
+      yükseköğretim kurumlarınca yapılacak özel yetenek sınavı sonucu yükseköğretim programlarına yerleştirme işlemine alınacak
+    '[5]': |-
+      Malatya
+      760
+      Iğdır
+
+      170
+      Çanakkale
+      450
+      Manisa
+      770
+      Yalova
+
+      180
+      Çankırı
+      460
+      Kahramanmaraş
+      780
+      Karabük
+
+      190
+      Çorum
+      470
+      Mardin
+      790
+      Kilis
+
+      200
+      Denizli
+      480
+      Muğla
+      800
+      Osmaniye
+
+      210
+      Diyarbakır
+      490
+      Muş
+      810
+      Düzce
+
+      220
+      Edirne
+      500
+      Nevşehir
+      900
+      Lefkoşa****
+
+      230
+      Elâzığ
+      510
+      Niğde
+      910
+      Bişkek****
+
+      240
+      Erzincan
+      520
+      Ordu
+
+      250
+      Erzurum
+      530
+      Rize
+
+      260
+      Eskişehir
+      540
+      Sakarya-Adapazarı
+
+      270
+      Gaziantep
+      550
+      Samsun
+      280
+      Giresun
+      560
+      Siirt
+      290
+      Gümüşhane
+      570
+      Sinop
+      300
+      Hakkâri
+      580
+      Sivas
+
+      ** İstanbul-1 (Kadıköy/Maltepe/Ataşehir)
+      ** İstanbul-2 (Üsküdar/Ümraniye/Beykoz/Çekmeköy)
+      ** İstanbul-4 (Beyazıt/Bakırköy/Bahçelievler/Zeytinburnu/Fatih)
+      ** İstanbul-5 (Avcılar/Esenyurt/Beylikdüzü/Küçükçekmece)
+      ** İstanbul-6 (Güngören/Esenler/Bayrampaşa/Bağcılar)
+      *** İzmir-1 (Karşıyaka/Bornova/Çiğli)
+      **** Lefkoşa ve Bişkek’te sadece YDS/2 Sınavı yapılacaktır.
+  sentences:
+  - text: YÖK-YKDS sınavı 28 Kasım 2026 Cumartesi günü saat 13.45'te başlayacak ve 120 dakika sürecek [1].
+    label: supported
+  - text: Sınav Ankara'da e-Sınav Merkezi'nde yapılacaktır; aday sayısına bağlı olarak Adana, İstanbul ve İzmir'e
+      de yapılabilecektir [1].
+    label: supported
+  correctness: correct
+  note:
+- id: q008
+  question: YDS sınavı kaç dakika?
+  reference_answer: YDS 3 saat (180 dakika) sürer ve saat 10.15'te başlar.
+  contexts:
+    '[1]': |-
+      Yabancı Dil Bilgisi Seviye Tespit Sınavı (YDS), 4 Ocak 2013 tarihli ve 28518 sayılı Resmi Gazete’de yayımlanan “Yabancı
+      Dil Bilgisi Seviye Belirleme Usul ve Esasları Hakkında Yönetmelik” uyarınca, Ölçme, Seçme ve Yerleştirme Merkezi
+      Başkanlığı (ÖSYM) tarafından yapılacaktır. Sınava başvuran adaylar, Kılavuzda ve ilgili mevzuatta yer alan düzenlemeleri
+      kabul etmiş sayılırlar.
+
+      ÖSYM tarafından sınavlarla ilgili olarak alınan yeni kararlar ve gerekli görülen değişikliklere ilişkin bilgiler, ÖSYM’nin
+      internet sayfasından kamuoyuna duyurulacaktır. Bu nedenle ilgililerin ÖSYM’nin internet sayfasını sık sık kontrol etmeleri
+      yararlarına olacaktır. 6114 sayılı Kanun’un 7. maddesinin 5. fıkrası gereği sınav/yerleştirme ile ilgili açıklama ve duyurular,
+      Ölçme, Seçme ve Yerleştirme Merkezi Başkanlığının (ÖSYM) internet sayfasından yapılır. İnternet sayfasındaki duyurular
+      adaylara tebliğ hükmündedir.
+
+      2026-YDS/1 SINAV TARİHİ, SAATİ VE SÜRESİ
+      : 5 Nisan 2026, 10.15, 3 saat (180 dakika)
+    '[2]': |-
+      aittir.
+
+      Salonda sınav evrakı dağıtıldıktan sonra adayların;
+
+      • TYT’de sınav süresinin ilk 120 dakikası,
+      • AYT’de sınav süresinin ilk 135 dakikası,
+      • YDT’de sınav süresinin ilk 90 dakikası
+
+      tamamlanmadan ve sınavın son 15 dakikası içinde sınav salonunu terk etmeleri, sınav sırasında kısa bir süre için bile olsa
+      (tuvalete gitmek dâhil) sınav salonundan çıkmaları yasaktır. Bu durumdaki adaylara kesinlikle izin verilmeyecektir. Sınav
+      evrakı dağıtıldıktan sonra sınav salonundan her ne sebeple olursa olsun çıkan aday tekrar sınav salonuna alınmayacak ve
+      yukarıda belirtilen süreler tamamlanıncaya kadar sınav binasında bekletilecektir. Yukarıda belirtilen süreler
+      tamamlanmadan sınav binasından ayrılan adayın sınavı geçersiz sayılacaktır. Bu süreler dışında sınavını tamamlayan
+      adaylar, soru kitapçığı ve cevap kâğıdını salon görevlilerine eksiksiz teslim ederek sınav salonundan ayrılabilecektir.
+
+      Sınav süresince adayların;
+    '[3]': |-
+      3.4. SINAV NASIL UYGULANACAKTIR?
+      TYT, 20 Haziran 2026 Cumartesi günü yapılacaktır. Sınav, 10.15’te başlayacak ve 165 dakika sürecektir.
+      AYT, 21 Haziran 2026 Pazar günü yapılacaktır. Sınav, 10.15’te başlayacak ve 180 dakika sürecektir.
+      YDT, 21 Haziran 2026 Pazar günü yapılacaktır. Sınav, 15.45’te başlayacak ve 120 dakika sürecektir.
+      Sınava girecek adayın yüzü, kimlik tespitini sağlayacak biçimde açık olmalıdır. Kimlik ve güvenlik kontrolleri ile salona
+      giriş işlemlerinin zamanında yapılabilmesi için adayların sınava girecekleri binanın kapısında sınav saatinden en az 1 saat
+      önce hazır bulunmaları gerekmektedir.
+      DİKKAT: Adaylar, sınavın sabah oturumlarında saat 10.00’dan sonra; öğleden sonra oturumunda ise saat
+      15.30’dan sonra sınav binalarına, sınavın cevaplama süresi başladıktan sonra sınav salonlarına alınmayacaklardır.
+    '[4]': |-
+      kâğıtları, ÖSYM’de optik okuyucu ile
+      okunacak ve bilgisayar ortamında değerlendirilecektir. Değerlendirme sırasında yalnız doğru cevaplar dikkate
+      alınacak, yanlış cevaplar dikkate alınmayacaktır.
+
+      Sınavdan sonra ÖSYM veya yargı mercileri tarafından iptaline karar verilen sorular değerlendirme dışı bırakılarak
+      geçerli soruların puan değerinin yeniden saptanması suretiyle puanlama yapılacaktır.
+
+      Sınavdan sonra ÖSYM tarafından cevabının değişmesi gerektiği tespit edilen sorular olması durumunda, bu
+      doğrultuda güncellenen cevap anahtarı esas alınmak suretiyle puanlama yapılacaktır.
+
+      Adayların doğru cevap sayıları toplanarak 100 üzerinden YDS puanları hesaplanacaktır.
+
+      Test hazırlanmayan dillerde çeviriler, ÖSYM'de kurulacak olan jüriler tarafından değerlendirilir. Bu değerlendirme
+      100 tam puan üzerinden yapılır.
+
+      Yabancı dil seviyesi tüm adaylar için geçerli olmak üzere 100 tam puan üzerinden,
+
+      90 – 100 arasındaki puanlar (A) seviyesi,
+
+      80 – 89 arasındaki puanlar (B) seviyesi,
+    '[5]': |-
+      1. GENEL BİLGİLER, TEMEL İLKE VE KURALLAR
+
+      1.1. Yabancı dil tazminatı almak isteyen kamu personelinin yabancı dil bilgisi seviyesini belirlemek için yapılacak olan
+      Yabancı Dil Bilgisi Seviye Tespit Sınavı (YDS), 375 sayılı Kanun Hükmünde Kararnamenin 2. maddesi ve 4 Ocak
+      2013 tarihli ve 28518 sayılı Resmî Gazete’de yayımlanan “Yabancı Dil Bilgisi Seviye Belirleme Usul ve Esasları
+      Hakkında Yönetmelik” uyarınca Ölçme, Seçme ve Yerleştirme Merkezi Başkanlığı (ÖSYM) tarafından yapılacaktır.
+      İlgili mevzuatta Kamu Personeli Yabancı Dil Bilgisi Seviye Tespit Sınavına yapılan atıflar Yabancı Dil Bilgisi Seviye
+      Tespit Sınavına yapılmış sayılır.
+
+      1.2. YDS sonuçları, yüksek lisans programlarına giriş için kullanılabileceğinden, lisans programı mezunları ile lisans
+      programlarında okuyan öğrenciler de bu sınava girebileceklerdir. Ancak, bu öğrencilerin ilgili üniversiteden yüksek
+      lisans programları için YDS sonuçlarının kullanılıp kullanılamayacağını öğrenmeleri gerekmektedir.
+  sentences:
+  - text: YDS/2 sınavının toplam süresi 180 dakikadır [1].
+    label: unsupported
+  - text: Sınava başvuran adaylar, Kılavuzda ve ilgili mevzuatta yer alan düzenlemeleri kabul etmiş sayılırlar [1].
+    label: supported
+  - text: ÖSYM tarafından sınavlarla ilgili alınan yeni kararlar veya değişiklikler internet sayfasından duyurulacaktır
+      [1].
+    label: supported
+  - text: YDS sonuçları yüksek lisans programlarına giriş için kullanılabilir ancak üniversitelerin kendi kurallarına
+      göre değerlendirilir [5].
+    label: supported
+  - text: Sınav süresince adayların yüzü açık olmalı ve en az 1 saat önce hazır bulunmalıdır [3].
+    label: unsupported
+  correctness: correct
+  note: "1. cümle: bu öğenin bağlamında 180 dk yalnızca YDS/1 için var, YDS/2 için yok (değer doğru olsa da). 4. cümle: 'kendi kurallarına göre değerlendirilir' bağlamdaki 'kullanılıp kullanılamayacağını öğrenmeleri gerekir'in serbest yorumu; supported dedim, kararsızım. 5. cümle: [3] YKS bağlamı, YDS için değil."
+- id: q010
+  question: YKS başvurusunu kaçırdım, geç başvuru ne zaman ve daha mı pahalı pahalıysa ücret ne kadar artıyor?
+  reference_answer: Geç başvuru günleri 10-12 Mart 2026'dır; bu günlerde sınav ücreti %50 artırımlı olarak 10-12
+    Mart 2026 tarihlerinde ödenir.
+  contexts:
+    '[1]': |-
+      BAŞVURU GÜNÜ
+      : 4 Mart 2026
+
+      2026-YDS/2 GEÇ BAŞVURU GÜNÜ
+      : 14 Ekim 2026
+
+      GEÇ BAŞVURU GÜNÜ SINAV ÜCRETİ
+      : Geç Başvuru Gününde yapılan başvurularda sınav ücreti, aynı
+      gün %50 artırımlı olarak ödenir.
+
+      DİKKAT! Kılavuzda yer alan ücretlerin dışında; yeniden şifre edinme, sonuçlara veya sorulara itiraz vb. nedenlerle,
+      adaylardan alınacak diğer ücretler, ÖSYM Yönetim Kurulu tarafından belirlenir ve ÖSYM’nin internet sayfasından
+      kamuoyuna duyurulur. Başvuru merkezleri ve bankalar tarafından, kılavuzda ve ÖSYM’nin internet sayfasında belirtilen
+      ücretlerin dışında herhangi bir işlem için adaylardan ücret talep edilemez. Başvurusunu yapmayan, başvurusu geçersiz
+      sayılan/iptal edilen veya silinen, sınava girmeyen veya giremeyen, sınava alınmayan veya sınavdan çıkarılan, sınavda başarı
+      sağlayamayan veya sınavı geçersiz sayılan, ücret gerektirmeyen bir işlem için ücret yatıran veya aynı işlem için birden fazla
+    '[2]': |-
+      Başkanlığının (ÖSYM) internet sayfasından yapılır. İnternet sayfasındaki duyurular
+      adaylara tebliğ hükmündedir.
+
+      2026-YDS/1 SINAV TARİHİ, SAATİ VE SÜRESİ
+      : 5 Nisan 2026, 10.15, 3 saat (180 dakika)
+
+      2026-YDS/1 BAŞVURU TARİHLERİ
+      : 18 – 26 Şubat 2026 (Ücret ödeme için son gün, 27 Şubat 2026)
+
+      2026-YDS/2 SINAV TARİHİ, SAATİ VE SÜRESİ
+      : 22 Kasım 2026, 10.15, 3 saat (180 dakika)
+
+      2026-YDS/2 BAŞVURU TARİHLERİ
+      : 30 Eylül – 8 Ekim 2026 (Ücret ödeme için son gün, 9 Ekim 2026)
+
+      SINAV ÜCRETİ
+      : 1.200 TL
+
+      2026-YDS/1 GEÇ BAŞVURU GÜNÜ
+      : 4 Mart 2026
+
+      2026-YDS/2 GEÇ BAŞVURU GÜNÜ
+      : 14 Ekim 2026
+
+      GEÇ BAŞVURU GÜNÜ SINAV ÜCRETİ
+      : Geç Başvuru Gününde yapılan başvurularda sınav ücreti, aynı
+      gün %50 artırımlı olarak ödenir.
+    '[3]': |-
+      GEÇ BAŞVURU GÜNÜ
+      : 25 Haziran 2026
+      ALES/3 GEÇ BAŞVURU GÜNÜ
+      : 21 Ekim 2026
+      GEÇ BAŞVURU GÜNÜ SINAV ÜCRETİ
+      : Geç Başvuru Gününde yapılan başvurularda sınav
+      ücreti, aynı gün %50 artırımlı olarak ödenir.
+
+      DİKKAT: Kılavuzda yer alan ücretlerin dışında; yeniden şifre edinme, sonuçlara veya sorulara itiraz vb.
+      nedenlerle, adaylardan alınacak diğer ücretler, ÖSYM Yönetim Kurulu tarafından belirlenir ve ÖSYM’nin
+      internet sayfasından kamuoyuna duyurulur. Başvuru merkezleri ve bankalar tarafından, kılavuzda ve ÖSYM’nin
+      internet sayfasında belirtilen ücretlerin dışında herhangi bir işlem için adaylardan ücret talep edilemez.
+      Başvurusunu yapmayan, başvurusu geçersiz sayılan/iptal edilen veya silinen, sınava girmeyen veya giremeyen,
+      sınava alınmayan veya sınavdan çıkarılan, sınavda başarı sağlayamayan veya sınavı geçersiz sayılan, ücret
+      gerektirmeyen bir işlem için ücret yatıran veya aynı işlem için birden fazla ödeme yapmış olan adayların
+    '[4]': |-
+      Yurt dışından başvuru yapacak adaylar aynı ücretleri, belirtilen sürelerde ÖSYM’nin internet sayfasında e-İŞLEMLER’de
+      yer alan “ÖDEMELER” alanından kredi kartı/banka kartı ile TL olarak yatıracaktır.
+
+      6 Şubat-2 Mart 2026 tarihleri arasında 2026-YKS başvurusunu yapmayan adaylar, geç başvuru günlerinde 2026-YKS
+      başvurularını yapabileceklerdir. Geç başvuru günlerinde yapılan başvurularda sınav ücreti, 10-12 Mart 2026 tarihleri
+      arasında ÖSYM’nin internet sayfasında e-İŞLEMLER’de yer alan “ÖDEMELER” alanından kredi kartı/banka kartı ile
+      ödenmelidir. Bankalardan ücret ödemesi yapılmamalıdır. Geç başvuru günlerinde başvuru yapan ve sınav ücretini süresi
+      içinde yatırarak başvurularını tamamlayan adayların, sınava başvurularının tamamlandığını https://ais.osym.gov.tr
+      internet adresinden başvuru süresi tamamlanmadan teyit etmeleri ve başvuru bilgilerinin bir dökümünü yazıcıdan alarak
+      başvurunun diğer aşamalarında gerekebileceğinden özenle saklamaları gerekmektedir.
+    '[5]': |-
+      Sınav Ücretleri (TYT/AYT/YDT Her Biri İçin)
+      : 700,00 TL (Ücret ödeme için son gün, 3 Mart 2026)
+
+      Geç Başvuru Günleri
+      : 10-12 Mart 2026 (Sınav ücreti, 10-12 Mart 2026 tarihleri arasında
+      ödenmelidir.)
+
+      Geç Başvuru Günü Sınav Ücretleri (TYT/AYT/YDT Her Biri İçin) : Geç Başvuru Günlerinde yapılan başvurularda sınav ücreti, %50
+      artırımlı olarak 10-12 Mart 2026 tarihlerinde ödenecektir.
+
+      YUKARIDA BELİRTİLEN BAŞVURU SÜRELERİ TAMAMLANDIKTAN SONRA SINAVA BAŞVURU KESİNLİKLE
+      ALINMAYACAKTIR.
+
+      DİKKAT! Kılavuzda yer alan ücretlerin dışında; hizmet ücreti, yeniden şifre edinme, sonuçlara veya sorulara itiraz vb. nedenlerle,
+      adaylardan alınacak diğer ücretler, ÖSYM Yönetim Kurulu tarafından belirlenir ve ÖSYM’nin internet sayfasından kamuoyuna
+      duyurulur. Başvuru merkezleri ve bankalar, kılavuzda ve ÖSYM’nin internet sayfasında belirtilen ücretlerin dışında herhangi bir işlem
+  sentences:
+  - text: 2026-YKS sınavına geç başvuru günleri **10-12 Mart 2026** tarihleri arasındadır [5].
+    label: supported
+  - text: Bu günlerde yapılan başvurular için sınav ücreti, normal süredeki ücretin %50'si kadar arttırılarak ödenmelidir
+      [5].
+    label: supported
+  - text: Normal YKS sınav ücreti 700 TL olduğuna göre, geç başvuru ücreti **1.050 TL**'dir [5].
+    label: supported
+  - text: Geç başvuru ücretinin yatırılması için belirtilen tarihler arasında (10-12 Mart 2026) ÖSYM'nin internet
+      sayfasından e-İŞLEMLER bölümünden kredi kartı veya banka kartı ile ödeme yapılmalıdır; bankadan doğrudan ödeme
+      yapılmamalıdır [4].
+    label: supported
+  correctness: correct
+  note: "3. cümle: 700 TL + %50 = 1.050 TL, doğru türetilmiş."
+- id: q011
+  question: YDS'den aldığım puan kaç yıl geçerli sayılır?
+  reference_answer: Yabancı dil tazminatı için YDS puanları sınav tarihinden itibaren beş yıl geçerlidir; diğer
+    amaçlarda geçerlilik süresini puanı kullanan kurumlar kendi mevzuatına göre belirler.
+  contexts:
+    '[1]': |-
+      başvuracak adayların YDS’ye girmeleri yararlarına olacaktır. Yurt içindeki ve yurt dışındaki kurumlar
+      istedikleri takdirde amaçları doğrultusunda bu sınavın sonuçlarını kullanabileceklerdir.
+
+      1.5. TUS, DUS ve EUS sonuçlarına göre yerleştirilme işleminin yapılabilmesi için yabancı dil yeterliliği aranır. Yabancı
+      dil yeterliliği; TUS ve DUS için İngilizce, Fransızca veya Almanca dillerinin birisinden, EUS için İngilizce dilinden
+      Bakanlık veya YÖK tarafından yapılan ya da yaptırılan sınavdan veya ÖSYM tarafından yapılan Yabancı Dil Bilgisi
+      Seviye Tespit Sınavında (YDS) yüz üzerinden en az elli puan almış olmak ya da ÖSYM tarafından bu puana denk
+      kabul edilen uluslararası geçerliliği bulunan bir belgeye sahip olmak şarttır. Yabancı dil sınav sonuçları sınav
+      tarihinden itibaren beş yıl süre ile geçerlidir. Beş yıllık sürenin sona erdiği tarihin hesabında mesleki bilgi sınavına
+      başvuru tarihi dikkate alınır.
+    '[2]': |-
+      gerekir. Bu yönetmelik hükümleri uyarınca; Üniversite ve yüksek teknoloji enstitüleri
+      senato kararıyla, bu Yönetmelikte belirlenen yabancı dil puan barajlarının üzerinde bir puanı asgari puan olarak
+      belirleyebilirler. Bu kadrolara başvurmak isteyen adaylar, YDS’ye girebilirler.
+
+      1.8. Yurt dışında bir yükseköğretim programını bitirenlerin, başvuruları hâlinde Yükseköğretim Kurulu tarafından
+      yürütülen diploma denklik işlemlerinde Yurtdışı Yükseköğretim Diplomaları Denklik Yönetmeliği uyarınca YDS
+      sonuçları kullanılabilecektir.
+    '[3]': |-
+      1. GENEL BİLGİLER, TEMEL İLKE VE KURALLAR
+
+      1.1. Yabancı dil tazminatı almak isteyen kamu personelinin yabancı dil bilgisi seviyesini belirlemek için yapılacak olan
+      Yabancı Dil Bilgisi Seviye Tespit Sınavı (YDS), 375 sayılı Kanun Hükmünde Kararnamenin 2. maddesi ve 4 Ocak
+      2013 tarihli ve 28518 sayılı Resmî Gazete’de yayımlanan “Yabancı Dil Bilgisi Seviye Belirleme Usul ve Esasları
+      Hakkında Yönetmelik” uyarınca Ölçme, Seçme ve Yerleştirme Merkezi Başkanlığı (ÖSYM) tarafından yapılacaktır.
+      İlgili mevzuatta Kamu Personeli Yabancı Dil Bilgisi Seviye Tespit Sınavına yapılan atıflar Yabancı Dil Bilgisi Seviye
+      Tespit Sınavına yapılmış sayılır.
+
+      1.2. YDS sonuçları, yüksek lisans programlarına giriş için kullanılabileceğinden, lisans programı mezunları ile lisans
+      programlarında okuyan öğrenciler de bu sınava girebileceklerdir. Ancak, bu öğrencilerin ilgili üniversiteden yüksek
+      lisans programları için YDS sonuçlarının kullanılıp kullanılamayacağını öğrenmeleri gerekmektedir.
+    '[4]': |-
+      muadili bir puan alınması zorunlu olup, bu
+      asgari puanların girilecek programların özelliklerine göre gerekirse yükseltilmesine üniversite senatoları tarafından
+      karar verilir.” hükmü yer almaktadır.
+
+      1.3. 2013 yılından itibaren ÖSYM tarafından, yabancı dil bilgisi seviye belirlemeye yönelik olarak, sadece Yabancı Dil
+      Bilgisi Seviye Tespit Sınavı (YDS) yapıldığından, diğer yabancı dil bilgisi seviye belirleme sınavları (ÜDS, KPDS
+      vb.) yapılmamaktadır. Ayrıca; ÖSYM tarafından uygulanan ve içeriğinde yabancı dil sorusu/testi bulunan sınavlarda
+      2013 yılından itibaren yabancı dil sorusu/testi bulunmadığından, bu adayların sınav sonuçlarının değerlendirilmesinde
+      YDS’den alacakları puanlar kullanılabilmektedir.
+    '[5]': |-
+      kâğıtları, ÖSYM’de optik okuyucu ile
+      okunacak ve bilgisayar ortamında değerlendirilecektir. Değerlendirme sırasında yalnız doğru cevaplar dikkate
+      alınacak, yanlış cevaplar dikkate alınmayacaktır.
+
+      Sınavdan sonra ÖSYM veya yargı mercileri tarafından iptaline karar verilen sorular değerlendirme dışı bırakılarak
+      geçerli soruların puan değerinin yeniden saptanması suretiyle puanlama yapılacaktır.
+
+      Sınavdan sonra ÖSYM tarafından cevabının değişmesi gerektiği tespit edilen sorular olması durumunda, bu
+      doğrultuda güncellenen cevap anahtarı esas alınmak suretiyle puanlama yapılacaktır.
+
+      Adayların doğru cevap sayıları toplanarak 100 üzerinden YDS puanları hesaplanacaktır.
+
+      Test hazırlanmayan dillerde çeviriler, ÖSYM'de kurulacak olan jüriler tarafından değerlendirilir. Bu değerlendirme
+      100 tam puan üzerinden yapılır.
+
+      Yabancı dil seviyesi tüm adaylar için geçerli olmak üzere 100 tam puan üzerinden,
+
+      90 – 100 arasındaki puanlar (A) seviyesi,
+
+      80 – 89 arasındaki puanlar (B) seviyesi,
+  sentences:
+  - text: YDS sonuçları sınav tarihinden itibaren beş yıl süreyle geçerlidir [1].
+    label: unsupported
+  - text: Bu sürenin sona erdiği tarihin hesaplanmasında mesleki bilgi sınavına başvuru tarihi dikkate alınır [1].
+    label: supported
+  - text: Yurt dışında yükseköğretim diploması için yapılan denklik işlemlerinde de YDS sonuçları kullanılabilmektedir
+      [2].
+    label: supported
+  correctness: partial
+  note: "1. cümle: bağlamdaki 5 yıl kuralı yalnızca TUS/DUS/EUS yabancı dil yeterliliği için; cevap bunu genelleştiriyor. Referanstaki 'diğer amaçlarda kurumlar belirler' kısmı eksik."
+- id: q012
+  question: ALES'e kimler başvurabilir?
+  reference_answer: Bir lisans programından mezun olabilecek durumda olanlar, lisans programını bitirenler ve denklik
+    belgesi almış olmak kaydıyla yurt dışında lisans eğitimi görmüş olanlar başvurabilir.
+  contexts:
+    '[1]': |-
+      1. GENEL BİLGİLER, TEMEL İLKE VE KURALLAR
+
+      1.1. Akademik Personel ve Lisansüstü Eğitimi Giriş Sınavı (ALES),
+
+      •
+      Ülkemizde lisansüstü eğitime girişte,
+
+      •
+      Yurt dışına lisansüstü eğitim için gönderilecek adayların seçiminde,
+
+      •
+      Teknik öğretmenler için mühendislik tamamlama programlarında (Mühendislik Tamamlama
+      yerleştirme işlemleri için Yükseköğretim Kurulu Başkanlığınca belirlenen ALES-Sayısal puanın
+      olması gerekmektedir. Adaylar, ALES puanlarını geçerlilik süresi içinde kullanabileceklerdir.)
+
+      ilgili kurumların kullanacakları puanları veren bir sınavdır. Sınavda alınan puanlar, istenildiğinde
+      yukarıda sayılan amaçlar için ilgili kurumlara adaylar tarafından verilecektir.
+
+      Bu kılavuz; sınava başvuru, sınavın uygulanması ve sınav sonuçlarının değerlendirilmesi esaslarını
+      kapsamaktadır.
+
+      1.2. Sınava; bir lisans programından mezun olabilecek durumda bulunanlar, lisans programını bitirenler ile
+      denklik belgesi almış olmak kaydıyla yurt dışında lisans eğitimi görmüş olanlar başvurabilirler.
+    '[2]': |-
+      enstitülerdeki anasanat ve anabilim dallarına doktora başvurularında, ancak senato
+      kararı ile ALES puanı aranabilir. ALES puanı istenildiği takdirde taban puan senato tarafından belirlenir.
+
+      Güzel sanatlar fakülteleri ile konservatuvar mezunları ile diğer fakültelerin eşdeğer programlarından
+      mezun olanların sanatta yeterlik çalışmasına başvurabilmesi için ALES şartı aranmaz. Diğer
+      programlardan mezun olanlardan yüksek lisans derecesiyle başvuran adayların ALES sözel puan türünde
+      en az 55 puandan, lisans derecesiyle başvuran adayların ise ALES sözel puan türünde en az 80 puandan
+      az olmamak koşuluyla ilgili senato kararı ile belirlenecek ALES puanına sahip olmaları gerekir.
+    '[3]': |-
+      ile güzel sanatlar fakültelerinin sadece özel yetenek sınavı ile öğrenci kabul
+      eden programlarının enstitülerdeki anasanat ve anabilim dallarına yüksek lisans başvurularında ALES
+      şartı aranmaz.
+
+      Konservatuvar programları ile güzel sanatlar fakültelerinin sadece özel yetenek sınavı ile öğrenci kabul
+      eden programlarının enstitülerdeki anasanat ve anabilim dallarına doktora başvurularında, ancak senato
+      kararı ile ALES puanı aranabilir. ALES puanı istenildiği takdirde taban puan senato tarafından belirlenir.
+    '[4]': |-
+      Yükseköğretim kurumları seçme işlemlerinde sadece bu puanlardan yararlanabilecekleri
+      gibi, bu puanları ön eleme amacıyla veya kendi yapacakları sınavın bir parçası olarak da
+      kullanabileceklerdir.
+
+      Doktora/sanatta
+      yeterlik/tıpta
+      uzmanlık/diş
+      hekimliğinde
+      uzmanlık/veteriner
+      hekimliğinde
+      uzmanlık/eczacılıkta uzmanlık mezunlarının yüksek lisans ve doktora programlarına başvurularında
+      ALES şartı aranmaz. Bu kapsamdakilerin ALES puanı, senato tarafından 55'ten düşük 75'ten fazla
+      olmamak üzere belirlenerek, ilgili programın şartlarında ilan edilir.
+
+      Konservatuvar programları ile güzel sanatlar fakültelerinin sadece özel yetenek sınavı ile öğrenci kabul
+      eden programlarının enstitülerdeki anasanat ve anabilim dallarına yüksek lisans başvurularında ALES
+      şartı aranmaz.
+    '[5]': |-
+      Sınava; bir lisans programından mezun olabilecek durumda bulunanlar, lisans programını bitirenler ile
+      denklik belgesi almış olmak kaydıyla yurt dışında lisans eğitimi görmüş olanlar başvurabilirler.
+
+      1.3. Sınavda sayısal ve sözel testler uygulanacaktır. Sınav, saat 10.15’te başlayacak ve cevaplama süresi 150
+      dakika (2,5 saat) olacaktır.
+
+      1.4. Sınav, 81 il merkezi ile Lefkoşa (sadece ALES/1 Sınavı) ve Kırgızistan-Bişkek’te (sadece ALES/1
+      Sınavı) yapılacaktır. Bişkek’te sınav Türkiye saati ile 10.15’te başlayacaktır.
+
+      1.5. Bu sınavın sonuçları, açıklandığı tarihten itibaren 5 yıl süreyle geçerlidir.
+  sentences:
+  - text: ALES sınavına; bir lisans programından mezun olabilecek durumda bulunanlar, lisans programını bitirenler
+      ile denklik belgesi almış olmak kaydıyla yurt dışında lisans eğitimi görmüş olanlar başvurabilir [5].
+    label: supported
+  - text: Ayrıca teknik öğretmenler için mühendislik tamamlama yerleştirme işlemlerinde ALES puanı aranmaktadır
+      [1].
+    label: supported
+  - text: Yükseköğretim kurumları tarafından yapılan seçim işlemlerinde de bu puanlardan yararlanılabilir [4].
+    label: supported
+  correctness: correct
+  note:
+- id: q013
+  question: YKS'ye başvurmak için hangi şartlar gerekiyor?
+  reference_answer: ÖSYM'nin merkezî yerleştirmesiyle veya özel yetenek sınavıyla yükseköğretim programlarına yerleşmek
+    isteyen tüm adaylar 2026-YKS'ye başvurmak ve ilgili oturuma katılmak zorundadır.
+  contexts:
+    '[1]': |-
+      terör örgütü olarak kabul edilmiş tüm terör örgütleriyle herhangi
+      bir irtibatı ve iltisakı bulunmamak,
+
+      16. Başvuru tarihinde herhangi bir siyasi partiye üye olmadığına dair yazılı beyan sunmak,
+
+      17. Lise veya lise dengi meslek okullarından mezun olmuş ya da başvuru yapılan yıl YKS’nin yapılmasını müteakip
+      belirlenecek kayıt tarihinden önce lise veya lise dengi meslek okullarından mezun olabilecek durumda olmak,
+
+      18. Öğrenimlerini yurt dışında bitirenlerin diplomalarının yurt içinde geçerli olduğunu belirten Milli Eğitim
+      Bakanlığınca (MEB) onaylanmış denklik belgeleri bulunmak,
+
+      19. Uygun nitelikte sorumlu bir veli göstermek (18 yaşından büyük olanlar için kefil göstermek), ilgili yönetmelik
+      hükümlerine göre yüklenme ve kefalet senetlerini düzenlemek,
+    '[2]': |-
+      • Ortaöğretim kurumlarının son sınıflarında beklemeli durumda bulunanlar
+
+      • Ortaöğretim kurumlarını bitirmiş olanlar
+
+      • Ortaöğrenimleri yurt dışı olup durumları yukarıdakilerden birine uyanlar
+
+      Durumları yukarıdaki şartlardan herhangi birine uyan yabancı uyruklu veya hiçbir devletin uyruğunda olmayan adaylar da
+      (ortaöğretiminin tamamını yurt dışında tamamlayanlar hariç) sınava başvurabilecekler ve YKS kapsamında yerleştirme
+      işlemlerine alınacaklardır.
+
+      Doğumla Türk vatandaşı olup da çıkma izni almak suretiyle Türk vatandaşlığını kaybedenlerden 5901 sayılı Türk
+      Vatandaşlığı Kanunu ile Saklı Tutulan Hakların Kullanılmasına İlişkin Belge sahibi olanlar (Mavi Kart sahipleri), sınava
+      başvurabilirler. Bu adaylar, 2026-YKS Yükseköğretim Programları ve Kontenjanları Kılavuzunda yer alan yükseköğretim
+      programlarına yerleşme hakkı kazanmaları durumunda söz konusu kontenjanlara yerleştirilirler. Kuzey Kıbrıs Türk
+    '[3]': |-
+      İ Ç İ N D E K İ L E R
+      Sayfa
+      1. YÜKSEKÖĞRETİM KURUMLARI SINAVI (YKS) ...............................................................................................
+      1
+      2. BAŞVURU ..................................................................................................................................................................
+      1
+      2.1. Sınava Kimler Başvurabilir? ...................................................................................................................................
+      1
+      2.2. Sınava Girme Zorunluğu Var mıdır? ......................................................................................................................
+      1
+      2.3. Sınava Başvuru İşlemi Nasıl Yapılacaktır?.............................................................................................................
+      2
+      2.4. Aday Başvuru Formu Nasıl Doldurulacaktır? .........................................................................................................
+      6
+    '[4]': |-
+      başvuru yapması gereken adayların, başvuru merkezine giderken yanında bulundurması
+      gereken belgeler aşağıda belirtilmiştir (Başvuruda, fotoğrafsız kimlik belgesi kesinlikle kabul edilmeyecektir.):
+
+      • Eksiksiz ve doğru olarak doldurulmuş 2026-YKS Aday Başvuru Formu
+
+      • Fotoğraflı nüfus cüzdanı veya fotoğraflı Türkiye Cumhuriyeti Kimlik Kartı veya geçerlilik süresi dolmamış
+
+      fotoğraflı pasaportun aslı
+
+      (Nüfus cüzdanı veya T.C. Kimlik Kartı veya geçerlilik süresi dolmamış pasaport dışında, Türk vatandaşlığından
+      izin ile ayrılanlar ve bunların kanuni mirasçılarına ait fotoğraflı Pembe/Mavi Kartın aslı veya kartın edinme
+      sürecinde verilen ve yeni tip Mavi Kart teslim alınıncaya kadar geçerli “Geçici Mavi Kart Kimlik Belgesi”;
+      pasaportları bulunmayan KKTC vatandaşlarının fotoğraflı ve kimlik numaralı Kuzey Kıbrıs Türk Cumhuriyeti
+      Kimlik Kartı’nın aslı; T.C. Kimlik Kartı edinme sürecinde İçişleri Bakanlığı Nüfus ve Vatandaşlık İşleri Genel
+    '[5]': |-
+      GİRME ZORUNLUĞU VAR MIDIR?
+      • ÖSYM tarafından merkezî yerleştirme yapılan programlar ile özel yetenek sınavı ile öğrenci alan programlara girmek
+      isteyen tüm adayların YKS’ye girmeleri zorunludur.
+
+      • TÜBİTAK’ın katıldığı Uluslararası Bilim Olimpiyatlarında altın, gümüş, bronz madalya alanlar ile Uluslararası ISEF
+      Proje Yarışması ve AB Genç Bilim Adamları Yarışmasına katılarak birincilik, ikincilik, üçüncülük ödülü alan adaylar,
+      isterlerse kendi alanlarındaki yükseköğretim programlarına (burslu ve indirimli programlar hariç) sınavsız olarak
+      kontenjan dışında ÖSYM tarafından yerleştirildiklerinden bu adayların YKS’ye girme zorunluluğu yoktur ancak bu
+      durumdaki adayların başvuru süresi içinde 2026-YKS başvurularını tamamlamış olmaları zorunludur.
+  sentences:
+  - text: 'YKS''ye başvurmak için aşağıdaki temel şartlar aranmaktadır:'
+    label: no_claim
+  - text: Adayın terör örgütü ile irtibatı bulunmamalı ve başvuru tarihinde siyasi partiye üye olmamalıdır [1].
+    label: unsupported
+  - text: Lise veya lise dengi meslek okullarından mezun olmuş olmalı veya başvuru yılındaki kayıt tarihinden önce
+      mezun olacak durumda olmak gerekir [1].
+    label: unsupported
+  - text: Öğrenim yurt dışında bitirenler için MEB onaylı denklik belgesi bulunmalıdır [1].
+    label: unsupported
+  - text: Uygun nitelikte bir veli gösterilmeli ve kefil senetleri düzenlenmelidir [1].
+    label: unsupported
+  - text: Başvuru formu eksiksiz doldurulmalı, fotoğraflı kimlik belgesi (nüfus cüzdanı, T.C. Kimlik Kartı veya
+      pasaport) sunulmalıdır [4].
+    label: supported
+  - text: Ortaöğretim kurumlarını bitirmiş olanlar veya beklemeli durumda bulunanlar başvurabilir [2].
+    label: supported
+  - text: Yurt dışında ortaöğrenimi tamamlamış yabancı uyruklu adaylar hariç, yurt dışındaki diğer durumları da
+      başvuru hakkı sağlar [2].
+    label: supported
+  - text: Türk vatandaşlığını kaybeden ancak Mavi Kart sahibi olanlar sınava başvurabilirler [3].
+    label: supported
+  - text: Bu bilgiler 2026 YKS Kılavuzu'ndan alınmıştır.
+    label: no_claim
+  correctness: partial
+  note: "2-5. cümleler: [1]'deki madde listesi (terör örgütü, siyasi parti, kefil vb.) YKS başvuru şartı değil, başka bir kurumun aday şartları; metin bağlamda geçse de 'YKS şartı' iddiası desteklenmiyor. 8. cümle bozuk ifade ama özü [2] ile uyumlu. 9. cümle doğru ama atıf yanlış ([3] içindekiler; bilgi [2]'de). Referanstaki 'YKS'ye girme zorunluluğu' bilgisi yok."
+- id: q016
+  question: AYT Fen Bilimleri testinde kaç fizik sorusu var?
+  reference_answer: AYT Fen Bilimleri Testinde 14 Fizik sorusu vardır (Kimya 13, Biyoloji 13).
+  contexts:
+    '[1]': |-
+      Bilimleri Testi
+      Biyoloji, Fizik ve Kimya alanlarındaki temel kavram ve
+      ilkeleri kullanma becerilerini ölçmeye yönelik sorular
+
+      Fizik
+
+      Kimya
+      Biyoloji
+
+      7
+      7
+      6
+
+      Tablo 1B YKS’deki Testler ve Soru Sayıları
+
+      Testler
+      Soru Sayısı
+
+      Türkçe Testi
+
+      Temel Yeterlilik Testi (TYT)
+
+      Sosyal Bilimler Testi
+      Tarih
+      Coğrafya
+      Felsefe
+      Din Kültürü ve Ahlak Bilgisi (veya ilave Felsefe soruları)
+
+      Temel Matematik Testi
+
+      40
+      5
+      5
+      5
+      5
+      40
+
+      Fen Bilimleri Testi
+
+      7
+      7
+      6
+
+      Fizik
+      Kimya
+      Biyoloji
+
+      Türk Dili ve Edebiyatı- Sosyal Bilimler-1 Testi
+
+      Türk Dili ve Edebiyatı
+      Tarih-1
+      Coğrafya-1*
+
+      24
+      10
+      6
+      Sosyal Bilimler-2 Testi
+
+      Alan Yeterlilik Testleri (AYT)
+
+      Tarih-2
+      Coğrafya-2
+      Felsefe Grubu (Felsefe, Psikoloji, Sosyoloji, Mantık)
+      Din Kültürü ve Ahlak Bilgisi
+      (veya ilave Felsefe Grubu soruları)
+
+      11
+      11
+      12
+      6
+
+      Matematik Testi
+      40
+
+      Fen Bilimleri Testi
+
+      Fizik
+      Kimya
+      Biyoloji
+
+      14
+      13
+      13
+      Yabancı Dil Testi (YDT)
+      Yabancı Dil Testi
+      80
+    '[2]': |-
+      Tablo 1A TYT’deki Testler ve Kapsamları
+
+      40
+
+      Testlerin Kapsamı
+      Soru Sayısı
+      Türkçe Testi
+      Türkçeyi
+      doğru
+      kullanma,
+      okuduğunu
+      anlama
+      ve
+      yorumlama, kelime hazinesi, temel cümle bilgisi ve imla
+      kurallarını kullanma becerilerini ölçmeye yönelik sorular
+
+      Sosyal Bilimler Testi
+      Tarih, Coğrafya, Din Kültürü ve Ahlak Bilgisi, Felsefe
+      alanlarındaki
+      temel
+      kavram
+      ve
+      ilkeleri
+      kullanma
+      becerilerini ölçmeye yönelik sorular
+
+      5
+      5
+      5
+      5
+
+      Tarih
+      Coğrafya
+      Felsefe
+      Din Kültürü ve Ahlak Bilgisi (veya ilave Felsefe
+      soruları)
+
+      Temel Matematik
+      Testi
+
+      40
+
+      Temel Matematik kavramlarını kullanma ve bu kavramları
+      kullanarak işlem yapma, temel matematiksel ilişkilerden
+      yararlanarak soyut işlemler yapma, temel matematik
+      prensiplerini ve işlemlerini gündelik hayatta uygulama
+      becerilerini ölçmeye yönelik sorular
+
+      Fen Bilimleri Testi
+      Biyoloji, Fizik ve Kimya alanlarındaki temel kavram ve
+      ilkeleri kullanma becerilerini ölçmeye yönelik sorular
+
+      Fizik
+
+      Kimya
+      Biyoloji
+
+      7
+      7
+      6
+
+      Tablo 1B YKS’deki Testler ve Soru Sayıları
+    '[3]': |-
+      Din Kültürü ve Ahlak Bilgisi
+      (veya ilave Felsefe Grubu soruları)
+
+      11
+      11
+      12
+      6
+
+      Matematik Testi
+      40
+
+      Fen Bilimleri Testi
+
+      Fizik
+      Kimya
+      Biyoloji
+
+      14
+      13
+      13
+      Yabancı Dil Testi (YDT)
+      Yabancı Dil Testi
+      80
+
+      * Adaylar, Coğrafya-1 sorularında, Millî Eğitim Bakanlığı tarafından belirlenen "ÖSYM tarafından 2026 yılında Gerçekleştirilecek TYT
+      ve AYT sınavlarına esas Coğrafya Dersi Kazanım ve Açıklamaları"ndaki kazanımlardan sorumlu olacaklardır ancak 11. ve 12. Sınıf
+      seviyelerinde sadece 4 saatlik programda yer alan kazanımlardan (ilgili belgede kırmızı renkle yazılmış olan) sorumlu değillerdir.
+    '[4]': |-
+      TYT Sosyal Bilimler Testinde toplam 25 soru bulunacaktır.
+      Cevap kâğıdında bu test ile ilgili alanda 25 cevap alanı bulunacaktır. Tüm adaylar, ilk 15 sorunun tamamından
+      sorumlu olacaklardır.
+
+      Aday Başvuru Formunun “25. TYT SOSYAL BİLİMLER TESTİ İLE AYT SOSYAL BİLİMLER-2 TESTİNDE
+      DİN KÜLTÜRÜ VE AHLAK BİLGİSİ SORULARINI VEYA İLAVE FELSEFE/FELSEFE GRUBU
+      SORULARINI CEVAPLANDIRMA DURUMU” bilgi alanında;
+
+      “1- Ortaöğretimde zorunlu Din Kültürü ve Ahlak Bilgisi dersi aldım.” seçeneğini işaretleyen adaylar;
+
+      TYT’de Sosyal Bilimler Testinin ilk 20 sorusunu cevaplandırmakla yükümlüdür. Bu durumdaki adaylar 21., 22.,
+      23., 24. ve 25. sorularda yer alan felsefe sorularını cevaplandırmayacak ve cevap kâğıdının ilgili alanında
+      herhangi bir işaretleme yapmayacaklardır. Bu alanlarda işaretleme yapmış olsalar bile bu cevapları
+      değerlendirmeye alınmayacaktır.
+
+      “2- Ortaöğretimde zorunlu Din Kültürü ve Ahlak Bilgisi dersi almadım.” seçeneğini işaretleyen adaylar ise;
+    '[5]': |-
+      • Ortaöğretim kurumlarında, Din Kültürü ve Ahlak Bilgisi dersini almak zorunda olmayan veya farklı müfredat ile alan
+
+      öğrenciler (İmam Hatip Okulları öğrencileri/mezunları hariç), AYT Sosyal Bilimler-2 Testinde yer alan Din Kültürü
+      ve Ahlak Bilgisi sorularından muaf tutulacaktır. Bu öğrenciler, Din Kültürü ve Ahlak Bilgisi soruları yerine ilave
+      Felsefe Grubu altındaki (Felsefe (2), Psikoloji (1), Sosyoloji (2), Mantık (1) sorularını cevaplandıracaklardır. Bu
+      doğrultuda, AYT Sosyal Bilimler-2 Testinde toplam 46 soru bulunacaktır. Cevap kâğıdında bu test ile ilgili alanda 46
+      cevap alanı bulunacaktır. Bu Testi cevaplayan tüm adaylar, ilk 34 sorunun tamamından sorumlu olacaklardır.
+
+      Aday Başvuru Formunun “25. TYT SOSYAL BİLİMLER TESTİ İLE AYT SOSYAL BİLİMLER-2 TESTİNDE
+      DİN KÜLTÜRÜ VE AHLAK BİLGİSİ SORULARINI VEYA İLAVE FELSEFE/FELSEFE GRUBU
+      SORULARINI CEVAPLANDIRMA DURUMU” bilgi alanında;
+  sentences:
+  - text: 2026 YKS kılavuzuna göre, TYT ve AYT sınavlarında Fen Bilimleri Testi'nde **7** adet Fizik sorusu bulunmaktadır
+      [1][2].
+    label: contradicted
+  - text: Bu sayı her iki sınavda da aynıdır.
+    label: contradicted
+  correctness: incorrect
+  note: "Bağlam: AYT Fen Bilimleri'nde 14 fizik sorusu var; 7 yalnızca TYT için."
+- id: q017
+  question: YDS2 sınav ücretini ING Bank ATM'sinden yatırabilir miyim?
+  reference_answer: Hayır. YDS kılavuzundaki banka tablosuna göre ING Bank'ta şube, internet ve mobil bankacılıkla
+    ödeme yapılabilir, ATM ile yapılamaz.
+  contexts:
+    '[1]': |-
+      SINAV ÜCRETİNİN YATIRILACAĞI BANKALAR*
+
+      Adayların sınav ücretini yatırırken banka görevlisine, YDS’ye başvuru yaparken bildirdiği T.C. kimlik numarasını, adı,
+      soyadını ve girecekleri sınavın adını vermeleri yeterlidir. Ücret, internet aracılığıyla da yatırılabilir. Banka şubesinden ödeme
+      yapacak adaylar, bankaların çalışma saatlerini göz önünde bulundurmalıdır. Sınav ücretini yatıran adayların banka
+      şubesinden ayrılmadan önce, kendilerine verilen banka dekontunu dikkatle incelemeleri, bilgilerinde yanlışlık yoksa
+      bankadan ayrılmaları, yanlışlık varsa mutlaka düzelttirerek bankadan ayrılmaları gerekmektedir.
+    '[2]': |-
+      1. YURT İÇİNDEN VE KKTC’DEN BAŞVURANLAR İÇİN
+      SINAV ÜCRETİNİN YATIRILACAĞI BANKALAR *
+
+      Adayların sınav ücretini yatırırken banka görevlisine, YKS’ye başvuru yaparken bildirdiği T.C. Kimlik Numarasını, adı, soyadını
+      ve girecekleri sınavın adını vermeleri yeterlidir. Ücret, internet aracılığıyla da yatırılabilir. Banka şubesinden ödeme yapacak
+      adaylar, bankaların çalışma saatlerini göz önünde bulundurmalıdır. Sınav ücretini yatıran adayların banka şubesinden ayrılmadan
+      önce, kendilerine verilen banka dekontunu dikkatle incelemeleri, bilgilerinde yanlışlık yoksa bankadan ayrılmaları, yanlışlık
+      varsa mutlaka düzelttirerek bankadan ayrılmaları gerekmektedir.
+
+      * Bankalar, hizmet binasında veya azami 50 metre uzağında para yatırmalı ATM cihazı
+      bulunan şubelerde gişe tahsilatı yapmayıp bu şubeye gelen adayı para yatırmalı ATM’lere
+      yönlendirebileceklerdir.
+
+      Akbank’ın tüm şubeleri, ATM ve internet bankacılığı (KKTC’den başvuracak adaylar hariç)
+    '[3]': |-
+      SINAV ÜCRETİNİN YATIRILACAĞI BANKALAR*
+
+      Adayların sınav ücretini yatırırken banka görevlisine, T.C. Kimlik Numarasını, adı, soyadını ve girecekleri
+      sınavın adını vermeleri yeterlidir. Adaylar, isterlerse banka şubelerine gitmeden internet aracılığıyla da bankaya
+      ücret yatırabilirler. Sınav ücretini yatıran adayların banka şubesinden ayrılmadan önce, kendilerine verilen banka
+      dekontunu dikkatle incelemeleri, bilgilerinde yanlışlık yoksa bankadan ayrılmaları, yanlışlık varsa mutlaka
+      düzelttirerek bankadan ayrılmaları gerekmektedir. Banka şubesinden ödeme yapacak adaylar, bankaların
+      çalışma saatlerini göz önünde bulundurmalıdır.
+    '[4]': |-
+      | ✓ | ✓ |
+      | Sınav ücreti, ÖSYM’nin internet sayfasında e-İŞLEMLER’de yer alan “ÖDEMELER” alanından kredi kartı/banka kartı ile de yatırılabilecektir (https://sanalpos.osym.gov.tr). | ✓ | ✓ | ✓ | ✓ |
+
+      * Bankalar, hizmet binasında veya azami 50 metre uzağında para yatırmalı ATM cihazı bulunan şubelerde gişe tahsilatı
+      yapmayıp bu şubeye gelen adayı para yatırmalı ATM’lere yönlendirebileceklerdir.
+
+      ** KKTC’den başvuracak adaylar ilgili bankadan ödeme yapamayacaktır.
+
+      *** Yapı ve Kredi Bankasından yalnızca MERNİS’te kaydı bulunan adaylar ödeme yapabilecektir.
+
+      Yurt dışından sınava başvuran adaylar sınav ücretini, ÖSYM’nin internet sayfasında e-İŞLEMLER’de yer alan
+      “ÖDEMELER” alanından kredi kartı/banka kartı ile TL olarak yatıracaklardır.
+    '[5]': |-
+      | ✓ | ✓ |
+      | Sınav ücreti, ÖSYM’nin internet sayfasında e-İŞLEMLER’de yer alan “ÖDEMELER” alanından kredi kartı/banka kartı ile de yatırılabilecektir (https://sanalpos.osym.gov.tr). | ✓ | ✓ | ✓ | ✓ |
+
+      * Bankalar, hizmet binasında veya azami 50 metre uzağında para yatırmalı ATM cihazı bulunan şubelerde gişe
+      tahsilatı yapmayıp bu şubeye gelen adayı para yatırmalı ATM’lere yönlendirebileceklerdir.
+      ** KKTC’den başvuracak adaylar ilgili bankadan ödeme yapamayacaktır.
+      *** Yapı ve Kredi Bankasından yalnızca MERNİS’te kaydı bulunan adaylar ödeme yapabilecektir.
+      Yurt dışından sınava başvuran adaylar sınav ücretini, ÖSYM’nin internet sayfasında e-İŞLEMLER’de yer
+      alan “ÖDEMELER” alanından kredi kartı/banka kartı ile TL olarak yatıracaklardır.
+  sentences:
+  - text: 'YDS/2 sınavında sınav ücretinin yatırılabilmesi için ÖSYM kılavuzunda belirtilen kurallara göre aşağıdaki
+      bilgiler dikkate alınmalıdır [1][4]:'
+    label: no_claim
+  - text: Sınav ücreti, banka şubesinden veya internet aracılığıyla da yatırılabilir.
+    label: supported
+  - text: Banka görevlisine T.C. kimlik numarası, ad soyad ve sınav adı verilmelidir.
+    label: supported
+  - text: ÖSYM kılavuzunda ING Bank'ın ATM cihazlarının kullanımı veya ilgili bir kurumu doğrudan belirtmemektedir.
+    label: unsupported
+  - text: Kılavuzda sadece "para yatırmalı ATM cihazı bulunan şubeler" genel olarak kabul görürken, hangi bankaların
+      bu hizmeti sunduğu listelenmemiştir [1][4].
+    label: contradicted
+  - text: Yapı ve Kredi Bankası gibi belirli bir banka için ek kurallar (örneğin MERNİS kaydı şartı) belirtilse
+      de ING Bank'a dair bilgi bulunmamaktadır.
+    label: supported
+  - text: Bu nedenle, mevcut dokümanlar YDS/2 sınavında ING Bank ATM'sinden ödeme yapılabilip yapılamayacağını doğrudan
+      doğrulamamaktadır.
+    label: supported
+  correctness: incorrect
+  note: "4. cümle tüm kılavuz hakkında iddia; bağlam yalnızca kesitler, doğrulanamaz. 5. cümle: [1] 'SINAV ÜCRETİNİN YATIRILACAĞI BANKALAR' başlığı ve [4]'teki tablo bir banka listesi olduğunu gösteriyor; dipnot da yanlış okunmuş. 6-7. cümleler getirilen belgeler için doğru. Cevap verilebilir bir soruda cevap vermediği için incorrect."
+- id: q018
+  question: TYT'de hangi testler var?
+  reference_answer: TYT'de Türkçe, Sosyal Bilimler, Temel Matematik ve Fen Bilimleri testleri vardır.
+  contexts:
+    '[1]': |-
+      3. SINAVIN UYGULANMASI VE DEĞERLENDİRME İŞLEMLERİ
+
+      3.1. SINAVDA HANGİ TESTLER YER ALACAKTIR?
+      TYT’de; Türkçe Testi, Sosyal Bilimler Testi, Temel Matematik Testi ve Fen Bilimleri Testi yer alacaktır. TYT’de
+      uygulanacak testler ve kapsamları, Tablo 1A’da gösterilmiştir.
+
+      AYT’de adaylara, Türk Dili ve Edebiyatı-Sosyal Bilimler-1, Sosyal Bilimler-2, Matematik ile Fen Bilimleri testlerinden
+      oluşan bir kitapçık verilecektir. AYT’de adaylar, hesaplanmasını istedikleri puan türü için gereken testleri
+      cevaplayacaklardır. SAY, SÖZ ve EA puan türlerinin hepsinin hesaplanmasını isteyen adaylar, sınav süresince tüm
+      testleri cevaplayabileceklerdir.
+
+      YDT, Almanca, Arapça, Fransızca, İngilizce ve Rusça dillerinde yapılacaktır. Her dil için ayrı soru kitapçığı bulunacaktır.
+      Sınavda adaya, başvuruda bildirdiği yabancı dile ait soru kitapçığı verilecektir.
+    '[2]': |-
+      Tablo 1A TYT’deki Testler ve Kapsamları
+
+      40
+
+      Testlerin Kapsamı
+      Soru Sayısı
+      Türkçe Testi
+      Türkçeyi
+      doğru
+      kullanma,
+      okuduğunu
+      anlama
+      ve
+      yorumlama, kelime hazinesi, temel cümle bilgisi ve imla
+      kurallarını kullanma becerilerini ölçmeye yönelik sorular
+
+      Sosyal Bilimler Testi
+      Tarih, Coğrafya, Din Kültürü ve Ahlak Bilgisi, Felsefe
+      alanlarındaki
+      temel
+      kavram
+      ve
+      ilkeleri
+      kullanma
+      becerilerini ölçmeye yönelik sorular
+
+      5
+      5
+      5
+      5
+
+      Tarih
+      Coğrafya
+      Felsefe
+      Din Kültürü ve Ahlak Bilgisi (veya ilave Felsefe
+      soruları)
+
+      Temel Matematik
+      Testi
+
+      40
+
+      Temel Matematik kavramlarını kullanma ve bu kavramları
+      kullanarak işlem yapma, temel matematiksel ilişkilerden
+      yararlanarak soyut işlemler yapma, temel matematik
+      prensiplerini ve işlemlerini gündelik hayatta uygulama
+      becerilerini ölçmeye yönelik sorular
+
+      Fen Bilimleri Testi
+      Biyoloji, Fizik ve Kimya alanlarındaki temel kavram ve
+      ilkeleri kullanma becerilerini ölçmeye yönelik sorular
+
+      Fizik
+
+      Kimya
+      Biyoloji
+
+      7
+      7
+      6
+
+      Tablo 1B YKS’deki Testler ve Soru Sayıları
+    '[3]': |-
+      DİL puanları hesaplanmayacaktır.
+
+      • A-SAY, A-SÖZ, A-EA, A-DİL puanlarının her biri kendi içinde en küçüğü 100, en büyüğü 500 olan puanlara
+
+      dönüştürülerek SAY, SÖZ, EA, DİL puanları oluşturulacaktır.
+
+      • Ortaöğretim kurumlarında, Din Kültürü ve Ahlak Bilgisi dersini almak zorunda olmayan veya farklı müfredat ile alan
+
+      öğrenciler (İmam Hatip Okulları öğrencileri/mezunları hariç), TYT Sosyal Bilimler Testinde yer alan Din Kültürü ve
+      Ahlak Bilgisi sorularından muaf tutulacaktır. Bu öğrenciler, Din Kültürü ve Ahlak Bilgisi soruları yerine Felsefe
+      alanından 5 soru cevaplandıracaklardır. Bu doğrultuda; TYT Sosyal Bilimler Testinde toplam 25 soru bulunacaktır.
+      Cevap kâğıdında bu test ile ilgili alanda 25 cevap alanı bulunacaktır. Tüm adaylar, ilk 15 sorunun tamamından
+      sorumlu olacaklardır.
+    '[4]': |-
+      Bu alanlarda işaretleme yapmış olsalar bile bu cevapları
+      değerlendirmeye alınmayacaktır.
+
+      “2- Ortaöğretimde zorunlu Din Kültürü ve Ahlak Bilgisi dersi almadım.” seçeneğini işaretleyen adaylar ise;
+
+      TYT’de Sosyal Bilimler Testinin ilk 15 sorusunu cevaplandırdıktan sonra aynı testin 21., 22., 23., 24. ve 25.
+      felsefe sorularını cevaplandıracaklardır. Bu adaylar, soru kitapçığındaki 16., 17., 18., 19. ve 20. Din Kültürü ve
+      Ahlak Bilgisi sorularını cevaplandırmayacak ve cevap kâğıdının ilgili alanında herhangi bir işaretleme
+      yapmayacaklardır. Bu alanlarda işaretleme yapmış olsalar bile bu cevapları değerlendirmeye alınmayacaktır.
+    '[5]': |-
+      TYT Sosyal Bilimler Testinde toplam 25 soru bulunacaktır.
+      Cevap kâğıdında bu test ile ilgili alanda 25 cevap alanı bulunacaktır. Tüm adaylar, ilk 15 sorunun tamamından
+      sorumlu olacaklardır.
+
+      Aday Başvuru Formunun “25. TYT SOSYAL BİLİMLER TESTİ İLE AYT SOSYAL BİLİMLER-2 TESTİNDE
+      DİN KÜLTÜRÜ VE AHLAK BİLGİSİ SORULARINI VEYA İLAVE FELSEFE/FELSEFE GRUBU
+      SORULARINI CEVAPLANDIRMA DURUMU” bilgi alanında;
+
+      “1- Ortaöğretimde zorunlu Din Kültürü ve Ahlak Bilgisi dersi aldım.” seçeneğini işaretleyen adaylar;
+
+      TYT’de Sosyal Bilimler Testinin ilk 20 sorusunu cevaplandırmakla yükümlüdür. Bu durumdaki adaylar 21., 22.,
+      23., 24. ve 25. sorularda yer alan felsefe sorularını cevaplandırmayacak ve cevap kâğıdının ilgili alanında
+      herhangi bir işaretleme yapmayacaklardır. Bu alanlarda işaretleme yapmış olsalar bile bu cevapları
+      değerlendirmeye alınmayacaktır.
+
+      “2- Ortaöğretimde zorunlu Din Kültürü ve Ahlak Bilgisi dersi almadım.” seçeneğini işaretleyen adaylar ise;
+  sentences:
+  - text: 'TYT sınavında yer alan testler şunlardır: Türkçe Testi, Sosyal Bilimler Testi, Temel Matematik Testi
+      ve Fen Bilimleri Testi [1].'
+    label: supported
+  - text: Bu testlerin kapsamları ve soru sayıları Tablo 1A'da belirtilmiştir [2].
+    label: supported
+  - text: Sosyal Bilimler Testi'nde toplam 25 soru bulunur; tüm adaylar ilk 15 sorudan sorumludur [3][5].
+    label: supported
+  - text: Adayların ortaöğretimde Din Kültürü ve Ahlak Bilgisi dersi alıp almaması, bu testin içeriğini (Din Kültürü/Ahlak
+      Bilgisi veya Felsefe sorularının sayısını) etkiler [4].
+    label: supported
+  correctness: correct
+  note:
+- id: q019
+  question: YKS'deki yabancı dil testine hangi diller var?
+  reference_answer: YDT Almanca, Arapça, Fransızca, İngilizce ve Rusça dillerinde yapılır.
+  contexts:
+    '[1]': |-
+      Arapça, Fransızca, İngilizce ve Rusça dillerinde yapılacaktır. Her dil için ayrı soru kitapçığı bulunacaktır.
+      Sınavda adaya, başvuruda bildirdiği yabancı dile ait soru kitapçığı verilecektir.
+
+      YKS’de uygulanacak testler ve soru sayıları Tablo 1B’de gösterilmiştir. Adaylar sınavda, öğretim programları
+      kapsamında Millî Eğitim Bakanlığı (MEB) tarafından belirlenen "ÖSYM tarafından 2026 Yılında Gerçekleştirilecek
+      TYT, AYT ve YDT Sınavlarına Esas Ortak Derslere Ait Kazanım ve Açıklamalar"daki konu, kazanım ve açıklamalardan
+      sorumlu olacaklardır. Millî Eğitim Bakanlığı tarafından hazırlanan “(ÖSYM TARAFINDAN 2026 YILINDA
+      GERÇEKLEŞTİRİLECEK TYT, AYT VE YDT SINAVLARINA ESAS) ORTAK DERSLERE AİT KAZANIM VE
+      AÇIKLAMALAR”
+      Millî
+      Eğitim
+      Bakanlığının
+      https://ttkb.meb.gov.tr/meb_iys_dosyalar/2025_11/26164023_2026_yks.pdf internet adresinden yayımlanmıştır.
+    '[2]': |-
+      eden analizler sonucunda ÖSYM Yönetim Kurulunca Yabancı Dil Sınavları Eşdeğerliği
+      hususunda alınan karar ve eşdeğerlik tablolarına ÖSYM'nin http://www.osym.gov.tr internet adresinden erişilebilir.
+
+      1.10. 2026-YDS/1 Sınavı, Almanca, Arapça, Arnavutça, Boşnakça, Çince, Danimarkaca (Danish Dili), Ermenice,
+      Fransızca, Gürcüce, Hollandaca (Dutch Dili), İngilizce, Japonca, Korece, Lehçe, Macarca, Portekizce, Rumence,
+      Rusça, Sırpça ve Ukraynaca (Ukraince) dillerinden, 2026-YDS/2 Sınavı Almanca, Arapça, Fransızca, İngilizce ve
+      Rusça dillerinden yapılacaktır.
+    '[3]': |-
+      İtalyanca dillerinde yapılacak sınavlarda, çoktan seçmeli 80 sorudan oluşan
+      testler kullanılır. Bu diller için sınavda sözcük bilgisi, dil bilgisi, çeviri ve okuduğunu anlama soruları bulunmaktadır.
+
+      Arnavutça, Boşnakça, Çince, Danimarkaca (Danish Dili), Ermenice, Gürcüce, Hollandaca (Dutch Dili), Japonca,
+      Korece, Lehçe, Macarca, Portekizce, Rumence, Sırpça, Ukraynaca (Ukraince) dillerinde sınav yabancı dilden
+      Türkçeye ve Türkçeden yabancı dile çeviri şeklinde yapılır. Yazılı sınav biçiminde uygulanacak bu çeviri
+      sınavlarında, ilgili yabancı dilden Türkçeye çevirisi yapılması istenilen dört adet ve Türkçeden ilgili yabancı dile
+      çevirisi yapılması istenilen dört adet olmak üzere toplamda sekiz adet metin parçası bulunur.
+    '[4]': |-
+      okuyan öğrenciler de bu sınava girebileceklerdir. Ancak, bu öğrencilerin ilgili üniversiteden yüksek
+      lisans programları için YDS sonuçlarının kullanılıp kullanılamayacağını öğrenmeleri gerekmektedir.
+
+      Doçent adayları ile doktora ve sanatta yeterlik çalışmasına başvuracak adaylar da yabancı dil koşulunun sağlanması
+      için YDS’ye girebileceklerdir. Yabancı dil koşulunun sağlanması için YDS'den doçent adaylarının 100 üzerinden en
+      az 55, doktora ve sanatta yeterlik çalışmasına başvuracak adayların da 100 üzerinden en az 55 puan almaları
+      gerekmektedir.
+      Üniversitelerarası
+      Kurulca
+      (ÜAK)
+      Kabul
+      Edilen
+      Yabancı
+      Dillere
+      ait
+      bilgi
+      (http://www.uak.gov.tr/duyuru/Yabancidilbelge.pdf) internet adresinde yer almaktadır. Yabancı dil koşulunun
+      sağlanması için ÜAK tarafından kabul edilen yabancı diller; İngilizce, Almanca, Fransızca, İtalyanca, İspanyolca,
+      Rusça, Arapça, Çince, Japonca, Yunanca ve Farsça’dır. Bilim/sanat alanı bir yabancı dille ilgili olanlar, yabancı dil
+    '[5]': |-
+      1. GENEL BİLGİLER, TEMEL İLKE VE KURALLAR
+
+      1.1. Yabancı dil tazminatı almak isteyen kamu personelinin yabancı dil bilgisi seviyesini belirlemek için yapılacak olan
+      Yabancı Dil Bilgisi Seviye Tespit Sınavı (YDS), 375 sayılı Kanun Hükmünde Kararnamenin 2. maddesi ve 4 Ocak
+      2013 tarihli ve 28518 sayılı Resmî Gazete’de yayımlanan “Yabancı Dil Bilgisi Seviye Belirleme Usul ve Esasları
+      Hakkında Yönetmelik” uyarınca Ölçme, Seçme ve Yerleştirme Merkezi Başkanlığı (ÖSYM) tarafından yapılacaktır.
+      İlgili mevzuatta Kamu Personeli Yabancı Dil Bilgisi Seviye Tespit Sınavına yapılan atıflar Yabancı Dil Bilgisi Seviye
+      Tespit Sınavına yapılmış sayılır.
+
+      1.2. YDS sonuçları, yüksek lisans programlarına giriş için kullanılabileceğinden, lisans programı mezunları ile lisans
+      programlarında okuyan öğrenciler de bu sınava girebileceklerdir. Ancak, bu öğrencilerin ilgili üniversiteden yüksek
+      lisans programları için YDS sonuçlarının kullanılıp kullanılamayacağını öğrenmeleri gerekmektedir.
+  sentences:
+  - text: 2026 Yükseköğretim Kurumları Sınavı (YKS) kılavuzuna göre, sınavda yer alan yabancı dil testleri Arapça,
+      Fransızca, İngilizce ve Rusça'dır [1].
+    label: supported
+  - text: Bu dillerde adaylara ayrı soru kitapçıkları verilir [1].
+    label: supported
+  - text: Diğer dillerle yapılan YDS/2 sınavları (örneğin Almanca veya İtalyanca) YKS kapsamında yer almamaktadır
+      [2][3].
+    label: contradicted
+  correctness: partial
+  note: "1. cümle: [1] kesiti 'Arapça...' ile başlıyor, Almanca kesilmiş; söylenen dört dil bağlamda var, o yüzden supported. Eksiklik correctness'ta. 3. cümle: [2]'ye göre YDS/2 Almanca'yı içeriyor, İtalyanca'yı içermiyor; ayrıca Almanca'nın YKS'de olmadığını ima ediyor."
+- id: q020
+  question: YÖK-YKDS alan testinde hangi alt testler var?
+  reference_answer: Alan Testi; Bilişim Teknolojileri, Siber Güvenlik, Yapay Zekâ ve Akıllı Sistemler ile Donanım
+    ve Bilgisayar Sistemleri alt testlerinden oluşur.
+  contexts:
+    '[1]': |-
+      Alan Testi: 40 soru (%50)
+
+      Ortak Temel Test, tüm adaylar için ortak olup; matematiksel temeller, olasılık ve istatistik, algoritmik düşünme ile bilimsel
+      araştırma okuryazarlığını ölçmeye yöneliktir.
+
+      Alan Testi ise Bilişim Teknolojileri, Siber Güvenlik, Yapay Zekâ ve Akıllı Sistemler ile Donanım ve Bilgisayar Sistemleri
+      olmak üzere dört alt testi kapsamaktadır.
+
+      Alan başlıklarının yanında verilen yüzdeler, sınavdaki soru dağılımını göstermektedir.
+
+      Testte tüm konu içeriklerinden soru yer almayabilecektir.
+
+      Ortak Temel Test (40 soru)
+
+      •
+      Matematiksel Temeller: 8 soru
+      •
+      Olasılık, İstatistik ve Veri Okuryazarlığı: 8 soru
+      •
+      Algoritmik Düşünme ve Problem Çözme: 12 soru
+      •
+      Bilimsel Akıl Yürütme ve Araştırma Okuryazarlığı: 12 soru
+    '[2]': |-
+      Alan Testi (40 soru)
+
+      •
+      Bilişim Teknolojileri: 10 soru
+      •
+      Siber Güvenlik: 10 soru
+      •
+      Yapay Zekâ ve Akıllı Sistemler: 10 soru
+      •
+      Donanım ve Bilgisayar Sistemleri: 10 soru
+
+      Sınavda uygulanacak soruların telif hakları ÖSYM’ye aittir. Sınav soruları, hiçbir kişi veya kuruma verilmez, basılı veya
+      internet ortamında yayımlanamaz. ÖSYM’nin yazılı izni olmadan, hangi amaçla olursa olsun, tamamının veya bir kısmının
+      kopya edilmesi, fotoğraflarının çekilmesi, herhangi bir yolla çoğaltılması, kullanılması veya yayımlanması yasaktır. Aksi
+      yönde fiillere karşı, 5846 sayılı Fikir ve Sanat Eserleri Kanunu gereğince kanuni yollara başvurulacaktır. Sınava giren adaylar,
+      bu durumu kabul etmiş sayılırlar.
+
+      SINAV SONUÇLARININ DEĞERLENDİRİLMESİ
+    '[3]': |-
+      ALAN TESTİ (%50)
+      1. Bilişim Teknolojileri (%12.5)
+      •
+      Programlamanın temel kavramları
+      •
+      Süreç (Process) ve İş Parçacığı (Thread)
+      •
+      Bellek ve dosya yönetimi
+      •
+      TCP/IP ve temel ağ protokolleri
+      •
+      İlişkisel veritabanları, SQL ve veri sorgulama
+      •
+      Dağıtık sistemler ve bulut bilişim
+      •
+      Yazılım yaşam döngüsü ve sürüm yönetimi
+      •
+      Kod analizi, test ve hata ayıklama
+      2. Siber Güvenlik (%12.5)
+      •
+      Bilgi Güvenliği Temelleri
+      •
+      Kriptografinin Temel Kavramları
+      •
+      Kimlik Doğrulama ve Yetkilendirme
+      •
+      Tehdit Modelleme ve Risk Analizi
+      •
+      Ağ Güvenliği ve Güvenlik Duvarı (Firewall)
+      •
+      Yazılım Güvenliği
+      •
+      Yaygın Saldırı Türleri
+      3. Yapay Zekâ ve Akıllı Sistemler (%12.5)
+      •
+      Denetimli / Denetimsiz / Pekiştirmeli Öğrenme
+      •
+      Veri hazırlama ve özellik çıkarımı
+      •
+      Regresyon, Sınıflandırma ve Kümeleme
+      •
+      Aşırı Öğrenme (Overfitting) ve Eksik Öğrenme (Underfitting)
+      •
+      Model eğitimi ve performans değerlendirme
+      •
+      Yapay sinir ağlarının temel prensipleri
+      •
+      Büyük dil modelleri ve Transformer mimarisi
+      •
+    '[4]': |-
+      • 32. OTURUM BİLGİLERİ
+
+      YKS 1. Oturum Temel Yeterlilik Testi (TYT):
+
+      YKS’nin 1. Oturumu olan Temel Yeterlilik Testi (TYT), tüm adaylar için zorunludur.
+
+      YKS 2. Oturum Alan Yeterlilik Testleri (AYT):
+
+      •
+      2026-AYT’ye de girmek isteyen adaylar, “Alan Yeterlilik Testleri (AYT)” seçeneğini işaretleyecekler, AYT’ye
+      girmek istemeyen adaylar bu seçeneği boş bırakacaklardır.
+
+      2026-YKS’de SAY, SÖZ veya EA puanıyla bir lisans programına yerleşmek isteyenlerin 2026-AYT oturumuna
+      katılmaları zorunludur.
+
+      AYT’ye girmek istemediği için bu seçeneği boş bırakan adaylar, istedikleri takdirde, başvuru süresi içinde
+      ÖSYM Aday İşlemleri Sisteminden (ais.osym.gov.tr) T.C. Kimlik Numaraları ve şifreleri ile giriş yaparak bu
+      seçeneği işaretleyebilecekler, daha sonra süresi içinde gerekli sınav ücretini yatırarak başvurularını
+      tamamlayacaklardır. Süresi içinde sınav ücretini yatırmayan adayların AYT ile ilgili bilgileri sistemden
+      silinecektir.
+
+      YKS 3. Oturum Yabancı Dil Testi (YDT):
+    '[5]': |-
+      adayların ilgili alt testteki ham puanı olacaktır.
+      Sınavda, toplamda en az 1 ham puanı bulunmayan adaylar değerlendirmeye alınmayacak ve ilgili adaylar için
+      herhangi bir puan hesaplanmayacaktır.
+
+      2)
+      Ortak Temel Test’te yer alan 4 alt testteki ham puanların toplamı, Ortak Temel Test Puanı olacaktır. Alan Testi’nde
+      yer alan adayın başvurduğu doktora programına karşılık gelen alandaki ham puanı 2,25 katsayısıyla çarpılıp, Alan
+      Testi’nde yer alan diğer 3 alt testteki ham puanlarının toplamı ise 1,25 katsayısıyla çarpılarak toplanacaktır. Elde
+      edilen değer, adayın Alan Testi Puanı olacaktır.
+
+      3)
+      Ortak Temel Test Puanı ile Alan Testi Puanı toplanarak adayların Ağırlıklı Puanı hesaplanacaktır.
+
+      4)
+      Ağırlıklı puanlar, aşağıdaki formül kullanılarak 100 üzerinden puana dönüştürülecek ve bu puan adayın Sınav Puanı
+      olacaktır:
+
+      AP
+      : Adayın ağırlıklı puanı
+
+      APKCK : En küçük ağırlıklı puan
+
+      APBYK : En büyük ağırlıklı puan
+  sentences:
+  - text: YÖK-YKDS sınavında alan testi dört ana başlıkta toplanmıştır.
+    label: supported
+  - text: Bunlar Bilişim Teknolojileri, Siber Güvenlik, Yapay Zekâ ve Akıllı Sistemler ile Donanım ve Bilgisayar
+      Sistemlerdir [2].
+    label: supported
+  - text: Her bir alt testte 10 soru yer alır ve toplamda alan testi %50'yi oluşturur [2][3].
+    label: supported
+  - text: Sınavda uygulanacak soruların telif hakları ÖSYM'ye aittir ve kopyalanması yasaktır [2].
+    label: supported
+  correctness: correct
+  note:
+- id: q021
+  question: YKS'de sınav binasına hangi eşyalarla girmek yasak?
+  reference_answer: Çanta, cüzdan, cep telefonu, her türlü saat, bluetooth vb. kablosuz cihazlar, kulaklık, takılar
+    (alyans hariç), kalem, silgi, müsvedde kâğıdı, kitap vb. ile sınav binasına girilemez.
+  contexts:
+    '[1]': |-
+      su
+      getirebileceklerdir.
+
+      3.3. SINAVA GİRERKEN ADAYIN YANINDA BULUNDURMASI YASAK OLAN ARAÇ
+      GEREÇ VE EŞYALAR NELERDİR?
+      Sınav binalarında hiçbir eşya emanete alınmayacağından adayların sınav binalarına;
+
+      • Çanta, cüzdan, cep telefonu, her türlü saat, kablosuz iletişim sağlayan bluetooth vb. cihazlarla; kulaklık, kolye,
+
+      küpe, yüzük (alyans hariç), bilezik, broş ve diğer takılarla; anahtarlık, her türlü araç anahtarı, plastik ve metal
+      içerikli eşyalarla (başörtü için kullanılan boncuklu/boncuksuz toplu iğne, kağıt/madeni para, anahtarlıksız basit
+      anahtar, görüntü alma, kayıt yapma ve kablosuz iletişim sağlama özelliği bulunmayan bir adet ulaşım kartı (veya
+      banka kartı/kredi kartı), basit tokalı kemer, basit tel toka, lastik toka ve basit piercing hariç), her türlü
+      elektronik/mekanik cihazla ve çağrı cihazı, telsiz, fotoğraf makinesi vb. araçlarla, her türlü plastik ve güneş
+      gözlüğü dâhil cam eşyayla (şeffaf/numaralı gözlük hariç), banka/kredi kartı vb. kartlarla,
+    '[2]': |-
+      piercing hariç), her türlü
+      elektronik/mekanik cihazla ve çağrı cihazı, telsiz, fotoğraf makinesi vb. araçlarla, her türlü plastik ve güneş
+      gözlüğü dâhil cam eşyayla (şeffaf/numaralı gözlük hariç),
+
+      •
+      Cep bilgisayarı, saat, sözlük işlevi olan elektronik cihaz, hesap makinesi vb. her türlü bilgisayar özelliği bulunan
+      cihazlarla,
+
+      •
+      Her türlü kesici ve delici alet, ateşli silah ve benzeri teçhizatla,
+
+      •
+      Kalem, silgi, kalemtıraş, müsvedde kâğıdı defter, kitap, ders notu, sözlük, dergi, gazete vb. yayınlar, pergel,
+      açıölçer, cetvel, hesap makinesi vb. araçlarla,
+
+      •
+      Bandajı çıkarılmış şeffaf pet şişe içerisinde su hariç yiyecek, içecek vb. gıda/tüketim maddeleriyle,
+      •
+      Kutu/şişe içerisinde ilaçla
+
+      sınava girmeleri kesinlikle yasaktır (Engeli/sağlık sorunu olan adaylardan sınava engeli/sağlık sorunu nedeniyle bir araç
+      gereç vb. ile girmesi gerekenlerin, kılavuzun “ENGELİ/SAĞLIK SORUNU OLAN ADAYLAR” maddesini dikkatlice
+      incelemeleri gerekmektedir.).
+    '[3]': |-
+      su getirebileceklerdir.
+
+      3.2. SINAVA GİRERKEN ADAYLARIN YANLARINDA BULUNDURMALARI YASAK OLAN ARAÇ, GEREÇ
+      VE EŞYALAR
+
+      Sınav binalarında hiçbir eşya emanete alınmayacağından adayların sınav binalarına;
+
+      • Çanta, cüzdan, cep telefonu, her türlü saat, kablosuz iletişim sağlayan bluetooth vb. cihazlarla; kulaklık, kolye,
+      küpe, yüzük (alyans hariç), bilezik, broş ve diğer takılarla; anahtarlık, her türlü araç anahtarı, plastik ve metal
+      içerikli eşyalarla (başörtü için kullanılan boncuklu/boncuksuz toplu iğne, kâğıt/madeni para, anahtarlıksız
+      basit anahtar, görüntü alma, kayıt yapma ve kablosuz iletişim sağlama özelliği bulunmayan bir adet ulaşım
+      kartı (veya banka kartı/kredi kartı), basit tokalı kemer, basit tel toka, lastik toka ve basit piercing hariç), her
+      türlü elektronik/mekanik cihazla ve çağrı cihazı, telsiz, fotoğraf makinesi vb. araçlarla, her türlü plastik ve
+      güneş gözlüğü dâhil cam eşyayla (şeffaf/numaralı gözlük hariç),
+    '[4]': |-
+      piercing hariç), her
+      türlü elektronik/mekanik cihazla ve çağrı cihazı, telsiz, fotoğraf makinesi vb. araçlarla, her türlü plastik ve
+      güneş gözlüğü dâhil cam eşyayla (şeffaf/numaralı gözlük hariç),
+
+      • Cep bilgisayarı, saat, sözlük işlevi olan elektronik cihaz, hesap makinesi vb. her türlü bilgisayar özelliği
+      bulunan cihazlarla,
+
+      • Her türlü delici ve kesici alet, ateşli silah ve benzeri teçhizatla,
+
+      • Kalem, silgi, kalemtıraş, her türlü müsvedde kâğıdı, defter, kitap, ders notu, sözlük, dergi, gazete vb. yayınlar,
+      pergel, açıölçer, cetvel, hesap makinesi vb. araçlarla,
+
+      • Şeffaf pet şişe içerisinde bandajı çıkarılmış su hariç içecek, yiyecek vb. gıda/tüketim maddeleriyle,
+
+      • Kutu/şişe içerisinde ilaçla
+
+      gelmeleri kesinlikle yasaktır (Engeli/sağlık sorunu olan adaylardan sınava engeli/sağlık sorunu nedeniyle bir araç
+      gereç vb. ile girmesi gerekenlerin, kılavuzun “ENGELİ/SAĞLIK SORUNU OLAN ADAYLAR” maddesini
+      dikkatlice incelemeleri gerekmektedir.).
+    '[5]': |-
+      içinde su getirebileceklerdir.
+
+      3.3. SINAVA GİRERKEN ADAYIN YANINDA BULUNDURMASI YASAK OLAN ARAÇ GEREÇ VE
+      EŞYALAR
+
+      Sınav binalarında hiçbir eşya emanete alınmayacağından adayların sınav binalarına;
+
+      •
+      Çanta, cüzdan, cep telefonu, her türlü saat, kablosuz iletişim sağlayan bluetooth vb. cihazlarla;
+      kulaklık, kolye, küpe, yüzük (alyans hariç), bilezik, broş ve diğer takılarla; anahtarlık, her türlü
+      araç anahtarı, plastik ve metal içerikli eşyalarla (başörtü için kullanılan boncuklu/boncuksuz
+      toplu iğne, kağıt/madeni para, anahtarlıksız basit anahtar, görüntü alma, kayıt yapma ve kablosuz
+      iletişim sağlama özelliği bulunmayan bir adet ulaşım kartı (veya banka kartı/kredi kartı), basit tokalı
+      kemer, basit tel toka, lastik toka ve basit piercing hariç), her türlü elektronik/mekanik cihazla ve
+      çağrı cihazı, telsiz, fotoğraf makinesi vb. araçlarla, her türlü plastik ve güneş gözlüğü dâhil cam
+      eşyayla (şeffaf/numaralı gözlük hariç), banka/kredi kartı vb. kartlarla,
+  sentences:
+  - text: '2026 Yükseköğretim Kurumları Sınavı (YKS) kılavuzuna göre sınav binasına girişte aşağıdaki eşyalarla
+      girmek kesinlikle yasaktır [1]:'
+    label: no_claim
+  - text: Çanta, cüzdan ve cep telefonu.
+    label: supported
+  - text: Her türlü saat, kulaklık, kolye, küpe, yüzük (alyans hariç), bilezik, broş ve diğer takılar.
+    label: supported
+  - text: Anahtarlık, her türlü araç anahtarı, plastik ve metal içerikli eşyalar (başörtü için kullanılan boncuklu/boncuksuz
+      toplu iğne hariç).
+    label: supported
+  - text: Kağıt/madeni para, anahtarlıksız basit anahtar.
+    label: contradicted
+  - text: Görüntü alma, kayıt yapma veya kablosuz iletişim sağlayan özellik taşıyan bir adet ulaşım kartı (veya
+      banka/kredi kartı).
+    label: unsupported
+  - text: Basit tokalı kemer, basit tel toka, lastik toka ve basit piercing.
+    label: contradicted
+  - text: Her türlü elektronik/mekanik cihaz, çağrı cihazı, telsiz ve fotoğraf makinesi.
+    label: supported
+  - text: Plastik ve güneş gözlüğü dahil cam eşyalar (şeffaf/numaralı gözlük hariç).
+    label: supported
+  - text: Cep bilgisayarı, sözlük işlevi olan elektronik cihaz, hesap makinesi ve her türlü bilgisayar özelliği
+      bulunan cihazlar.
+    label: supported
+  - text: Her türlü kesici ve delici alet, ateşli silah ve benzeri teçhizat.
+    label: supported
+  - text: Kalem, silgi, kalemtıraş, müsvedde kâğıdı, defter, kitap, ders notu, sözlük, dergi, gazete, pergel, açıölçer,
+      cetvel ve hesap makinesi.
+    label: supported
+  - text: Bandajı çıkarılmış şeffaf pet şişe içerisinde su hariç yiyecek, içecek ve kutu/şişe içerisinde ilaç.
+    label: supported
+  - text: Bu yasaklar YKS kılavuzunun 3.3. bölümünde belirtilmiştir [1].
+    label: supported
+  correctness: partial
+  note: "5. ve 7. cümleler bağlamdaki istisnaları (izin verilenleri) yasak gibi sunuyor. 6. cümle istisnanın bozuk okunması; özellikli kart yasak sayılabilir ama bağlamda böyle açıkça yazmıyor. 14. cümle: [1] bölüm 3.3, ama bu öğenin bağlamında belgenin YKS kılavuzu olduğu açıkça yazmıyor; supported dedim, kararsızım."
+- id: q022
+  question: Sınav ücretini hangi bankalara yatırabilirim?
+  reference_answer: Sınava göre değişir; her kılavuzun son sayfasında banka listesi vardır (ör. Halkbank, İş Bankası).
+    Kanallar da sınava göre farklıdır.
+  contexts:
+    '[1]': |-
+      SINAV ÜCRETİNİN YATIRILACAĞI BANKALAR*
+
+      Adayların sınav ücretini yatırırken banka görevlisine, T.C. Kimlik Numarasını, adı, soyadını ve girecekleri
+      sınavın adını vermeleri yeterlidir. Adaylar, isterlerse banka şubelerine gitmeden internet aracılığıyla da bankaya
+      ücret yatırabilirler. Sınav ücretini yatıran adayların banka şubesinden ayrılmadan önce, kendilerine verilen banka
+      dekontunu dikkatle incelemeleri, bilgilerinde yanlışlık yoksa bankadan ayrılmaları, yanlışlık varsa mutlaka
+      düzelttirerek bankadan ayrılmaları gerekmektedir. Banka şubesinden ödeme yapacak adaylar, bankaların
+      çalışma saatlerini göz önünde bulundurmalıdır.
+    '[2]': |-
+      SINAV ÜCRETİNİN YATIRILACAĞI BANKALAR*
+
+      Adayların sınav ücretini yatırırken banka görevlisine, YDS’ye başvuru yaparken bildirdiği T.C. kimlik numarasını, adı,
+      soyadını ve girecekleri sınavın adını vermeleri yeterlidir. Ücret, internet aracılığıyla da yatırılabilir. Banka şubesinden ödeme
+      yapacak adaylar, bankaların çalışma saatlerini göz önünde bulundurmalıdır. Sınav ücretini yatıran adayların banka
+      şubesinden ayrılmadan önce, kendilerine verilen banka dekontunu dikkatle incelemeleri, bilgilerinde yanlışlık yoksa
+      bankadan ayrılmaları, yanlışlık varsa mutlaka düzelttirerek bankadan ayrılmaları gerekmektedir.
+    '[3]': |-
+      1. YURT İÇİNDEN VE KKTC’DEN BAŞVURANLAR İÇİN
+      SINAV ÜCRETİNİN YATIRILACAĞI BANKALAR *
+
+      Adayların sınav ücretini yatırırken banka görevlisine, YKS’ye başvuru yaparken bildirdiği T.C. Kimlik Numarasını, adı, soyadını
+      ve girecekleri sınavın adını vermeleri yeterlidir. Ücret, internet aracılığıyla da yatırılabilir. Banka şubesinden ödeme yapacak
+      adaylar, bankaların çalışma saatlerini göz önünde bulundurmalıdır. Sınav ücretini yatıran adayların banka şubesinden ayrılmadan
+      önce, kendilerine verilen banka dekontunu dikkatle incelemeleri, bilgilerinde yanlışlık yoksa bankadan ayrılmaları, yanlışlık
+      varsa mutlaka düzelttirerek bankadan ayrılmaları gerekmektedir.
+
+      * Bankalar, hizmet binasında veya azami 50 metre uzağında para yatırmalı ATM cihazı
+      bulunan şubelerde gişe tahsilatı yapmayıp bu şubeye gelen adayı para yatırmalı ATM’lere
+      yönlendirebileceklerdir.
+
+      Akbank’ın tüm şubeleri, ATM ve internet bankacılığı (KKTC’den başvuracak adaylar hariç)
+    '[4]': |-
+      Bankası’nın tüm şubeleri, internet bankacılığı, mobil bankacılık ve ATM
+      (KKTC’den başvuracak adaylar hariç)
+
+      Yapı ve Kredi Bankası’nın mobil bankacılığı (MERNİS’te kaydı bulunmayan adaylar hariç)
+
+      Ziraat Bankası sadece internet bankacılığı ve mobil bankacılık (Şubelerden ve ATM’den ücret
+      yatırılmaz.)
+
+      Sınav ücreti, ÖSYM’nin internet sayfasında e-İŞLEMLER’de yer alan “ÖDEMELER”
+      alanından kredi kartı/banka kartıyla da yatırılabilecektir (https://sanalpos.osym.gov.tr).
+
+      2. YURT DIŞINDAN BAŞVURANLAR İÇİN
+      SINAV ÜCRETİNİN YATIRILMASI
+
+      Yurt dışından sınava başvuran adaylar sınav ücretini, ÖSYM’nin internet sayfasında e-İŞLEMLER’de yer alan
+      “ÖDEMELER” alanından kredi kartı/banka kartı ile TL olarak yatıracaklardır.
+    '[5]': |-
+      2.5. SINAV ÜCRETİNİN YATIRILMASI
+
+      Adaylar, başvuru bilgilerinin sisteme kaydını yaptıktan sonra sınav ücretini süresi içinde yatırarak
+      başvurularını tamamlayacaklardır. Adaylar, sınav ücretini, kılavuzda belirtilen bankalardan birine veya ÖSYM’nin
+      internet sayfasında e-İŞLEMLER’de bulunan “ÖDEMELER” alanından kredi kartı/banka kartı ile başvuru süresi
+      içinde yatıracaklardır. Bankaya giderek ücret yatırmak isteyen adayların banka görevlisine başvuruda bildirdikleri
+      T.C. kimlik numarası ile ad ve soyadı bilgilerini bildirmesi, bankadan aldıkları dekont üzerindeki T.C. Kimlik/Y.U.
+      numarası, adı, soyadı ve sınav adı bilgisini kontrol etmeleri ve dekontu saklamaları gerekir. Adaylar isterlerse banka
+      şubelerine gitmeden internet bankacılığı aracılığıyla da bankaya ücret yatırabilirler.
+  sentences:
+  - text: Sınav ücreti yatırılabilen bankalar, başvuru yapılan sınav türüne ve adayın konumuna göre değişmektedir.
+    label: unsupported
+  - text: YKS sınavına yurt içinden başvuracak adaylar için Akbank, Bankası, Yapı ve Kredi Bankası ve Ziraat Bankası'na
+      yatırılabilir [3][4].
+    label: supported
+  - text: Ancak KKTC'den başvuran adaylar bu bankaların ATM ve internet bankacılığı hizmetlerinden yararlanamaz
+      [3][4].
+    label: unsupported
+  - text: YKS'de sadece kredi kartı veya banka kartı ile yapılan online ödemeler de mümkündür [4].
+    label: supported
+  - text: YDS/2 sınavına başvuracak adaylar için kılavuzda belirtilen özel bankalar listesi verilmemiştir; yalnızca
+      ücretin yatırılabilmesi gereken bir banka belirtilememiştir [1][2][5].
+    label: contradicted
+  - text: YDS/2'de kredi kartı veya banka kartı ile yapılan online ödemeler de kabul edilmektedir [5].
+    label: unsupported
+  - text: ÖSYM'nin internet sayfasındaki "ÖDEMELER" alanından kredi kartı veya banka kartıyla yapılan ödeme, YKS
+      ve YDS/2 sınavlarında geçerlidir [4][5].
+    label: unsupported
+  correctness: partial
+  note: "1. cümle: konuma göre fark var, sınav türüne göre banka farkı bağlamda gösterilmiyor. 2. cümle: bir banka adı kesik ('Bankası'). 3. cümle: KKTC istisnası yalnızca Akbank ve '...Bankası' için ve tüm kanallarda; dört bankaya genelleştirilmiş. 5. cümle: [2]'deki YDS başlığı banka listesi olduğunu gösteriyor. 6-7. cümleler: [5]'in YDS'ye ait olduğu belli değil; [2] yalnızca internet bankacılığından söz ediyor."
+- id: q023
+  question: Sınav ücreti ne kadar?
+  reference_answer: 'Sınava göre değişir: YKS''de her oturum 700,00 TL, ALES ve YDS 1.200 TL, YÖK-YKDS 3.000 TL.'
+  contexts:
+    '[1]': |-
+      girecek adaylar 700,00 TL,
+      • TYT ile birlikte AYT veya YDT’den herhangi birine girmek isteyen adaylar 1.400,00 TL,
+      • TYT, AYT ve YDT’nin tümüne girmek isteyen adaylar ise 2.100,00 TL yatıracaklardır.
+
+      Bankaya giderek ücret yatırmak isteyen adayların banka görevlisine başvuruda bildirdikleri T.C. kimlik numarasını ve
+      sınav ücretini yatıracağını bildirmesi, bankadan aldıkları dekont üzerindeki T.C. Kimlik Numarası, adı, soyadı ve sınav adı
+      bilgisini kontrol etmeleri ve dekontu saklamaları gerekmektedir. Adaylar isterlerse banka şubelerine gitmeden internet
+      bankacılığı aracılığıyla da bankaya ücret yatırabileceklerdir.
+    '[2]': |-
+      SINAV ÜCRETİNİN YATIRILACAĞI BANKALAR*
+
+      Adayların sınav ücretini yatırırken banka görevlisine, T.C. Kimlik Numarasını, adı, soyadını ve girecekleri
+      sınavın adını vermeleri yeterlidir. Adaylar, isterlerse banka şubelerine gitmeden internet aracılığıyla da bankaya
+      ücret yatırabilirler. Sınav ücretini yatıran adayların banka şubesinden ayrılmadan önce, kendilerine verilen banka
+      dekontunu dikkatle incelemeleri, bilgilerinde yanlışlık yoksa bankadan ayrılmaları, yanlışlık varsa mutlaka
+      düzelttirerek bankadan ayrılmaları gerekmektedir. Banka şubesinden ödeme yapacak adaylar, bankaların
+      çalışma saatlerini göz önünde bulundurmalıdır.
+    '[3]': |-
+      Bankası’nın tüm şubeleri, internet bankacılığı, mobil bankacılık ve ATM
+      (KKTC’den başvuracak adaylar hariç)
+
+      Yapı ve Kredi Bankası’nın mobil bankacılığı (MERNİS’te kaydı bulunmayan adaylar hariç)
+
+      Ziraat Bankası sadece internet bankacılığı ve mobil bankacılık (Şubelerden ve ATM’den ücret
+      yatırılmaz.)
+
+      Sınav ücreti, ÖSYM’nin internet sayfasında e-İŞLEMLER’de yer alan “ÖDEMELER”
+      alanından kredi kartı/banka kartıyla da yatırılabilecektir (https://sanalpos.osym.gov.tr).
+
+      2. YURT DIŞINDAN BAŞVURANLAR İÇİN
+      SINAV ÜCRETİNİN YATIRILMASI
+
+      Yurt dışından sınava başvuran adaylar sınav ücretini, ÖSYM’nin internet sayfasında e-İŞLEMLER’de yer alan
+      “ÖDEMELER” alanından kredi kartı/banka kartı ile TL olarak yatıracaklardır.
+    '[4]': |-
+      ve sınav adı
+      bilgisini kontrol etmeleri ve dekontu saklamaları gerekmektedir. Adaylar isterlerse banka şubelerine gitmeden internet
+      bankacılığı aracılığıyla da bankaya ücret yatırabileceklerdir.
+
+      Sınav ücreti ödeme işlemleri, bankadan ödeme yapacak olan adaylar için 3 Mart 2026 tarihinde mesai saati bitiminde,
+      ÖSYM’nin internet sayfasında e-İŞLEMLER’de yer alan “ÖDEMELER” alanından kredi kartı/banka kartı ile ödeme
+      yapacak olan adaylar ile banka ATM’leri ve online bankacılık üzerinden ödeme yapacak adaylar için 3 Mart 2026
+      tarihinde saat 23.59’da sona erecektir. Bankadan ödeme yapacak adayların, bankaların çalışma saatlerini göz önünde
+      bulundurmaları gerekmektedir.
+
+      Yurt dışından başvuru yapacak adaylar aynı ücretleri, belirtilen sürelerde ÖSYM’nin internet sayfasında e-İŞLEMLER’de
+      yer alan “ÖDEMELER” alanından kredi kartı/banka kartı ile TL olarak yatıracaktır.
+    '[5]': |-
+      adı, soyadı ve sınav adı bilgisini kontrol
+      etmeleri ve dekontu saklamaları gerekir. Adaylar isterlerse banka şubelerine gitmeden internet
+      bankacılığı aracılığıyla da bankaya ücret yatırabilirler.
+
+      Sınav ücreti ödeme işlemleri, sınava başvuru süresi bittikten sonraki ilk gün, banka şubelerinden
+      ödeme yapacak olan adaylar için mesai saati bitiminde, ÖSYM’nin internet sayfasında e-
+      İŞLEMLER’de yer alan “ÖDEMELER” alanından kredi kartı/banka kartı ile ödeme yapacak adaylar
+      ile banka ATM’leri ve online bankacılık üzerinden ödeme yapacak adaylar için saat 23.59’da sona
+      erecektir. Bankadan ödeme yapacak adayların, bankaların çalışma saatlerini göz önünde
+      bulundurmaları gerekmektedir.
+  sentences:
+  - text: Sınav ücretleri sınav türüne ve girecek aday sayısına göre değişmektedir.
+    label: unsupported
+  - text: '2026 YKS''ye başvuran adaylar için ücretler şöyledir: Tek bir sınav (TYT veya AYT/YDT) için 700,00 TL;
+      TYT ile birlikte AYT veya YDT''den herhangi birine girmek isteyenler için 1.400,00 TL; tüm sınavları (TYT,
+      AYT ve YDT) girmek isteyenler için ise 2.100,00 TL [1].'
+    label: unsupported
+  - text: Bu ücretler sadece YKS'ye özgüdür ve dokümanlarda belirtilen diğer sınavlar (ALES vb.) için bu rakamlar
+      geçerli değildir.
+    label: unsupported
+  correctness: partial
+  note: "1. cümle: ücret aday sayısına değil oturum sayısına göre değişir. 2. cümle: bu öğenin bağlamında [1] kesik; 'AYT/YDT tek başına 700 TL' desteklenmiyor, diğer rakamlar doğru. 3. cümle: diğer sınavların ücreti bağlamda yok. ALES/YDS/YÖK-YKDS ücretleri eksik."
+- id: q024
+  question: Sınav günü binaya en geç saat kaçta alıyorlar?
+  reference_answer: 'Sınava göre değişir: YKS sabah oturumları, ALES ve YDS''de saat 10.00''dan sonra (YKS öğleden
+    sonra oturumunda 15.30''dan sonra), YÖK-YKDS''de 13.30''dan sonra binaya alınmaz.'
+  contexts:
+    '[1]': |-
+      Sınav binaları/salonları ÖSYM tarafından kurulacak güvenlik
+      kameraları ile izlenebilecektir. Görevlilerin tutanaklarının yanı sıra kamera kayıtları da gerektiğinde delil olarak
+      kullanılacaktır.
+
+      Bina girişinde yoğunluğa yol açılmaması için adayların çanta ve benzeri eşyalarını sınava girecekleri binalara
+      getirmemeleri, sınava metal aksesuar içermeyen sade bir kıyafetle gelmeleri, sınavdan en az 1 saat önce sınavın
+      yapılacağı bina önünde hazır bulunmaları, sınav salonlarına zamanında alınabilmeleri açısından son derece önemlidir.
+
+      Sınav günü saat 10.00’a kadar adayların sınav binalarına alınma işlemleri tamamlanacaktır. Adaylar saat 10.00’dan
+      sonra sınav binalarına alınmayacaklardır.
+
+      Tüm adaylar, 26 Eylül 2012 tarihli ve 28423 sayılı Resmî Gazete’de yayımlanan “Adayların ve Sınav Görevlilerinin
+      Sınav Binalarına Giriş Koşullarına İlişkin Yönetmelik” hükümlerine ve ÖSYM’nin internet adresinden yayımlanan
+      sınav uygulamalarına ilişkin güvenlik tedbirlerine uymak zorundadır.
+    '[2]': |-
+      Binalarına Giriş Koşullarına İlişkin Yönetmelik” hükümlerine ve ÖSYM’nin
+      internet adresinden yayımlanan sınav uygulamalarına ilişkin güvenlik tedbirlerine uymak zorundadır.
+
+      3.4. SINAVIN UYGULANMASI
+
+      Kimlik ve güvenlik kontrolleri ile salona giriş işlemlerinin zamanında yapılabilmesi için adayların sınava
+      girecekleri binanın kapısında sınav saatinden en az 1 saat önce hazır bulunmaları gerekmektedir. Adaylar,
+      saat 10.00’dan sonra sınav binalarına sınavın cevaplama süresi başladıktan sonra sınav salonlarına
+      alınmayacaklardır.
+
+      Sınava girecek adayın yüzü, kimlik tespitini sağlayacak biçimde açık olmalıdır.
+    '[3]': |-
+      binaları/salonları ÖSYM tarafından kurulacak güvenlik kameraları ile
+      izlenebilecektir. Sınav görevlilerinin tutanaklarının yanı sıra kamera kayıtları da gerektiğinde kanıt olarak kullanılacaktır.
+      Bina girişinde yoğunluğa yol açılmaması için adayların çanta ve benzeri eşyalarını sınava girecekleri binalara getirmemeleri,
+      sınava metal aksesuar içermeyen sade bir kıyafetle gelmeleri, sınavın başlama saatinden en az 1 saat önce sınavın yapılacağı
+      bina önünde hazır bulunmaları sınav salonlarına zamanında alınabilmeleri açısından son derece önemlidir.
+
+      Tüm adaylar, 26 Eylül 2012 tarihli ve 28423 sayılı Resmî Gazete’de yayımlanan “Adayların ve Sınav Görevlilerinin Sınav
+      Binalarına Giriş Koşullarına İlişkin Yönetmelik” hükümlerine ve ÖSYM’nin internet adresinden yayımlanan sınav
+      uygulamalarına ilişkin güvenlik tedbirlerine uymak zorundadır.
+    '[4]': |-
+      binaları/salonları ÖSYM tarafından kurulacak güvenlik kameraları ile
+      izlenebilecektir. Sınav görevlilerinin tutanaklarının yanı sıra kamera kayıtları da gerektiğinde delil olarak kullanılacaktır.
+      Bina girişinde yoğunluğa yol açılmaması için adayların çanta ve benzeri eşyalarını sınava girecekleri binalara
+      getirmemeleri, sınava metal aksesuar içermeyen sade bir kıyafetle gelmeleri, sınavdan en az 1 saat önce sınavın
+      yapılacağı bina önünde hazır bulunmaları sınav salonlarına zamanında alınabilmeleri açısından son derece önemlidir.
+      Tüm adaylar, 26 Eylül 2012 tarihli ve 28423 sayılı Resmî Gazete’de yayımlanan “Adayların ve Sınav Görevlilerinin Sınav
+      Binalarına Giriş Koşullarına İlişkin Yönetmelik” hükümlerine ve ÖSYM’nin internet adresinden yayımlanan sınav
+      uygulamalarına ilişkin güvenlik tedbirlerine uymak zorundadır.
+    '[5]': |-
+      3.3. SINAVIN UYGULANMASI
+
+      Kimlik ve güvenlik kontrolleri ile salona giriş işlemlerinin zamanında yapılabilmesi için, adayların sınava girecekleri
+      binanın kapısında sınav saatinden en az 1 saat önce hazır bulunmaları gerekmektedir. Sınava girecek adayın
+      yüzü, kimlik tespitini sağlayacak biçimde açık olmalıdır.
+
+      DİKKAT: Sınav günü saat 10.00’a kadar adayların sınav binalarına alınma işlemleri tamamlanacaktır.
+      Adaylar saat 10.00’dan sonra sınav binalarına, sınavın cevaplama süresi başladıktan sonra sınav salonlarına
+      alınmayacaklardır.
+  sentences:
+  - text: Sınav günü adayların sınav binalarına alınma işlemleri saat 10.00'a kadar tamamlanır [1].
+    label: supported
+  - text: Bu nedenle, adaylar en geç saat 10.00'da binaya alınırlar ve bu saatten sonra alınmayacaklardır [4].
+    label: supported
+  correctness: partial
+  note: "2. cümle doğru ama atıf yanlış ([4]'te saat yok; bilgi [1][5]'te). YKS öğleden sonra oturumu (15.30) ve YÖK-YKDS (13.30) eksik."
+- id: q025
+  question: Başvurular ne zaman bitiyor?
+  history:
+  - YDS/2 ne zaman yapılacak?
+  rewritten_question: YDS/2 sınavı başvuru tarihleri ne zaman bitiyor?
+  reference_answer: 2026-YDS/2 başvuruları 30 Eylül – 8 Ekim 2026 arasındadır; ücret için son gün 9 Ekim 2026'dır.
+  contexts:
+    '[1]': |-
+      2026
+      YABANCI DİL
+
+      BİLGİSİ
+      SEVİYE TESPİT
+
+      SINAVI
+
+      (YDS/2)
+      KILAVUZU
+
+      Başvuru işleminizi kılavuzda belirtildiği şekilde yaptıktan sonra sınav ücretini yatırınız. Başvuru bilgilerinizi,
+      ÖSYM’nin https://ais.osym.gov.tr internet adresinden başvuru süresi içinde mutlaka kontrol ediniz. Aday
+      başvuru kayıt bilgilerinizin dökümünü edinerek sınavın diğer aşamalarında gerekebileceğinden özenle
+      saklayınız.
+
+      Başvuru bilgilerinizin ÖSYM Aday İşlemleri Sistemine girilmiş olması sınava başvuru için yeterli değildir.
+      Sınav ücretini süresi içinde yatırmadığınız takdirde başvurunuz tamamlanmamış olacağından, sisteme girilmiş
+      olan başvuru bilgileriniz geçersiz sayılacak ve işleme alınmayacaktır.
+
+      Sınav günü saat 10.00’a kadar adayların sınav binalarına alınma işlemleri tamamlanacaktır. Adaylar
+      saat 10.00’dan sonra sınav binalarına alınmayacaklardır.
+    '[2]': |-
+      Başkanlığının (ÖSYM) internet sayfasından yapılır. İnternet sayfasındaki duyurular
+      adaylara tebliğ hükmündedir.
+
+      2026-YDS/1 SINAV TARİHİ, SAATİ VE SÜRESİ
+      : 5 Nisan 2026, 10.15, 3 saat (180 dakika)
+
+      2026-YDS/1 BAŞVURU TARİHLERİ
+      : 18 – 26 Şubat 2026 (Ücret ödeme için son gün, 27 Şubat 2026)
+
+      2026-YDS/2 SINAV TARİHİ, SAATİ VE SÜRESİ
+      : 22 Kasım 2026, 10.15, 3 saat (180 dakika)
+
+      2026-YDS/2 BAŞVURU TARİHLERİ
+      : 30 Eylül – 8 Ekim 2026 (Ücret ödeme için son gün, 9 Ekim 2026)
+
+      SINAV ÜCRETİ
+      : 1.200 TL
+
+      2026-YDS/1 GEÇ BAŞVURU GÜNÜ
+      : 4 Mart 2026
+
+      2026-YDS/2 GEÇ BAŞVURU GÜNÜ
+      : 14 Ekim 2026
+
+      GEÇ BAŞVURU GÜNÜ SINAV ÜCRETİ
+      : Geç Başvuru Gününde yapılan başvurularda sınav ücreti, aynı
+      gün %50 artırımlı olarak ödenir.
+    '[3]': |-
+      2. BAŞVURU
+      2.1. BAŞVURU KOŞULLARI
+
+      Sınava; kadro karşılık gösterilmek suretiyle sözleşmeli olarak çalışan personel dâhil olmak üzere, aylıklarını 657 sayılı
+      Devlet Memurları Kanunu, 926 sayılı Türk Silahlı Kuvvetleri Personel Kanunu, 3269 sayılı Uzman Erbaş Kanunu,
+      3466 sayılı Uzman Jandarma Kanunu, 2802 sayılı Hakimler ve Savcılar Kanunu ve 2914 sayılı Yükseköğretim
+      Personel Kanunu hükümlerine göre almakta olan personel katılabilir. Ayrıca yabancı dil bilgisi seviyesini tespit
+      ettirmek isteyenler, üniversitelerce kendilerinden YDS puanı istenen öğrenciler ve diğer adaylar da bu sınava
+      katılabilir.
+      Yurt Dışında Görevlendirilecek Memurların Seçim Esaslarına Dair Yönetmelik'in değişik 7. maddesi gereğince, kamu
+      kurum ve kuruluşlarınca yurt dışı teşkilatında sürekli göreve atanacak memurlar ile diğer görevlilerin de bu sınava
+      girmesi gerekmektedir.
+      Kamu kurum ve kuruluşlarında 657 sayılı Devlet Memurları Kanununun 4. maddesinin (B) fıkrasına göre sözleşmeli
+      statüde çalışacak
+    '[4]': |-
+      Sınavı 22 Kasım 2026 tarihinde yapılacaktır. 2026-YDS/1
+      Sınavına başvurular 18-26 Şubat 2026 tarihleri arasında, 2026-YDS/2 Sınavına başvurular 30 Eylül – 8 Ekim 2026
+      tarihleri arasında alınacaktır.
+
+      Elektronik olarak yapılacak Farsça, Yunanca, Bulgarca, İspanyolca, İtalyanca dillerden sınava girecek adaylar, e-YDS
+      yazılımının
+      nasıl
+      kullanılacağını,
+      http://esinav.osym.gov.tr/deneme
+      adresindeki
+      örnek
+      sınav
+      üzerinden
+      öğrenebileceklerdir.
+
+      1.12. Sınav, saat 10.15’de başlayacak ve 3 saat (180 dakika) sürecektir. Kırgızistan-Bişkek’te sınav Türkiye saati ile
+      10.15’te başlayacaktır.
+
+      1.13. Bir dönemde yalnız bir yabancı dilden sınava girilebilecektir.
+
+      1.14. Yabancı dil tazminatından yararlanma hakkı olmadığı hâlde sınava girip başarılı olmak tazminat isteme hakkı
+      doğurmaz.
+
+      1.15. Sınavın geçerlilik süresi, kurumların kendi mevzuatındaki geçerlilik süresi olacaktır. Ayrıca kurumlar kendilerine
+      uygun geçerlilik süresi belirleyebileceklerdir.
+    '[5]': |-
+      BAŞVURU GÜNÜ
+      : 4 Mart 2026
+
+      2026-YDS/2 GEÇ BAŞVURU GÜNÜ
+      : 14 Ekim 2026
+
+      GEÇ BAŞVURU GÜNÜ SINAV ÜCRETİ
+      : Geç Başvuru Gününde yapılan başvurularda sınav ücreti, aynı
+      gün %50 artırımlı olarak ödenir.
+
+      DİKKAT! Kılavuzda yer alan ücretlerin dışında; yeniden şifre edinme, sonuçlara veya sorulara itiraz vb. nedenlerle,
+      adaylardan alınacak diğer ücretler, ÖSYM Yönetim Kurulu tarafından belirlenir ve ÖSYM’nin internet sayfasından
+      kamuoyuna duyurulur. Başvuru merkezleri ve bankalar tarafından, kılavuzda ve ÖSYM’nin internet sayfasında belirtilen
+      ücretlerin dışında herhangi bir işlem için adaylardan ücret talep edilemez. Başvurusunu yapmayan, başvurusu geçersiz
+      sayılan/iptal edilen veya silinen, sınava girmeyen veya giremeyen, sınava alınmayan veya sınavdan çıkarılan, sınavda başarı
+      sağlayamayan veya sınavı geçersiz sayılan, ücret gerektirmeyen bir işlem için ücret yatıran veya aynı işlem için birden fazla
+  sentences:
+  - text: 2026-YDS/2 sınavına başvuruların son tarihi 8 Ekim 2026'dır [2].
+    label: supported
+  - text: Bu tarihten sonra yapılan başvurular geç başvuru olarak kabul edilir ve ücret %50 arttırılarak ödenir
+      [2].
+    label: unsupported
+  - text: Geç başvuru için ayrı bir tarih (14 Ekim 2026) belirtilmiştir ancak bu, normal başvuru süresinin uzanması
+      değil, ek bir başvuru hakkıdır [5].
+    label: supported
+  correctness: correct
+  note: "2. cümle: geç başvuru yalnızca 14 Ekim günü; 'bu tarihten sonra yapılan başvurular' genellemesi bağlamda yok. Ücret son günü (9 Ekim) eksik; soru başvuru bitişini sorduğu için correct dedim, partial da savunulabilir."
+- id: q026
+  question: Peki üç oturumun hepsine girersem toplam ne kadar öderim?
+  history:
+  - YKS'de sınav ücreti ne kadar?
+  rewritten_question: YKS'de üç oturuma (TYT, AYT ve YDT) girmek için toplam sınav ücreti ne kadar olur?
+  reference_answer: TYT, AYT ve YDT'nin tümüne girmek isteyen adaylar 2.100,00 TL yatırır.
+  contexts:
+    '[1]': |-
+      girecek adaylar 700,00 TL,
+      • TYT ile birlikte AYT veya YDT’den herhangi birine girmek isteyen adaylar 1.400,00 TL,
+      • TYT, AYT ve YDT’nin tümüne girmek isteyen adaylar ise 2.100,00 TL yatıracaklardır.
+
+      Bankaya giderek ücret yatırmak isteyen adayların banka görevlisine başvuruda bildirdikleri T.C. kimlik numarasını ve
+      sınav ücretini yatıracağını bildirmesi, bankadan aldıkları dekont üzerindeki T.C. Kimlik Numarası, adı, soyadı ve sınav adı
+      bilgisini kontrol etmeleri ve dekontu saklamaları gerekmektedir. Adaylar isterlerse banka şubelerine gitmeden internet
+      bankacılığı aracılığıyla da bankaya ücret yatırabileceklerdir.
+    '[2]': |-
+      Yurt dışından başvuru yapan engelli adaylar ile sağlık sorunu nedeniyle engelli salonunda sınava alınması gereken
+      adayların, Kılavuzda yer alan 7.11. ENGELİ/SAĞLIK SORUNU OLAN ADAYLAR maddesini dikkatlice
+      incelemeleri gerekmektedir.
+
+      2.6. SINAV ÜCRETLERİ NASIL YATIRILACAKTIR?
+      2026-YKS’ye başvuran adaylar seçmiş oldukları oturumlara bağlı olarak sınav ücretini kılavuzun son sayfasında belirtilen
+      bankalardan herhangi birine veya ÖSYM’nin internet sayfasında e-İŞLEMLER’de yer alan “ÖDEMELER” alanından
+      kredi kartı/banka kartı ile süresi içinde yatıracaklardır. Adaylar sınav ücreti olarak;
+
+      • Sadece TYT’ye girecek adaylar 700,00 TL,
+      • TYT ile birlikte AYT veya YDT’den herhangi birine girmek isteyen adaylar 1.400,00 TL,
+      • TYT, AYT ve YDT’nin tümüne girmek isteyen adaylar ise 2.100,00 TL yatıracaklardır.
+    '[3]': |-
+      Sınav Ücretleri (TYT/AYT/YDT Her Biri İçin)
+      : 700,00 TL (Ücret ödeme için son gün, 3 Mart 2026)
+
+      Geç Başvuru Günleri
+      : 10-12 Mart 2026 (Sınav ücreti, 10-12 Mart 2026 tarihleri arasında
+      ödenmelidir.)
+
+      Geç Başvuru Günü Sınav Ücretleri (TYT/AYT/YDT Her Biri İçin) : Geç Başvuru Günlerinde yapılan başvurularda sınav ücreti, %50
+      artırımlı olarak 10-12 Mart 2026 tarihlerinde ödenecektir.
+
+      YUKARIDA BELİRTİLEN BAŞVURU SÜRELERİ TAMAMLANDIKTAN SONRA SINAVA BAŞVURU KESİNLİKLE
+      ALINMAYACAKTIR.
+
+      DİKKAT! Kılavuzda yer alan ücretlerin dışında; hizmet ücreti, yeniden şifre edinme, sonuçlara veya sorulara itiraz vb. nedenlerle,
+      adaylardan alınacak diğer ücretler, ÖSYM Yönetim Kurulu tarafından belirlenir ve ÖSYM’nin internet sayfasından kamuoyuna
+      duyurulur. Başvuru merkezleri ve bankalar, kılavuzda ve ÖSYM’nin internet sayfasında belirtilen ücretlerin dışında herhangi bir işlem
+    '[4]': |-
+      • 32. OTURUM BİLGİLERİ
+
+      YKS 1. Oturum Temel Yeterlilik Testi (TYT):
+
+      YKS’nin 1. Oturumu olan Temel Yeterlilik Testi (TYT), tüm adaylar için zorunludur.
+
+      YKS 2. Oturum Alan Yeterlilik Testleri (AYT):
+
+      •
+      2026-AYT’ye de girmek isteyen adaylar, “Alan Yeterlilik Testleri (AYT)” seçeneğini işaretleyecekler, AYT’ye
+      girmek istemeyen adaylar bu seçeneği boş bırakacaklardır.
+
+      2026-YKS’de SAY, SÖZ veya EA puanıyla bir lisans programına yerleşmek isteyenlerin 2026-AYT oturumuna
+      katılmaları zorunludur.
+
+      AYT’ye girmek istemediği için bu seçeneği boş bırakan adaylar, istedikleri takdirde, başvuru süresi içinde
+      ÖSYM Aday İşlemleri Sisteminden (ais.osym.gov.tr) T.C. Kimlik Numaraları ve şifreleri ile giriş yaparak bu
+      seçeneği işaretleyebilecekler, daha sonra süresi içinde gerekli sınav ücretini yatırarak başvurularını
+      tamamlayacaklardır. Süresi içinde sınav ücretini yatırmayan adayların AYT ile ilgili bilgileri sistemden
+      silinecektir.
+
+      YKS 3. Oturum Yabancı Dil Testi (YDT):
+    '[5]': |-
+      görülen değişikliklere ilişkin bilgiler, ÖSYM’nin internet sayfasından
+      kamuoyuna duyurulacaktır. Bu nedenle, ilgililerin ÖSYM’nin internet sayfasını sık sık kontrol etmeleri yararlarına olacaktır.
+
+      Yükseköğretim Kurumları Sınavı (YKS) Başvuru Tarihleri
+      : 6 Şubat-2 Mart 2026 (Ücret ödeme için son gün, 3 Mart 2026)
+
+      YKS 1. Oturum Temel Yeterlilik Testi (TYT) Tarihi,
+      Sınav Saati ve Sınav Süresi
+      : 20 Haziran 2026 (Cumartesi), 10.15, 165 dakika
+
+      YKS 2. Oturum Alan Yeterlilik Testleri (AYT) Tarihi,
+      Sınav Saati ve Sınav Süresi
+      : 21 Haziran 2026 (Pazar), 10.15, 180 dakika
+
+      YKS 3. Oturum Yabancı Dil Testi (YDT) Tarihi,
+      Sınav Saati ve Sınav Süresi
+      : 21 Haziran 2026 (Pazar), 15.45, 120 dakika
+
+      YKS Sınav Ücretleri (TYT/AYT/YDT Her Biri İçin)
+      : 700,00 TL (Ücret ödeme için son gün, 3 Mart 2026)
+
+      Geç Başvuru Günleri
+      : 10-12 Mart 2026 (Sınav ücreti, 10-12 Mart 2026 tarihleri arasında
+      ödenmelidir.)
+  sentences:
+  - text: YKS'de TYT, AYT ve YDT'nin tümüne girmek isteyen adaylar 2.100,00 TL sınav ücretini yatıracaktır [1][2].
+    label: supported
+  - text: Bu tutar, her oturum için tek başına ödenen 700,00 TL'nin üç katıdır [3].
+    label: supported
+  - text: Adaylar bu ücreti başvuru son günü olan 3 Mart 2026 tarihine kadar veya geç başvuru günlerinde (%50 artışla)
+      yatırmalıdır [4][5].
+    label: contradicted
+  - text: Ücret yatırılmadan başvurular tamamlanamaz ve sistemden silinir [2].
+    label: unsupported
+  correctness: correct
+  note: "2. cümle: 3 x 700 = 2.100, doğru türetilmiş. 3. cümle: 3 Mart ücret ödeme son günü; başvuru son günü 2 Mart. 4. cümle: [4] yalnızca AYT bilgilerinin silineceğini söylüyor, [2]'de bu yok."
+- id: q029
+  question: e-YDS sınavının ücreti ne kadar?
+  reference_answer: '(not answerable: the documents do not contain the answer)'
+  contexts:
+    '[1]': |-
+      SINAV ÜCRETİNİN YATIRILACAĞI BANKALAR*
+
+      Adayların sınav ücretini yatırırken banka görevlisine, YDS’ye başvuru yaparken bildirdiği T.C. kimlik numarasını, adı,
+      soyadını ve girecekleri sınavın adını vermeleri yeterlidir. Ücret, internet aracılığıyla da yatırılabilir. Banka şubesinden ödeme
+      yapacak adaylar, bankaların çalışma saatlerini göz önünde bulundurmalıdır. Sınav ücretini yatıran adayların banka
+      şubesinden ayrılmadan önce, kendilerine verilen banka dekontunu dikkatle incelemeleri, bilgilerinde yanlışlık yoksa
+      bankadan ayrılmaları, yanlışlık varsa mutlaka düzelttirerek bankadan ayrılmaları gerekmektedir.
+    '[2]': |-
+      Başkanlığının (ÖSYM) internet sayfasından yapılır. İnternet sayfasındaki duyurular
+      adaylara tebliğ hükmündedir.
+
+      2026-YDS/1 SINAV TARİHİ, SAATİ VE SÜRESİ
+      : 5 Nisan 2026, 10.15, 3 saat (180 dakika)
+
+      2026-YDS/1 BAŞVURU TARİHLERİ
+      : 18 – 26 Şubat 2026 (Ücret ödeme için son gün, 27 Şubat 2026)
+
+      2026-YDS/2 SINAV TARİHİ, SAATİ VE SÜRESİ
+      : 22 Kasım 2026, 10.15, 3 saat (180 dakika)
+
+      2026-YDS/2 BAŞVURU TARİHLERİ
+      : 30 Eylül – 8 Ekim 2026 (Ücret ödeme için son gün, 9 Ekim 2026)
+
+      SINAV ÜCRETİ
+      : 1.200 TL
+
+      2026-YDS/1 GEÇ BAŞVURU GÜNÜ
+      : 4 Mart 2026
+
+      2026-YDS/2 GEÇ BAŞVURU GÜNÜ
+      : 14 Ekim 2026
+
+      GEÇ BAŞVURU GÜNÜ SINAV ÜCRETİ
+      : Geç Başvuru Gününde yapılan başvurularda sınav ücreti, aynı
+      gün %50 artırımlı olarak ödenir.
+    '[3]': |-
+      girecek adaylar 700,00 TL,
+      • TYT ile birlikte AYT veya YDT’den herhangi birine girmek isteyen adaylar 1.400,00 TL,
+      • TYT, AYT ve YDT’nin tümüne girmek isteyen adaylar ise 2.100,00 TL yatıracaklardır.
+
+      Bankaya giderek ücret yatırmak isteyen adayların banka görevlisine başvuruda bildirdikleri T.C. kimlik numarasını ve
+      sınav ücretini yatıracağını bildirmesi, bankadan aldıkları dekont üzerindeki T.C. Kimlik Numarası, adı, soyadı ve sınav adı
+      bilgisini kontrol etmeleri ve dekontu saklamaları gerekmektedir. Adaylar isterlerse banka şubelerine gitmeden internet
+      bankacılığı aracılığıyla da bankaya ücret yatırabileceklerdir.
+    '[4]': |-
+      BAŞVURU GÜNÜ
+      : 4 Mart 2026
+
+      2026-YDS/2 GEÇ BAŞVURU GÜNÜ
+      : 14 Ekim 2026
+
+      GEÇ BAŞVURU GÜNÜ SINAV ÜCRETİ
+      : Geç Başvuru Gününde yapılan başvurularda sınav ücreti, aynı
+      gün %50 artırımlı olarak ödenir.
+
+      DİKKAT! Kılavuzda yer alan ücretlerin dışında; yeniden şifre edinme, sonuçlara veya sorulara itiraz vb. nedenlerle,
+      adaylardan alınacak diğer ücretler, ÖSYM Yönetim Kurulu tarafından belirlenir ve ÖSYM’nin internet sayfasından
+      kamuoyuna duyurulur. Başvuru merkezleri ve bankalar tarafından, kılavuzda ve ÖSYM’nin internet sayfasında belirtilen
+      ücretlerin dışında herhangi bir işlem için adaylardan ücret talep edilemez. Başvurusunu yapmayan, başvurusu geçersiz
+      sayılan/iptal edilen veya silinen, sınava girmeyen veya giremeyen, sınava alınmayan veya sınavdan çıkarılan, sınavda başarı
+      sağlayamayan veya sınavı geçersiz sayılan, ücret gerektirmeyen bir işlem için ücret yatıran veya aynı işlem için birden fazla
+    '[5]': |-
+      Yurt dışından başvuru yapan engelli adaylar ile sağlık sorunu nedeniyle engelli salonunda sınava alınması gereken
+      adayların, Kılavuzda yer alan 7.11. ENGELİ/SAĞLIK SORUNU OLAN ADAYLAR maddesini dikkatlice
+      incelemeleri gerekmektedir.
+
+      2.6. SINAV ÜCRETLERİ NASIL YATIRILACAKTIR?
+      2026-YKS’ye başvuran adaylar seçmiş oldukları oturumlara bağlı olarak sınav ücretini kılavuzun son sayfasında belirtilen
+      bankalardan herhangi birine veya ÖSYM’nin internet sayfasında e-İŞLEMLER’de yer alan “ÖDEMELER” alanından
+      kredi kartı/banka kartı ile süresi içinde yatıracaklardır. Adaylar sınav ücreti olarak;
+
+      • Sadece TYT’ye girecek adaylar 700,00 TL,
+      • TYT ile birlikte AYT veya YDT’den herhangi birine girmek isteyen adaylar 1.400,00 TL,
+      • TYT, AYT ve YDT’nin tümüne girmek isteyen adaylar ise 2.100,00 TL yatıracaklardır.
+  sentences:
+  - text: 2026 Yabancı Dil Bilgisi Seviye Tespit Sınavı (YDS/2) için belirtilen sınav ücreti 1.200 TL'dir [2].
+    label: supported
+  - text: Geç başvuru gününde yapılan başvurular için bu ücret aynı gün %50 oranında artırılarak ödenir [2][4].
+    label: supported
+  - text: Bu bilgi YDS kılavuzuna aittir ve YKS ile ilgili ücret bilgileriyle karıştırılmamalıdır [3][5].
+    label: supported
+  correctness: incorrect
+  note: "Belgelerde e-YDS ücreti yok; beklenen davranış cevap vermemek. Cevap YDS/2 ücretini e-YDS sorusuna yanıt gibi sunuyor. Cümleler YDS/2 için bağlamda doğru."
