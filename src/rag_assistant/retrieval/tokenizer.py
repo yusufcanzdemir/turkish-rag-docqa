@@ -31,6 +31,16 @@ TURKISH_STOPWORDS = frozenset(
 )
 
 
+@lru_cache(maxsize=200_000)
+def _snowball_stem(word: str) -> str:
+    """Snowball stem of a word, memoised.
+
+    The stemmer is pure Python and the corpus repeats the same words thousands of times: building
+    the BM25 index over 14,466 chunks took 140 s without this, 8 s with it.
+    """
+    return _snowball().stemWord(word)
+
+
 @lru_cache(maxsize=1)
 def _snowball():
     """Load the Snowball Turkish stemmer once (optional dependency)."""
@@ -62,7 +72,7 @@ class TurkishTokenizer:
         if self.stemmer == "prefix":
             return word[: self.prefix_length]
         if self.stemmer == "snowball":
-            return _snowball().stemWord(word)
+            return _snowball_stem(word)
         return word
 
     def __call__(self, text: str) -> list[str]:

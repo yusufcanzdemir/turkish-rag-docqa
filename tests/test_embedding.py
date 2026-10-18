@@ -14,6 +14,7 @@ class FakeModel:
 
     def __init__(self, *args: object, **kwargs: object) -> None:
         self.seen: list[str] = []
+        self.kwargs = kwargs
 
     def get_embedding_dimension(self) -> int:
         return 4
@@ -92,3 +93,18 @@ def test_instruct_model_without_passage_prefix_is_accepted() -> None:
 
 def test_models_without_card_prefixes_need_none() -> None:
     SentenceTransformerEmbedder("BAAI/bge-m3", device="cpu")
+
+
+def test_cached_model_is_loaded_without_the_hub() -> None:
+    assert _e5().model.kwargs["local_files_only"] is True
+
+
+def test_missing_model_is_downloaded(monkeypatch: pytest.MonkeyPatch) -> None:
+    class NotCached(FakeModel):
+        def __init__(self, *args: object, **kwargs: object) -> None:
+            if kwargs.get("local_files_only"):
+                raise OSError("not in cache")
+            super().__init__(*args, **kwargs)
+
+    monkeypatch.setattr(sentence_transformer, "SentenceTransformer", NotCached)
+    assert "local_files_only" not in _e5().model.kwargs

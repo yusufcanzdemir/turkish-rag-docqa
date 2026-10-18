@@ -2,10 +2,19 @@
 
 import logging
 
-import torch
-from sentence_transformers import CrossEncoder
-
 logger = logging.getLogger(__name__)
+
+# Imported on first use (slow import, see embedding.sentence_transformer). Tests replace this.
+CrossEncoder = None
+
+
+def _model_class():
+    global CrossEncoder
+    if CrossEncoder is None:
+        from sentence_transformers import CrossEncoder as ModelClass
+
+        CrossEncoder = ModelClass
+    return CrossEncoder
 
 
 class CrossEncoderReranker:
@@ -35,6 +44,8 @@ class CrossEncoderReranker:
         fp16: bool = False,
     ) -> None:
         """Load the model."""
+        import torch
+
         if device == "auto":
             device = "cuda" if torch.cuda.is_available() else "cpu"
 
@@ -42,7 +53,7 @@ class CrossEncoderReranker:
         self.batch_size = batch_size
         self.fp16 = fp16 and device == "cuda"
         model_kwargs = {"dtype": torch.float16} if self.fp16 else {}
-        self.model = CrossEncoder(
+        self.model = _model_class()(
             model_name,
             revision=revision,
             device=device,
@@ -62,6 +73,8 @@ class CrossEncoderReranker:
         """Return one relevance score per passage (sigmoid of the model output, 0..1)."""
         if not passages:
             return []
+        import torch
+
         scores = self.model.predict(
             [(query, passage) for passage in passages],
             batch_size=self.batch_size,

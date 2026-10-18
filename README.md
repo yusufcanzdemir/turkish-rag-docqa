@@ -104,11 +104,15 @@ python scripts/build_index.py
 # 5. Search (retrieval only, no LLM); omit the question for interactive mode
 python scripts/search.py "Sınav ücretini hangi bankalara yatırabilirim?" -k 5
 # 6. Ask a question: cited answer from the local LLM
-#    (Ollama is started in the background if needed: generation.auto_start in the config)
+#    (Ollama must be running: start the Ollama app or `ollama serve` first)
 python scripts/ask.py "ALES eşit ağırlık puanında sözel testin ağırlığı kaç?"
 # 7. Start the API + web UI, then open http://127.0.0.1:8000 (API explorer: /docs)
 #    The UI remembers the conversation (follow-up questions), lets you quote part of an
 #    answer and opens cited PDF pages in a side panel.
+#    The statistics view (left rail, or http://127.0.0.1:8000/#stats) shows every result in
+#    results/ as charts and tables, read from the files on each load: summary, project
+#    progression, retrieval and answer runs, experiment matrices, abstention threshold,
+#    per-question comparison of up to 4 runs (shareable as #stats&compare=...), question set.
 uvicorn app.api:app
 ```
 

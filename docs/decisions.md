@@ -245,6 +245,11 @@ so the quoted text still reaches retrieval. Tested: «Aday Başvuru Formu» + "B
 
 **Date:** 2026-10-17
 
+**Status:** Superseded on 2026-10-18 — the auto-start was removed. Starting a detached server from
+the web server process was unreliable on Windows (the UI waited for a server that did not come up,
+and startup became slower). Ollama is now started by the user (desktop app or `ollama serve`); the
+UI shows the LLM as unreachable until it answers.
+
 **Decision:** With `generation.auto_start: true`, building the pipeline checks `GET /api/version` and,
 if the server does not answer, starts `ollama serve` in the background (no console window, detached
 from our process) and waits up to 30 s. Only local hosts are started; a remote host that does not
@@ -687,3 +692,33 @@ correct refusal for a programme that does not exist (Boğaziçi Tıp), but also 
 the LLM read the wrong one of two similar rows ("Bilgisayar Mühendisliği" vs "Bilgisayar
 Mühendisliği (M.T.O.K.)" at Selçuk University), and a condition question was answered wrongly
 because the condition text ("Bk. 320") is on another page and was not retrieved (multi-hop).
+
+---
+
+## D-028: Statistics view in the web UI, read live from results/
+
+**Date:** 2026-10-18
+
+**Decision:** The web UI gets a second view behind a left rail button: all experiment results as
+charts and tables (summary tiles, project progression, retrieval and answer runs, experiment
+matrices, abstention threshold sweep and signal AUCs, per-question comparison of up to four runs,
+question-set composition). The server reads `results/`, the question set and the drafts on each
+request (`GET /api/stats`, `GET /api/stats/run`); the result is reused only while no input file
+changes. Charts are hand-written SVG without a library.
+
+**Why:**
+- Results change whenever an experiment runs; a page generated once (like the Markdown reports)
+  goes stale, and the comparison of configs per question is the most useful view for analysis.
+- Reading the files keeps one source of truth: every number in the view can be traced to a run
+  folder with its config and environment.
+- No chart library: the UI is already plain HTML/JS, works offline, and the few chart forms needed
+  (grouped and stacked bars, numbered scatter, lines, heat cells) are small. Colours follow the
+  dataviz method: a categorical palette validated on the dark surface (#0a0a0a; adjacent CVD
+  ΔE ≥ 8.4, contrast ≥ 3:1), status colours with text labels, a single-hue ramp for ranks.
+- Run ids are paths below `results/`; anything resolving outside it, or not a run folder, is
+  refused.
+- Static files are served with `Cache-Control: no-cache` and the page references them with a
+  version (`/static/style.css?v=<mtime>`): without it, a browser showed the new page with a stale
+  cached stylesheet (heuristic freshness), which broke the layout of the first version.
+- Charts are drawn at the container's pixel width and redrawn on resize (scaled SVG text was
+  blurry); the per-question comparison uses explicit run pickers instead of table checkboxes.

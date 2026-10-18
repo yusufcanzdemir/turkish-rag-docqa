@@ -116,3 +116,17 @@ class OllamaClient:
             total_seconds=data.get("total_duration", 0) / _NANOSECONDS,
             truncated=data.get("done_reason") == "length",
         )
+
+
+def loaded_models(host: str) -> list[dict]:
+    """Models currently in memory (``GET /api/ps``), with ``size`` and ``size_vram`` in bytes."""
+    response = httpx.get(f"{host.rstrip('/')}/api/ps", timeout=5)
+    response.raise_for_status()
+    return response.json().get("models", [])
+
+
+def unload_model(host: str, model: str) -> None:
+    """Free the memory of a loaded model (a request with ``keep_alive: 0``)."""
+    httpx.post(
+        f"{host.rstrip('/')}/api/generate", json={"model": model, "keep_alive": 0}, timeout=30
+    ).raise_for_status()

@@ -6,7 +6,6 @@
 defaults: &defaults
   backend: ollama
   host: http://127.0.0.1:11434
-  auto_start: true
   temperature: 0.0
   seed: 42
   num_ctx: 4096

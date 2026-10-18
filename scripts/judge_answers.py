@@ -18,12 +18,7 @@ from pathlib import Path
 from rag_assistant.evaluation import EvalSetError, load_eval_set
 from rag_assistant.evaluation.judge import judge_answer, summarize_judgments
 from rag_assistant.evaluation.results import environment_info
-from rag_assistant.generation.ollama_client import OllamaClient
-from rag_assistant.generation.ollama_server import (
-    ensure_ollama_running,
-    loaded_models,
-    unload_model,
-)
+from rag_assistant.generation.ollama_client import OllamaClient, loaded_models, unload_model
 from rag_assistant.utils.config import load_config
 from rag_assistant.utils.logging import setup_logging
 
@@ -49,7 +44,7 @@ def main() -> int:
         logger.error("Unknown judge '%s'. Available: %s", args.judge, ", ".join(judges))
         return 1
     options = dict(judges[args.judge])
-    backend, auto_start = options.pop("backend"), options.pop("auto_start", False)
+    backend = options.pop("backend")
     if backend != "ollama":
         logger.error("Only the 'ollama' judge backend is supported.")
         return 1
@@ -66,8 +61,6 @@ def main() -> int:
 
     host = options["host"]
     try:
-        if auto_start:
-            ensure_ollama_running(host)
         # Free the GPU: the generator of the run may still be loaded (keep_alive).
         for model in loaded_models(host):
             if model["name"] != options["model"]:
