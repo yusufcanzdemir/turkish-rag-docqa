@@ -34,6 +34,22 @@ def sweep_thresholds(
     ]
 
 
+def roc_auc(answerable: Sequence[float], unanswerable: Sequence[float]) -> float:
+    """How well a score separates answerable from unanswerable questions.
+
+    The probability that a random answerable question scores higher than a random unanswerable
+    one (ties count half): 1.0 = a threshold can separate them perfectly, 0.5 = no better than
+    chance. Independent of the score scale, so cosine and reranker scores can be compared.
+
+    Raises:
+        ValueError: If a group is empty.
+    """
+    if not answerable or not unanswerable:
+        raise ValueError("both groups need at least one score")
+    wins = sum((a > u) + 0.5 * (a == u) for a in answerable for u in unanswerable)
+    return wins / (len(answerable) * len(unanswerable))
+
+
 # Reference palette (dataviz skill), validated for colour-vision deficiency on the light surface.
 _SURFACE = "#fcfcfb"
 _TEXT = "#0b0b0b"
@@ -45,9 +61,10 @@ _SERIES = ("#2a78d6", "#eb6834")
 def plot_score_distribution(
     answerable: Sequence[float],
     unanswerable: Sequence[float],
-    threshold: float,
+    threshold: float | None,
     path: Path,
     title: str,
+    xlabel: str = "Top-1 retrieval score (cosine similarity)",
 ) -> None:
     """Draw the top-1 scores of both groups as a strip plot with the threshold line.
 
@@ -57,9 +74,10 @@ def plot_score_distribution(
     Args:
         answerable: Top-1 scores of answerable questions.
         unanswerable: Top-1 scores of unanswerable questions.
-        threshold: Current ``min_score``, drawn as a vertical line.
+        threshold: Current ``min_score``, drawn as a vertical line (None: no line).
         path: Output PNG path.
         title: Figure title.
+        xlabel: Name of the score on the x axis.
     """
     import matplotlib
 
@@ -87,20 +105,21 @@ def plot_score_distribution(
             zorder=3,
         )
 
-    ax.axvline(threshold, color=_TEXT, linewidth=1.2, linestyle=(0, (4, 3)), zorder=2)
-    ax.annotate(
-        f"min_score = {threshold:.2f}",
-        xy=(threshold, len(groups) - 0.45),
-        xytext=(4, 0),
-        textcoords="offset points",
-        fontsize=8,
-        color=_TEXT,
-    )
+    if threshold is not None:
+        ax.axvline(threshold, color=_TEXT, linewidth=1.2, linestyle=(0, (4, 3)), zorder=2)
+        ax.annotate(
+            f"min_score = {threshold:.2f}",
+            xy=(threshold, len(groups) - 0.45),
+            xytext=(4, 0),
+            textcoords="offset points",
+            fontsize=8,
+            color=_TEXT,
+        )
 
     ax.set_yticks(range(len(groups)), [label for label, _, _ in groups])
     ax.set_ylim(-0.6, len(groups) - 0.3)
     ax.invert_yaxis()
-    ax.set_xlabel("Top-1 retrieval score (cosine similarity)", fontsize=9, color=_TEXT_MUTED)
+    ax.set_xlabel(xlabel, fontsize=9, color=_TEXT_MUTED)
     ax.set_title(title, fontsize=10, color=_TEXT, loc="left")
     ax.tick_params(colors=_TEXT_MUTED, labelsize=8, length=0)
     ax.grid(axis="x", color=_GRID, linewidth=0.8, zorder=0)

@@ -1,0 +1,30 @@
+{
+  "rerank_bge": {
+    "dense cosine": {
+      "auc": 0.72,
+      "lossless_threshold": 0.8073,
+      "unanswerable_caught_lossless": 2,
+      "unanswerable": 10
+    },
+    "reranker": {
+      "auc": 0.816,
+      "lossless_threshold": 0.0869,
+      "unanswerable_caught_lossless": 5,
+      "unanswerable": 10
+    }
+  },
+  "rerank_qwen": {
+    "dense cosine": {
+      "auc": 0.724,
+      "lossless_threshold": 0.8073,
+      "unanswerable_caught_lossless": 3,
+      "unanswerable": 10
+    },
+    "reranker": {
+      "auc": 0.828,
+      "lossless_threshold": 0.0526,
+      "unanswerable_caught_lossless": 2,
+      "unanswerable": 10
+    }
+  }
+}
