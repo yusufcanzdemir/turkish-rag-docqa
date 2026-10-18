@@ -459,3 +459,37 @@ built with another value is rejected until it is rebuilt.
 **Side finding:** 74 of the 1640 chunks are exact duplicates (the same pages appear in several
 application guides). They can fill several of the 5 context slots with one passage; deduplication
 is a Phase 9 candidate.
+
+---
+
+## D-022: Content-addressed chunks and indexes; experiment matrix with retrieval screening
+
+**Date:** 2026-10-18
+
+**Decision:** Generated files are named after their inputs, not after the config file:
+`data/processed/chunks/<strategy>-<hash>.jsonl` (hash of the processed page contents and the
+`chunking` section) and the Chroma collection `idx-<hash>` (hash of `index_signature`: embedding
+model, passage prefix, fp16, chunks file, `hnsw_ef_search`). Experiments are described as a matrix
+(`configs/matrix/*.yaml`: a base config and axes whose values patch it) and run by
+`scripts/run_matrix.py`, which builds missing chunks and indexes once, keeps the last embedder and
+reranker loaded (`ModelCache`) and evaluates retrieval for every combination. Only the best
+retrieval configurations go on to the full pipeline with an LLM and a judge (stage B).
+
+**Why:**
+- Per-name files meant rebuilding identical chunks and indexes for every config (Phase 7–8 had
+  six copies of the same 1640 vectors). A matrix of tens of configs would multiply that.
+- A name says nothing about the contents; a hash cannot be stale. A changed setting, re-ingested
+  pages included, gives a new file instead of silently reusing an old one.
+- A full answer evaluation with a judge takes ~5 minutes per config on 35 questions and ~20 on
+  150; retrieval-only evaluation takes seconds. The LLM can only use what is in the top 5, so
+  screening on retrieval first is safe for the retrieval-side axes (chunking, embedding, search,
+  re-ranking). Phase 8 showed the limit: retrieval metrics do not predict abstention behaviour,
+  so the finalists are always checked end to end.
+- Only one embedder and one reranker are kept loaded so GPU memory stays bounded; combinations are
+  ordered to reload as rarely as possible.
+
+**D-021 addendum (2026-10-18, Phase 9.1):** re-running dense retrieval with `ef_search` = 500
+changed the Phase 6–7 dense numbers: Hit@5 0.80 → 0.84, Hit@10 0.88 → 0.92, MRR 0.69 → 0.70.
+The relevant chunk of q015 had been missed by the approximate search. For all 35 questions the
+top-10 scores now equal exact search; the remaining list differences are the order of exact
+duplicate chunks with equal scores, which is arbitrary. Hybrid and BM25 results are unchanged.

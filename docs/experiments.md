@@ -375,3 +375,29 @@ Conclusion: re-ranking is not worth it on this set; hybrid stays the default (D-
   the reranker score catches them. The gate stays on the dense cosine (D-020).
 - The dense cosine rows differ (2/10 vs 3/10) although both runs use the same embedder and chunks:
   HNSW missed the best chunk of q035 in one index. Fixed with `ef_search` = 500 (D-021).
+
+## Phase 9: Experiment matrix (2026-10-18 – )
+
+### 9.1 Matrix runner check
+
+`scripts/run_matrix.py --matrix configs/matrix/phase8_check.yaml` (3 retrieval strategies × no
+reranker / bge / Qwen3, 9 configs, ~5 minutes including one chunking and one index build):
+`results/matrix/20261018-150447_phase8_check/matrix.md`.
+
+| config | Hit@1 | Hit@3 | Hit@5 | Hit@10 | Recall@10 | MRR@10 | ms |
+|---|---|---|---|---|---|---|---|
+| dense | 0.60 | 0.76 | 0.84 | 0.92 | 0.86 | 0.70 | 53 |
+| dense + bge | 0.72 | 0.80 | 0.84 | 0.92 | 0.88 | 0.78 | 271 |
+| dense + Qwen3 | 0.72 | 0.88 | 0.88 | 0.92 | 0.88 | 0.80 | 853 |
+| BM25 | 0.52 | 0.76 | 0.84 | 0.88 | 0.84 | 0.65 | 1 |
+| BM25 + bge | 0.68 | 0.80 | 0.84 | 0.88 | 0.87 | 0.75 | 235 |
+| BM25 + Qwen3 | 0.64 | 0.84 | 0.84 | 0.88 | 0.87 | 0.73 | 836 |
+| hybrid | 0.72 | 0.80 | 0.88 | 0.96 | 0.92 | 0.78 | 54 |
+| hybrid + bge | 0.72 | 0.80 | 0.84 | 0.92 | 0.91 | 0.78 | 276 |
+| hybrid + Qwen3 | 0.72 | 0.88 | 0.88 | 0.92 | 0.90 | 0.79 | 871 |
+
+- The six configs evaluated before (BM25, hybrid, hybrid + bge, hybrid + Qwen3) reproduce their
+  Phase 7–8 numbers exactly. Dense differs from Phase 7 because of the HNSW fix (D-021 addendum).
+- New combinations: re-ranking helps dense and BM25 at the top (Hit@1 0.60 → 0.72 and
+  0.52 → 0.68) but cannot add chunks, so Hit@10 stays at the first-stage level. Hybrid without
+  re-ranking still has the best Hit@5, Hit@10 and Recall@10 at the lowest cost.

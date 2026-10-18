@@ -107,17 +107,21 @@ def test_bm25_needs_chunks() -> None:
 
 def test_pipeline_builds_bm25_from_config(tmp_path: Path) -> None:
     processed = tmp_path / "processed"
-    (processed / "chunks").mkdir(parents=True)
-    with (processed / "chunks" / "bm25_test.jsonl").open("w", encoding="utf-8") as f:
-        for chunk in CHUNKS:
-            f.write(json.dumps(asdict(chunk), ensure_ascii=False) + "\n")
+    (processed / "pages").mkdir(parents=True)
+    (processed / "pages" / "doc.jsonl").write_text("{}\n", encoding="utf-8")
     config_path = tmp_path / "bm25_test.yaml"
     config_path.write_text(
         f"paths: {{processed_dir: '{processed.as_posix()}'}}\n"
+        "chunking: {strategy: fixed_size, chunk_size: 1000, overlap: 200}\n"
         "retrieval:\n  strategy: bm25\n  top_k: 5\n  min_score: 0.0\n"
         "  bm25: {stemmer: prefix, prefix_length: 5, stopwords: true, k1: 1.2, b: 0.75}\n",
         encoding="utf-8",
     )
+    chunks_path = PipelineConfig(config_path).chunks_path
+    chunks_path.parent.mkdir(parents=True)
+    with chunks_path.open("w", encoding="utf-8") as f:
+        for chunk in CHUNKS:
+            f.write(json.dumps(asdict(chunk), ensure_ascii=False) + "\n")
 
     retriever = build_retriever_from_config(PipelineConfig(config_path))
 

@@ -15,8 +15,7 @@ import statistics
 from pathlib import Path
 
 from rag_assistant.embedding import build_embedder
-from rag_assistant.pipeline import DEFAULT_CONFIG
-from rag_assistant.utils.config import load_config
+from rag_assistant.pipeline import DEFAULT_CONFIG, PipelineConfig
 from rag_assistant.utils.logging import setup_logging
 
 logger = logging.getLogger("chunk_token_stats")
@@ -29,9 +28,8 @@ def main() -> None:
     args = parser.parse_args()
 
     setup_logging()
-    config = load_config(args.config)
-    chunks_path = Path(config["paths"]["processed_dir"]) / "chunks" / f"{args.config.stem}.jsonl"
-    with chunks_path.open(encoding="utf-8") as f:
+    config = PipelineConfig(args.config)
+    with config.chunks_path.open(encoding="utf-8") as f:
         chunks = [json.loads(line) for line in f]
 
     options = dict(config["embedding"])

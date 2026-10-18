@@ -1,0 +1,34 @@
+# Reproduces the Phase 7-8 retrieval results with the matrix runner (Phase 9.1 check):
+# dense / BM25 (Snowball) / hybrid RRF, each without re-ranking and with both rerankers.
+name: phase8_check
+base: configs/hybrid.yaml
+
+axes:
+  retrieval:
+    dense: {retrieval.strategy: dense}
+    bm25: {retrieval.strategy: bm25}
+    hybrid: {}
+  rerank:
+    none: {}
+    bge:
+      reranking:
+        enabled: true
+        backend: cross_encoder
+        model_name: BAAI/bge-reranker-v2-m3
+        revision: 953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e
+        candidates: 20
+        max_length: 1024
+        batch_size: 16
+        device: auto
+        fp16: true
+    qwen:
+      reranking:
+        enabled: true
+        backend: cross_encoder
+        model_name: Qwen/Qwen3-Reranker-0.6B
+        revision: e61197ed45024b0ed8a2d74b80b4d909f1255473
+        candidates: 20
+        max_length: 1024
+        batch_size: 16
+        device: auto
+        fp16: true
