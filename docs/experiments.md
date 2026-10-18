@@ -401,3 +401,33 @@ reranker / bge / Qwen3, 9 configs, ~5 minutes including one chunking and one ind
 - New combinations: re-ranking helps dense and BM25 at the top (Hit@1 0.60 → 0.72 and
   0.52 → 0.68) but cannot add chunks, so Hit@10 stays at the first-stage level. Hybrid without
   re-ranking still has the best Hit@5, Hit@10 and Recall@10 at the lowest cost.
+
+### 9.2 Chunking strategies
+
+`scripts/run_matrix.py --matrix configs/matrix/chunking.yaml`:
+`results/matrix/20261018-152959_chunking/matrix.md` (D-023).
+
+| chunking | retrieval | chunks | median chars | Hit@1 | Hit@3 | Hit@5 | Hit@10 | Recall@10 | MRR@10 |
+|---|---|---|---|---|---|---|---|---|---|
+| fixed (1000/200) | dense | 1640 | 909 | 0.60 | 0.76 | 0.84 | 0.92 | 0.86 | 0.70 |
+| fixed (1000/200) | hybrid | 1640 | 909 | **0.72** | 0.80 | **0.88** | **0.96** | 0.92 | **0.78** |
+| structure | dense | 1521 | 871 | 0.48 | 0.76 | 0.84 | 0.88 | 0.84 | 0.63 |
+| structure | hybrid | 1521 | 871 | 0.56 | 0.76 | 0.84 | **0.96** | 0.92 | 0.68 |
+| structure + section heading | dense | 1521 | 889 | 0.40 | 0.72 | 0.80 | 0.92 | 0.88 | 0.57 |
+| structure + section heading | hybrid | 1521 | 889 | 0.64 | 0.84 | 0.84 | **0.96** | **0.93** | 0.75 |
+| semantic | dense | 1560 | 856 | 0.52 | 0.72 | 0.80 | 0.92 | 0.86 | 0.65 |
+| semantic | hybrid | 1560 | 856 | 0.56 | **0.88** | **0.88** | **0.96** | **0.93** | 0.70 |
+
+Inspection (ALES guide p.6, application centres p.1):
+- Fixed-size chunks start mid-sentence ("sonuçlardan aday sorumlu olacaktır …") and repeat
+  article 1.12 in two chunks because of the overlap; table chunks 2–4 of the address list start
+  in the middle of a row without the header. Structure and semantic chunks start at an article
+  ("1.13.") or with the repeated header "| İL | AD | ADRES |".
+- Semantic chunking ignores headings: "2. BAŞVURU" ended up in the chunk of articles 1.13–1.16.
+- Remaining short structure chunks are mostly a table title at the top of a page followed by a
+  table that fills a chunk on its own ("Tablo 7 A …"); `prepend_section` puts that title on
+  every piece of the table (31 → 12 chunks under 100 characters).
+
+Per question (hybrid): structure-based chunking gains q002, q009, q010, q023 (first relevant
+chunk moves up) and loses q016, q017, q019, q020, q021, q026. q017, q019 and q021 are guide
+confusions: the same section exists in the YDS, ALES and YKS guides with nearly the same text.

@@ -4,9 +4,9 @@ Scripts and the app go through these helpers so that every component is chosen b
 ``configs/*.yaml`` and the naming of generated files stays consistent.
 
 Generated files are content-addressed: the chunks file is named after a hash of the processed
-pages and the ``chunking`` section, the vector index after a hash of everything its vectors
-depend on. Configs with the same settings share these files whatever their names, and a changed
-setting leads to a new file instead of a stale one (D-022).
+pages, the ``chunking`` section and the chunking code, the vector index after a hash of
+everything its vectors depend on. Configs with the same settings share these files whatever
+their names, and a changed setting leads to a new file instead of a stale one (D-022).
 """
 
 import gc
@@ -59,6 +59,17 @@ def _pages_fingerprint(pages_dir: str, stamps: tuple[tuple[str, int, int], ...])
     return digest(hashes)
 
 
+@lru_cache(maxsize=1)
+def chunking_code_fingerprint() -> str:
+    """Hash of the source code of the chunking package.
+
+    Part of the chunks file name, so that a change in a chunker never reuses chunks built by
+    the old code.
+    """
+    package = Path(__file__).parent / "chunking"
+    return digest([(p.name, p.read_text(encoding="utf-8")) for p in sorted(package.glob("*.py"))])
+
+
 def pages_fingerprint(pages_dir: Path) -> str:
     """Hash of the contents of all processed page files (``pages/*.jsonl``).
 
@@ -100,11 +111,17 @@ class PipelineConfig:
     def chunks_path(self) -> Path:
         """JSONL file with the chunks of this config: ``chunks/<strategy>-<hash>.jsonl``.
 
-        The hash covers the page contents (and so the ingestion settings) and the ``chunking``
-        section.
+        The hash covers the page contents (and so the ingestion settings), the ``chunking``
+        section and the chunking code.
         """
         chunking = self["chunking"]
-        key = digest({"pages": pages_fingerprint(self.pages_dir), "chunking": chunking})
+        key = digest(
+            {
+                "pages": pages_fingerprint(self.pages_dir),
+                "chunking": chunking,
+                "code": chunking_code_fingerprint(),
+            }
+        )
         chunks_dir = Path(self["paths"]["processed_dir"]) / "chunks"
         return chunks_dir / f"{chunking['strategy']}-{key}.jsonl"
 

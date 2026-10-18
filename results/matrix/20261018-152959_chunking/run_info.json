@@ -1,0 +1,16 @@
+{
+  "environment": {
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "git_commit": "1bcc21a8df08f05f5010f8faccd85ab770a62dba",
+    "git_dirty": true,
+    "packages": {
+      "torch": "2.14.1+cu130",
+      "transformers": "5.19.0",
+      "sentence-transformers": "6.1.0",
+      "chromadb": "1.5.9",
+      "pymupdf": "1.28.2"
+    },
+    "gpu": "NVIDIA GeForce RTX 5050 Laptop GPU"
+  }
+}

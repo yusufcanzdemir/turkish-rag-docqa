@@ -1,0 +1,44 @@
+# Phase 9.2: chunking strategies, all with at most 1000 characters per chunk (D-023).
+# fixed = baseline fixed-size (1000/200); structure = whole paragraphs/list items/tables within a
+# section; structhead = structure + section heading in front of the chunk text; semantic = cut
+# at drops of sentence similarity (E5 embeddings).
+name: chunking
+base: configs/hybrid.yaml
+
+axes:
+  chunking:
+    fixed: {}
+    structure:
+      chunking:
+        strategy: structure
+        max_chars: 1000
+        min_chars: 200
+        overlap: 100
+        min_word_ratio: 0.3
+    structhead:
+      chunking:
+        strategy: structure
+        max_chars: 1000
+        min_chars: 200
+        overlap: 100
+        min_word_ratio: 0.3
+        prepend_section: true
+    semantic:
+      chunking:
+        strategy: semantic
+        max_chars: 1000
+        min_chars: 200
+        breakpoint_percentile: 90
+        overlap: 100
+        min_word_ratio: 0.3
+        embedding:
+          backend: sentence_transformers
+          model_name: intfloat/multilingual-e5-large
+          query_prefix: "query: "
+          passage_prefix: "passage: "
+          device: auto
+          batch_size: 32
+          fp16: true
+  retrieval:
+    dense: {retrieval.strategy: dense}
+    hybrid: {}

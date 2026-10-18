@@ -19,6 +19,7 @@ import csv
 import json
 import logging
 import shutil
+import statistics
 import sys
 import time
 from pathlib import Path
@@ -38,6 +39,7 @@ from rag_assistant.pipeline import (
     digest,
     ensure_chunks,
     index_is_current,
+    load_chunks,
 )
 from rag_assistant.utils.config import load_config
 from rag_assistant.utils.logging import setup_logging
@@ -61,11 +63,20 @@ def prepare(config: PipelineConfig, models: ModelCache) -> None:
         logger.info("Built index %s (%.0fs)", config.index_name, time.perf_counter() - start)
 
 
-def summary_row(combination: Combination, summary: dict[str, Any], ks: list[int]) -> dict:
-    """One CSV row: axis values and the overall retrieval metrics."""
+def summary_row(
+    combination: Combination, config: PipelineConfig, summary: dict[str, Any], ks: list[int]
+) -> dict:
+    """One CSV row: axis values, chunk statistics and the overall retrieval metrics.
+
+    Chunk count and median length are reported so that a chunking effect can be told apart
+    from a chunk-size effect.
+    """
     overall = summary["overall"]
     depth = max(ks)
+    sizes = [len(c.text) for c in load_chunks(config.chunks_path)]
     row: dict[str, Any] = {"config": combination.name, **combination.axes, "n": overall["n"]}
+    row["chunks"] = len(sizes)
+    row["median_chars"] = int(statistics.median(sizes))
     row.update({f"hit@{k}": overall[f"hit@{k}"] for k in ks})
     row[f"recall@{depth}"] = overall[f"recall@{depth}"]
     row[f"mrr@{depth}"] = overall[f"mrr@{depth}"]
@@ -145,7 +156,7 @@ def main() -> int:
             "axes": combination.axes,
         }
         save_run(run_dir, config_path, summary, records, extra)
-        rows_by_name[combination.name] = summary_row(combination, summary, ks)
+        rows_by_name[combination.name] = summary_row(combination, config, summary, ks)
 
     rows = [rows_by_name[c.name] for c in combinations]  # matrix order, not run order
     with (out_dir / "summary.csv").open("w", encoding="utf-8", newline="") as f:

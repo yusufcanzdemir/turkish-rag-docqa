@@ -493,3 +493,36 @@ changed the Phase 6–7 dense numbers: Hit@5 0.80 → 0.84, Hit@10 0.88 → 0.92
 The relevant chunk of q015 had been missed by the approximate search. For all 35 questions the
 top-10 scores now equal exact search; the remaining list differences are the order of exact
 duplicate chunks with equal scores, which is arbitrary. Hybrid and BM25 results are unchanged.
+
+---
+
+## D-023: Structure-aware and semantic chunking added; fixed-size chunking stays the default
+
+**Date:** 2026-10-18
+
+**Decision:** Two chunkers were added next to `fixed_size`, both with at most 1000 characters per
+chunk, no chunk crossing a page, and the shared section labelling, low-text filter and ids of
+`chunking/assemble.py`:
+- `structure`: whole paragraphs, list items and Markdown tables (`chunking/units.py`), packed up
+  to 1000 characters and cut at every section heading; sections under 200 characters join the
+  next one; long tables are split by rows with the header rows repeated in every piece.
+- `semantic`: sentences (Turkish-aware splitting: list numbers "1.10.", "2.000", "T.C.", "vb."
+  are not sentence ends) embedded with E5; a cut where the distance between neighbours is above
+  the document's 90th percentile, once the chunk has 200 characters.
+- Option `prepend_section` (all chunkers): the covering section heading is put in front of a chunk
+  that does not contain it.
+- A short last piece of a page (a heading whose text starts on the next page, half a sentence)
+  joins the previous piece.
+- The chunking source code is part of the chunks file hash, so a code change never reuses chunks
+  built by the old code.
+
+`fixed_size` (1000/200) remains the default.
+
+**Why:** on the 25 answerable questions (hybrid retrieval) all strategies reach Hit@10 0.96 and
+Recall@10 0.92–0.93, but fixed-size has the best Hit@1 (0.72 vs 0.56–0.64) and MRR (0.78 vs
+0.68–0.75). Half of the lost first ranks are confusions between exam guides whose sections are
+nearly identical (q017, q019, q021: the YDS or YKS guide ranked first for a question about the
+other exam); the exam name is in the document title, not in the chunk. The new chunks look better
+on inspection (no cut sentences or table rows, table headers repeated), which is not what the
+retrieval metric rewards here. The differences are 2–4 questions, within the noise of this set;
+they will be re-checked on the larger set with the 770-page guide (Phase 9.4–9.5).
