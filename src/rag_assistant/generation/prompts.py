@@ -45,11 +45,31 @@ def format_context(results: list[SearchResult]) -> str:
     return "\n\n".join(blocks)
 
 
-def build_messages(question: str, results: list[SearchResult]) -> list[dict[str, str]]:
+# Variant of rule 4 for near-miss questions (another exam, year, university or programme than
+# the one asked about). With the default prompt the model often answered with the information it
+# found ("the documents are about YKS, not KPSS; YKS applications are ..."), a "soft refusal"
+# that rule 4 allows (Phase 8, D-020). The strict variant asks for a plain refusal instead.
+_STRICT_RULE_4 = (
+    "4. Soru belirli bir sınav, yıl, üniversite veya program hakkındaysa ve bağlamda tam olarak o "
+    "sınava, yıla, üniversiteye veya programa ait bilgi yoksa, başka bir sınavın, yılın veya "
+    f'programın bilgisini verme; yalnızca ve aynen şu cümleyi yaz: "{NO_ANSWER}"'
+)
+_DEFAULT_RULE_4 = SYSTEM_PROMPT.split("\n4. ", 1)[1].split("\n5. ", 1)[0]
+
+# System prompts selectable with ``generation.system_prompt`` in the config.
+SYSTEM_PROMPTS = {
+    "default": SYSTEM_PROMPT,
+    "strict": SYSTEM_PROMPT.replace(f"4. {_DEFAULT_RULE_4}", _STRICT_RULE_4),
+}
+
+
+def build_messages(
+    question: str, results: list[SearchResult], system_prompt: str = SYSTEM_PROMPT
+) -> list[dict[str, str]]:
     """Build the chat messages for a question and its retrieved chunks."""
     user = f"Bağlam:\n\n{format_context(results)}\n\nSoru: {question}"
     return [
-        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "system", "content": system_prompt},
         {"role": "user", "content": user},
     ]
 

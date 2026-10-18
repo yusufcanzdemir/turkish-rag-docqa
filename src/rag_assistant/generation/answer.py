@@ -9,6 +9,7 @@ from rag_assistant.generation.citations import Citation, resolve_citations
 from rag_assistant.generation.ollama_client import LLMResponse
 from rag_assistant.generation.prompts import (
     NO_ANSWER,
+    SYSTEM_PROMPT,
     Turn,
     build_messages,
     build_rewrite_messages,
@@ -117,6 +118,7 @@ class RAGPipeline:
         min_score: Retrieval score threshold for layer 1 (0 disables it).
         rewrite_followups: Rewrite questions that come with a history.
         max_history_turns: Number of most recent turns used for rewriting.
+        system_prompt: System prompt of the answer step (see ``prompts.SYSTEM_PROMPTS``).
     """
 
     def __init__(
@@ -127,6 +129,7 @@ class RAGPipeline:
         min_score: float = 0.0,
         rewrite_followups: bool = True,
         max_history_turns: int = 3,
+        system_prompt: str = SYSTEM_PROMPT,
     ) -> None:
         """Store the components."""
         self.retriever = retriever
@@ -135,6 +138,7 @@ class RAGPipeline:
         self.min_score = min_score
         self.rewrite_followups = rewrite_followups
         self.max_history_turns = max_history_turns
+        self.system_prompt = system_prompt
 
     def rewrite(self, question: str, history: list[Turn], quote: str | None = None) -> str:
         """Turn a follow-up (or a reply to a quote) into a standalone question.
@@ -188,7 +192,7 @@ class RAGPipeline:
             )
 
         stage = time.perf_counter()
-        response = self.llm.chat(build_messages(query, results))
+        response = self.llm.chat(build_messages(query, results, self.system_prompt))
         text = response.text.strip()
         timings["generation"] = time.perf_counter() - stage
         timings["total"] = time.perf_counter() - start

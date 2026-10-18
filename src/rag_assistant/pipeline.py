@@ -24,10 +24,12 @@ from rag_assistant.chunking.base import Chunk
 from rag_assistant.embedding import Embedder, build_embedder
 from rag_assistant.generation import LLM, RAGPipeline, build_llm
 from rag_assistant.generation.ollama_server import ensure_ollama_running
+from rag_assistant.generation.prompts import SYSTEM_PROMPTS
 from rag_assistant.ingestion.base import PageText
 from rag_assistant.reranking import Reranker, RerankingRetriever, build_reranker
 from rag_assistant.retrieval import (
     BM25Retriever,
+    DedupRetriever,
     DenseRetriever,
     HybridRetriever,
     Retriever,
@@ -36,9 +38,10 @@ from rag_assistant.retrieval import (
 from rag_assistant.utils.config import load_config
 from rag_assistant.vectorstore import VectorStore, build_vector_store
 
-# Config used by the UI and the scripts when none is given: the best configuration so far
-# (hybrid retrieval, Phase 7, docs/decisions.md D-018). Experiments pass --config explicitly.
-DEFAULT_CONFIG = "configs/hybrid.yaml"
+# Config used by the UI and the scripts when none is given: the final configuration (hybrid
+# retrieval over chunks with document titles, deduplicated results, strict prompt; Phase 10,
+# docs/decisions.md D-027). Experiments pass --config explicitly.
+DEFAULT_CONFIG = "configs/final_strict.yaml"
 
 logger = logging.getLogger(__name__)
 
@@ -298,7 +301,10 @@ class ModelCache:
 def build_retriever_from_config(
     config: PipelineConfig, models: ModelCache | None = None
 ) -> Retriever:
-    """Create the retriever of the ``retrieval`` section, re-ranked if ``reranking`` enables it.
+    """Create the retriever described in the config.
+
+    The ``retrieval`` section's retriever, re-ranked if ``reranking`` enables it and
+    deduplicated if ``retrieval.dedup`` is true.
 
     Args:
         config: Pipeline config.
@@ -306,10 +312,13 @@ def build_retriever_from_config(
     """
     retriever = _build_first_stage(config, models)
     reranking = config.data.get("reranking") or {}
-    if not reranking.get("enabled", False):
-        return retriever
-    reranker = models.reranker(config) if models else build_reranker_from_config(config)
-    return RerankingRetriever(retriever, reranker, candidates=reranking.get("candidates", 20))
+    if reranking.get("enabled", False):
+        reranker = models.reranker(config) if models else build_reranker_from_config(config)
+        candidates = reranking.get("candidates", 20)
+        retriever = RerankingRetriever(retriever, reranker, candidates=candidates)
+    if config["retrieval"].get("dedup", False):
+        retriever = DedupRetriever(retriever)
+    return retriever
 
 
 def _build_first_stage(config: PipelineConfig, models: ModelCache | None) -> Retriever:
@@ -341,6 +350,7 @@ def build_llm_from_config(config: PipelineConfig) -> LLM:
     """
     options = dict(config["generation"])
     backend = options.pop("backend")
+    options.pop("system_prompt", None)  # used by the pipeline, not by the LLM client
     if options.pop("auto_start", False) and backend == "ollama":
         ensure_ollama_running(options["host"])
     return build_llm(backend, **options)
@@ -350,6 +360,9 @@ def build_rag_from_config(config: PipelineConfig) -> RAGPipeline:
     """Create the full question-answering pipeline of a config."""
     retrieval = config["retrieval"]
     conversation = config.data.get("conversation", {})
+    prompt = config["generation"].get("system_prompt", "default")
+    if prompt not in SYSTEM_PROMPTS:
+        raise ValueError(f"Unknown system prompt '{prompt}'. Available: {sorted(SYSTEM_PROMPTS)}")
     return RAGPipeline(
         retriever=build_retriever_from_config(config),
         llm=build_llm_from_config(config),
@@ -357,4 +370,5 @@ def build_rag_from_config(config: PipelineConfig) -> RAGPipeline:
         min_score=retrieval["min_score"],
         rewrite_followups=conversation.get("rewrite_followups", False),
         max_history_turns=conversation.get("max_history_turns", 0),
+        system_prompt=SYSTEM_PROMPTS[prompt],
     )
