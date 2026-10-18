@@ -1,0 +1,426 @@
+# Draft questions, batch 1: programme tables and conditions (multi-hop) of the YKS placement guide.
+# Drafted with an LLM (Claude) from the seeded page sample in page_sample.yaml (D-026).
+#
+# Review every question against the PDF page(s) in gold_sources, then set `review` to:
+#   accepted  - correct as written
+#   edited    - you changed something (question, answer, key facts, pages, type, tags)
+#   rejected  - wrong, unclear or not a question a candidate would ask
+# `evidence` is a short quote from the page to speed up checking; it is dropped on acceptance.
+# Then run:  python scripts/accept_drafts.py --drafts data/eval/drafts/batch1.yaml
+#
+# Big guide file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+
+version: 1
+
+questions:
+  # --- Programme table lookups (big_guide/programme_table) ---
+
+  - id: d001
+    question: "Ankara Üniversitesi uzaktan öğretim Turizm ve Otel İşletmeciliği önlisans programının kontenjanı kaç kişi?"
+    type: table
+    answerable: true
+    reference_answer: "Programın genel kontenjanı 100, okul birincisi kontenjanı 3'tür."
+    key_facts: ["100"]
+    gold_sources:
+      - {file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf, page: 29}
+    origin: drafted
+    tags: [big_guide, programme_table]
+    evidence: "ANKARA ÜNİVERSİTESİ ... > AÇIK VE UZAKTAN EĞİTİM FAKÜLTESİ > Turizm ve Otel İşletmeciliği (Uzaktan Öğretim) | ... GENEL KONT.: 100 | OK.BİR. KONT.: 3"
+    review: pending
+
+  - id: d002
+    question: "Erzincan Binali Yıldırım Üniversitesi Kemah MYO Çağrı Merkezi Hizmetleri bölümünün geçen yılki taban puanı neydi?"
+    type: table
+    answerable: true
+    reference_answer: "2025-YKS'de programa yerleşen en küçük puan 245.11025'tir."
+    key_facts: ["245.11025"]
+    gold_sources:
+      - {file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf, page: 48}
+    origin: drafted
+    tags: [big_guide, programme_table]
+    evidence: "KEMAH MESLEK YÜKSEKOKULU > Çağrı Merkezi Hizmetleri | ... 2025-YKS EN KÜÇÜK PUAN: 245.11025"
+    review: pending
+
+  - id: d003
+    question: "Fırat Üniversitesi Kovancılar MYO bilgisayar programcılığı 2025'te kaçıncı sıradaki öğrenciye kadar almış?"
+    type: table
+    answerable: true
+    reference_answer: "2025-YKS başarı sırası 1375848'dir."
+    key_facts: ["1375848"]
+    gold_sources:
+      - {file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf, page: 50}
+    origin: drafted
+    tags: [big_guide, programme_table]
+    evidence: "KOVANCILAR MESLEK YÜKSEKOKULU > Bilgisayar Programcılığı | ... 2025-YKS BAŞARI SIRASI: 1375848"
+    review: pending
+
+  - id: d004
+    question: "Gümüşhane MYO'daki Bilgisayar Programcılığı programı akredite mi, hangi kuruluştan?"
+    type: table
+    answerable: true
+    reference_answer: "Evet, programın akreditasyonu MEDEK'tir."
+    key_facts: ["MEDEK"]
+    gold_sources:
+      - {file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf, page: 53}
+    origin: drafted
+    tags: [big_guide, programme_table]
+    evidence: "GÜMÜŞHANE MESLEK YÜKSEKOKULU > Bilgisayar Programcılığı | ... AKREDİ- TASYON: MEDEK"
+    review: pending
+
+  - id: d005
+    question: "Harran Üniversitesi Viranşehir MYO bilgisayar programcılığına geçen yıl en düşük kaç puanla girilmiş?"
+    type: table
+    answerable: true
+    reference_answer: "2025-YKS'de en küçük puan 253.63339'dur."
+    key_facts: ["253.63339"]
+    gold_sources:
+      - {file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf, page: 55}
+    origin: drafted
+    tags: [big_guide, programme_table]
+    evidence: "VİRANŞEHİR MESLEK YÜKSEKOKULU > Bilgisayar Programcılığı | ... 2025-YKS EN KÜÇÜK PUAN: 253.63339"
+    review: pending
+
+  - id: d006
+    question: "Beykent Üniversitesi'nin %50 indirimli Ortopedik Protez ve Ortez programı kaç öğrenci alıyor?"
+    type: table
+    answerable: true
+    reference_answer: "İstanbul Beykent Üniversitesi Meslek Yüksekokulu Ortopedik Protez ve Ortez (%50 İndirimli) programının genel kontenjanı 37'dir."
+    key_facts: ["37"]
+    gold_sources:
+      - {file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf, page: 113}
+    origin: drafted
+    tags: [big_guide, programme_table]
+    evidence: "İSTANBUL BEYKENT ÜNİVERSİTESİ ... > Ortopedik Protez ve Ortez (%50 İndirimli) | ... GENEL KONT.: 37"
+    review: pending
+
+  - id: d007
+    question: "Medipol MYO İç Mekan Tasarımı burslu bölümünün 2025 başarı sırası kaçtı?"
+    type: table
+    answerable: true
+    reference_answer: "İstanbul Medipol Üniversitesi MYO İç Mekan Tasarımı (Burslu) programının 2025-YKS başarı sırası 443410'dur."
+    key_facts: ["443410"]
+    gold_sources:
+      - {file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf, page: 119}
+    origin: drafted
+    tags: [big_guide, programme_table]
+    evidence: "İSTANBUL MEDİPOL ÜNİVERSİTESİ ... > İç Mekan Tasarımı (Burslu) | ... 2025-YKS BAŞARI SIRASI: 443410"
+    review: pending
+
+  - id: d008
+    question: "İzmir Ekonomi Üniversitesi burslu Çocuk Gelişimi programının taban puanı ne kadar?"
+    type: table
+    answerable: true
+    reference_answer: "Sağlık Hizmetleri MYO Çocuk Gelişimi (Burslu) programına 2025-YKS'de en küçük 337.83337 puanla yerleşilmiştir."
+    key_facts: ["337.83337"]
+    gold_sources:
+      - {file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf, page: 128}
+    origin: drafted
+    tags: [big_guide, programme_table]
+    evidence: "İZMİR EKONOMİ ÜNİVERSİTESİ ... > Çocuk Gelişimi (Burslu) | ... 2025-YKS EN KÜÇÜK PUAN: 337.83337"
+    review: pending
+
+  - id: d009
+    question: "Girne Üniversitesi Çevre Koruma ve Kontrol burslu programı geçen yıl hangi başarı sırasıyla kapanmış?"
+    type: table
+    answerable: true
+    reference_answer: "Girne Üniversitesi (KKTC) Teknik Bilimler MYO Çevre Koruma ve Kontrol (Burslu) programının 2025-YKS başarı sırası 1370833'tür."
+    key_facts: ["1370833"]
+    gold_sources:
+      - {file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf, page: 138}
+    origin: drafted
+    tags: [big_guide, programme_table]
+    evidence: "GİRNE ÜNİVERSİTESİ (KKTC-GİRNE) > TEKNİK BİLİMLER MESLEK YÜKSEKOKULU > Çevre Koruma ve Kontrol (Burslu) | ... 2025-YKS BAŞARI SIRASI: 1370833"
+    review: pending
+
+  - id: d010
+    question: "Artvin Çoruh Üniversitesi Gastronomi ve Mutfak Sanatları hangi puan türüyle öğrenci alıyor ve taban puanı kaç?"
+    type: table
+    answerable: true
+    reference_answer: "Turizm Fakültesi Gastronomi ve Mutfak Sanatları programı SÖZ puan türüyle öğrenci alır; 2025-YKS en küçük puanı 313.69358'dir."
+    key_facts: ["SÖZ", "313.69358"]
+    gold_sources:
+      - {file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf, page: 169}
+    origin: drafted
+    tags: [big_guide, programme_table]
+    evidence: "ARTVİN ÇORUH ÜNİVERSİTESİ ... > TURİZM FAKÜLTESİ > Gastronomi ve Mutfak Sanatları | ... PUAN TÜRÜ: SÖZ | ... 2025-YKS EN KÜÇÜK PUANI: 313.69358"
+    review: pending
+
+  - id: d011
+    question: "Burdur Mehmet Akif Ersoy Üniversitesi rehberlik ve psikolojik danışmanlık bölümüne kaç puanla girilebiliyor?"
+    type: table
+    answerable: true
+    reference_answer: "Eğitim Fakültesi Rehberlik ve Psikolojik Danışmanlık programının 2025-YKS en küçük puanı 339.81654'tür (EA)."
+    key_facts: ["339.81654"]
+    gold_sources:
+      - {file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf, page: 186}
+    origin: drafted
+    tags: [big_guide, programme_table]
+    evidence: "BURDUR MEHMET AKİF ERSOY ÜNİVERSİTESİ ... > EĞİTİM FAKÜLTESİ > Rehberlik ve Psikolojik Danışmanlık | ... 2025-YKS EN KÜÇÜK PUANI: 339.81654"
+    review: pending
+
+  - id: d012
+    question: "Çanakkale Onsekiz Mart'ta okul öncesi öğretmenliği için kaçıncı olmak gerekiyor?"
+    type: table
+    answerable: true
+    reference_answer: "Eğitim Fakültesi Okul Öncesi Öğretmenliği programının 2025-YKS başarı sırası 15174'tür."
+    key_facts: ["15174"]
+    gold_sources:
+      - {file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf, page: 190}
+    origin: drafted
+    tags: [big_guide, programme_table]
+    evidence: "ÇANAKKALE ONSEKİZ MART ÜNİVERSİTESİ ... > Okul Öncesi Öğretmenliği | ... 2025-YKS BAŞARI SIRASI: 15174"
+    review: pending
+
+  - id: d013
+    question: "İskenderun Teknik Üniversitesi Uluslararası Ticaret ve İşletmecilik taban puanı?"
+    type: table
+    answerable: true
+    reference_answer: "İşletme ve Yönetim Bilimleri Fakültesi Uluslararası Ticaret ve İşletmecilik programının 2025-YKS en küçük puanı 263.60923'tür."
+    key_facts: ["263.60923"]
+    gold_sources:
+      - {file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf, page: 230}
+    origin: drafted
+    tags: [big_guide, programme_table]
+    evidence: "İSKENDERUN TEKNİK ÜNİVERSİTESİ (HATAY) ... > Uluslararası Ticaret ve İşletmecilik | ... 2025-YKS EN KÜÇÜK PUANI: 263.60923"
+    review: pending
+
+  - id: d014
+    question: "Kahramanmaraş Sütçü İmam Üniversitesi Bahçe Bitkileri bölümünün başarı sıralaması kaç?"
+    type: table
+    answerable: true
+    reference_answer: "Ziraat Fakültesi Bahçe Bitkileri programının 2025-YKS başarı sırası 560859'dur."
+    key_facts: ["560859"]
+    gold_sources:
+      - {file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf, page: 250}
+    origin: drafted
+    tags: [big_guide, programme_table]
+    evidence: "KAHRAMANMARAŞ SÜTÇÜ İMAM ÜNİVERSİTESİ ... > ZİRAAT FAKÜLTESİ > Bahçe Bitkileri | ... 2025-YKS BAŞARI SIRASI: 560859"
+    review: pending
+
+  - id: d015
+    question: "KTÜ Yönetim Bilişim Sistemleri'ne girmek için geçen yıl kaç puan gerekiyordu?"
+    type: table
+    answerable: true
+    reference_answer: "Karadeniz Teknik Üniversitesi İİBF Yönetim Bilişim Sistemleri programının 2025-YKS en küçük puanı 367.21717'dir."
+    key_facts: ["367.21717"]
+    gold_sources:
+      - {file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf, page: 252}
+    origin: drafted
+    tags: [big_guide, programme_table]
+    evidence: "KARADENİZ TEKNİK ÜNİVERSİTESİ (TRABZON) ... > Yönetim Bilişim Sistemleri | ... 2025-YKS EN KÜÇÜK PUANI: 367.21717"
+    review: pending
+
+  - id: d016
+    question: "Kastamonu Üniversitesi Finans ve Bankacılık kaç kişilik ve taban puanı ne?"
+    type: table
+    answerable: true
+    reference_answer: "İİBF Finans ve Bankacılık programının genel kontenjanı 50, 2025-YKS en küçük puanı 250.00568'dir."
+    key_facts: ["50", "250.00568"]
+    gold_sources:
+      - {file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf, page: 255}
+    origin: drafted
+    tags: [big_guide, programme_table]
+    evidence: "KASTAMONU ÜNİVERSİTESİ ... > Finans ve Bankacılık | ... GENEL KONT.: 50 | ... 2025-YKS EN KÜÇÜK PUANI: 250.00568"
+    review: pending
+
+  - id: d017
+    question: "Şırnak Üniversitesi iktisat bölümünün en düşük puanı kaçtı?"
+    type: table
+    answerable: true
+    reference_answer: "İİBF İktisat programının 2025-YKS en küçük puanı 208.73806'dır."
+    key_facts: ["208.73806"]
+    gold_sources:
+      - {file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf, page: 308}
+    origin: drafted
+    tags: [big_guide, programme_table]
+    evidence: "ŞIRNAK ÜNİVERSİTESİ ... > İktisat | ... 2025-YKS EN KÜÇÜK PUANI: 208.73806"
+    review: pending
+
+  - id: d018
+    question: "Tokat Gaziosmanpaşa Erbaa Sağlık Bilimleri Fakültesi hemşireliğin başarı sırası?"
+    type: table
+    answerable: true
+    reference_answer: "Erbaa Sağlık Bilimleri Fakültesi Hemşirelik programının 2025-YKS başarı sırası 178707'dir."
+    key_facts: ["178707"]
+    gold_sources:
+      - {file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf, page: 311}
+    origin: drafted
+    tags: [big_guide, programme_table]
+    evidence: "TOKAT GAZİOSMANPAŞA ÜNİVERSİTESİ ... > ERBAA SAĞLIK BİLİMLERİ FAKÜLTESİ > Hemşirelik | ... 2025-YKS BAŞARI SIRASI: 178707"
+    review: pending
+
+  - id: d019
+    question: "Işık Üniversitesi %50 indirimli Görsel İletişim Tasarımı programı hangi puan türüyle ve kaç kişi alıyor?"
+    type: table
+    answerable: true
+    reference_answer: "Sanat, Tasarım ve Mimarlık Fakültesi Görsel İletişim Tasarımı (%50 İndirimli) programı SÖZ puan türüyle 18 öğrenci alır."
+    key_facts: ["SÖZ", "18"]
+    gold_sources:
+      - {file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf, page: 376}
+    origin: drafted
+    tags: [big_guide, programme_table]
+    evidence: "IŞIK ÜNİVERSİTESİ (İSTANBUL) ... > Görsel İletişim Tasarımı (%50 İndirimli) | ... PUAN TÜRÜ: SÖZ | GENEL KONT.: 18"
+    review: pending
+
+  - id: d020
+    question: "Koç Üniversitesi İngilizce elektrik-elektronik mühendisliği yüzde elli indirimli programın taban puanı ve akreditasyonu nedir?"
+    type: table
+    answerable: true
+    reference_answer: "Mühendislik Fakültesi Elektrik-Elektronik Mühendisliği (İngilizce) (%50 İndirimli) programının 2025-YKS en küçük puanı 480.19262'dir ve programın MÜDEK akreditasyonu vardır."
+    key_facts: ["480.19262", "MÜDEK"]
+    gold_sources:
+      - {file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf, page: 457}
+    origin: drafted
+    tags: [big_guide, programme_table]
+    evidence: "KOÇ ÜNİVERSİTESİ ... > Elektrik-Elektronik Mühendisliği (İngilizce) (%50 İndirimli) | ... 2025-YKS EN KÜÇÜK PUANI: 480.19262 | ... AKREDİ- TASYON: MÜDEK"
+    review: pending
+
+  - id: d021
+    question: "Yaşar Üniversitesi ücretli İngilizce psikolojinin 2025 başarı sırası kaç?"
+    type: table
+    answerable: true
+    reference_answer: "İnsan ve Toplum Bilimleri Fakültesi Psikoloji (İngilizce) (Ücretli) programının 2025-YKS başarı sırası 1254055'tir."
+    key_facts: ["1254055"]
+    gold_sources:
+      - {file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf, page: 487}
+    origin: drafted
+    tags: [big_guide, programme_table]
+    evidence: "YAŞAR ÜNİVERSİTESİ (İZMİR) ... > Psikoloji (İngilizce) (Ücretli) | ... 2025-YKS BAŞARI SIRASI: 1254055"
+    review: pending
+
+  - id: d022
+    question: "Anadolu Üniversitesi Engelliler Entegre Yüksekokulu Grafik Sanatlar KKTC uyruklu kontenjanının program kodu ne?"
+    type: table
+    answerable: true
+    reference_answer: "Grafik Sanatlar (KKTC Uyruklu) programının kodu 101090601'dir; kontenjanı 1'dir."
+    key_facts: ["101090601"]
+    gold_sources:
+      - {file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf, page: 571}
+    origin: drafted
+    tags: [big_guide, programme_table]
+    notes: "Tablo 5 (programmes admitting by special talent exam)."
+    evidence: "ANADOLU ÜNİVERSİTESİ (ESKİŞEHİR) ... > ENGELLİLER ENTEGRE YÜKSEKOKULU > Grafik Sanatlar (KKTC Uyruklu) | KODU: 101090601 | KONTEN- JAN: 1"
+    review: pending
+
+  # --- Programme conditions: record page + condition page (big_guide/programme_condition) ---
+
+  - id: d023
+    question: "Milli sporcuyum. Doğuş Üniversitesi Mahkeme Büro Hizmetleri burslu programı için benimle ilgili bir açıklama var mı?"
+    type: table
+    answerable: true
+    reference_answer: >-
+      Programın koşulları arasında Bk. 18 yer alır: milli sporcu adayların Gençlik ve Spor Bakanlığı
+      ile üniversiteler arasında imzalanan mutabakat metniyle ilgili kılavuzdaki duyuruyu incelemesi
+      ve ilgili yükseköğretim kurumundan bilgi alması önerilir.
+    key_facts: ["Gençlik ve Spor Bakanlığı"]
+    gold_sources:
+      - {file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf, page: 105}
+      - {file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf, page: 549}
+    origin: drafted
+    tags: [big_guide, programme_table, multi_hop]
+    evidence: "p.105: Mahkeme Büro Hizmetleri (Burslu) | ... ÖZEL KOŞUL VE AÇIKLAMALAR: 18, 21, 64 / p.549: Bk. 18 Milli Sporcu olan adayların, Gençlik ve Spor Bakanlığı ile ..."
+    review: pending
+
+  - id: d024
+    question: "İstinye Üniversitesi bilgisayar programcılığı burslu bölümünde burs ücretin ne kadarını karşılıyor?"
+    type: table
+    answerable: true
+    reference_answer: "Programın Bk. 21 koşuluna göre 'Burslu' statüsü zorunlu hazırlık sınıfı dahil öğrenim ücretinin tamamını kapsar."
+    key_facts: ["öğrenim ücretinin tamamını"]
+    gold_sources:
+      - {file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf, page: 127}
+      - {file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf, page: 550}
+    origin: drafted
+    tags: [big_guide, programme_table, multi_hop]
+    evidence: "p.127: Bilgisayar Programcılığı (Burslu) | ... ÖZEL KOŞUL VE AÇIKLAMALAR: 18, 21, 64 / p.550: Bk. 21 ... Burslu: öğrenim ücretinin tamamını; %50 İndirimli: ..."
+    review: pending
+
+  - id: d025
+    question: "Kilis 7 Aralık Üniversitesi fen bilgisi öğretmenliğini tercih etmek için bir başarı sırası şartı var mı?"
+    type: table
+    answerable: true
+    reference_answer: >-
+      Evet. Programın Bk. 150 koşuluna göre öğretmenlik programlarına, yerleştirme puan türünde başarı
+      sırası 300 bininci olan adayın puanının altında puana sahip adaylar yerleştirilmez (ek puansız
+      yerleştirme puanının başarı sırası dikkate alınır).
+    key_facts: ["300 bininci"]
+    gold_sources:
+      - {file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf, page: 260}
+      - {file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf, page: 545}
+    origin: drafted
+    tags: [big_guide, programme_table, multi_hop]
+    evidence: "p.260: Fen Bilgisi Öğretmenliği | ... ÖZEL KOŞUL VE AÇIKLAMALAR: 1, 150, 151 / p.545: Bk. 150 Öğretmenlik programlarına ... başarı sırası 300 bininci sırada olan ..."
+    review: pending
+
+  - id: d026
+    question: "Başka bir üniversitede lisans okuyorum. Manisa Celal Bayar Yapay Zeka ve Makine Öğrenmesi bölümünü tercih edebilir miyim?"
+    type: table
+    answerable: true
+    reference_answer: "Hayır. Programın Bk. 320 koşuluna göre yükseköğretim kurumlarında örgün önlisans veya lisans programında kayıtlı olanlar bu programı tercih edemez."
+    key_facts: ["örgün önlisans veya lisans programında kayıtlı olanlar"]
+    gold_sources:
+      - {file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf, page: 265}
+      - {file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf, page: 546}
+    origin: drafted
+    tags: [big_guide, programme_table, multi_hop]
+    evidence: "p.265: Yapay Zeka ve Makine Öğrenmesi | ... ÖZEL KOŞUL VE AÇIKLAMALAR: 320 / p.546: Bk. 320 Yükseköğretim kurumlarında örgün önlisans veya lisans programında kayıtlı olanlar bu programı tercih edemeyecektir."
+    review: pending
+
+  - id: d027
+    question: "Tokat Gaziosmanpaşa ilköğretim matematik öğretmenliğinde MEB bursu var mı, nasıl alınıyor?"
+    type: table
+    answerable: true
+    reference_answer: >-
+      Evet. Programda MEB sütununda 1 kişi gösterilmiştir. Bk. 151'e göre programı ilk 5 tercihinde
+      gösterip yerleşen adaylardan MEB sütununda belirtilen sayıda kişiye Milli Eğitim Bakanlığınca
+      burslu statüde destek sağlanır (ek yerleştirmede geçerli değildir).
+    key_facts: ["ilk 5 tercihinde"]
+    gold_sources:
+      - {file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf, page: 311}
+      - {file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf, page: 552}
+    origin: drafted
+    tags: [big_guide, programme_table, multi_hop]
+    evidence: "p.311: İlköğretim Matematik Öğretmenliği | ... MEB: 1 | ÖZEL KOŞUL VE AÇIKLAMALAR: 1, 150, 151 / p.552: Bk. 151 Bu programı ilk 5 tercihinde gösteren ..."
+    review: pending
+
+  - id: d028
+    question: "Meslek lisesi mezunuyum, Yozgat Bozok okul öncesi öğretmenliğini yazmadan önce neye dikkat etmeliyim?"
+    type: table
+    answerable: true
+    reference_answer: "Programın Bk. 1 koşuluna göre meslek okulu çıkışlı adayların bu programla ilgili tercihlerini belirlemeden önce Tablo-6'yı dikkatle incelemeleri gerekir (ek puan durumu)."
+    key_facts: ["Tablo-6"]
+    gold_sources:
+      - {file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf, page: 323}
+      - {file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf, page: 544}
+    origin: drafted
+    tags: [big_guide, programme_table, multi_hop]
+    evidence: "p.323: Okul Öncesi Öğretmenliği | ... ÖZEL KOŞUL VE AÇIKLAMALAR: 1, 150, 151 / p.544: Bk. 1 Bir mesleğe yönelik program uygulayan lise ... Tablo-6'yı dikkatle incelemeleri gerekir."
+    review: pending
+
+  - id: d029
+    question: "Medipol İç Mimarlık ve Çevre Tasarımı ücretli programının ücretini kılavuzda nerede bulurum?"
+    type: table
+    answerable: true
+    reference_answer: "Programın Bk. 64 koşuluna göre vakıf/KKTC üniversitelerinde eğitim ücrete tabidir ve 2026-2027 öğrenim ücretleri kılavuzun sonunda tablo halinde yer alır."
+    key_facts: ["kılavuzun sonunda tablo halinde"]
+    gold_sources:
+      - {file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf, page: 417}
+      - {file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf, page: 551}
+    origin: drafted
+    tags: [big_guide, programme_table, multi_hop]
+    evidence: "p.417: İç Mimarlık ve Çevre Tasarımı (Ücretli) | ... ÖZEL KOŞUL VE AÇIKLAMALAR: 18, 64 / p.551: Bk. 64 Vakıf/KKTC yükseköğretim kurumlarında eğitim ve öğretim ücrete tabidir. ... bu kılavuzun sonunda tablo halinde yer ..."
+    review: pending
+
+  - id: d030
+    question: "Yeditepe'nin UNCW ile ortak İngilizce işletme programında hazırlığı iki yılda geçemezsem ne olur?"
+    type: table
+    answerable: true
+    reference_answer: "Programın Bk. 22 koşuluna göre yabancı dil hazırlık sınıfını iki yıl içinde başarıyla tamamlayamayan öğrencinin programdan ilişiği kesilir."
+    key_facts: ["programdan ilişiği kesilir"]
+    gold_sources:
+      - {file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf, page: 492}
+      - {file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf, page: 550}
+    origin: drafted
+    tags: [big_guide, programme_table, multi_hop]
+    evidence: "p.492: İşletme (İngilizce) (UOLP-North Carolına Wılmıngton Üniversitesi (uncw)) (Ücretli) | ... ÖZEL KOŞUL VE AÇIKLAMALAR: 22, 23, 24, 64, 164, 269 / p.550: Bk. 22 ... hazırlık sınıfını iki yıl içinde başarıyla tamamlayamayan öğrencilerin programdan ilişiği kesilir."
+    review: pending

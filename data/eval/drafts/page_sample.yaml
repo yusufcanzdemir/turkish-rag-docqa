@@ -1,0 +1,248 @@
+seed: 42
+eval_set_excluded: data/eval/questions.yaml
+strata:
+  big_guide/fee_table: 65
+  big_guide/programme_condition: 538
+  big_guide/programme_table: 544
+  big_guide/prose: 75
+  big_guide/table: 84
+  other/prose: 124
+  other/table: 158
+pages:
+- stratum: big_guide/programme_table
+  file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+  page: 29
+  focus_record: 'ANKARA ÜNİVERSİTESİ (Devlet Üniversitesi) YÖKAK > AÇIK VE UZAKTAN EĞİTİM FAKÜLTESİ > Turizm ve Otel İşletmeciliği (Uzaktan Öğretim) | PROGRAM KODU: 101150711 | ÖĞR. SÜRE: 2 | PUAN TÜRÜ: TYT | GENEL KONT.: 100 | OK.BİR. KONT.: 3 | ÖZEL KOŞUL VE AÇIKLAMALAR: 7 | 2025-YKS BAŞARI SIRASI: 1038578 | 2025-YKS EN KÜÇÜK PUAN: 285.26355'
+- stratum: big_guide/programme_table
+  file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+  page: 48
+  focus_record: 'ERZİNCAN BİNALİ YILDIRIM ÜNİVERSİTESİ (Devlet Üniversitesi) YÖKAK > KEMAH MESLEK YÜKSEKOKULU > Çağrı Merkezi Hizmetleri | PROGRAM KODU: 103650806 | ÖĞR. SÜRE: 2 | PUAN TÜRÜ: TYT | GENEL KONT.: 35 | OK.BİR. KONT.: 1 | 34 YAŞ ÜSTÜ KADIN KONT.: 1 | 2025-YKS BAŞARI SIRASI: 1614563 | 2025-YKS EN KÜÇÜK PUAN: 245.11025'
+- stratum: big_guide/programme_table
+  file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+  page: 50
+  focus_record: 'FIRAT ÜNİVERSİTESİ (ELAZIĞ) (Devlet Üniversitesi) YÖKAK > KOVANCILAR MESLEK YÜKSEKOKULU > Bilgisayar Programcılığı | PROGRAM KODU: 103950981 | ÖĞR. SÜRE: 2 | PUAN TÜRÜ: TYT | GENEL KONT.: 45 | OK.BİR. KONT.: 2 | 2025-YKS BAŞARI SIRASI: 1375848 | 2025-YKS EN KÜÇÜK PUAN: 261.39086'
+- stratum: big_guide/programme_table
+  file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+  page: 53
+  focus_record: 'GÜMÜŞHANE ÜNİVERSİTESİ (Devlet Üniversitesi) YÖKAK > GÜMÜŞHANE MESLEK YÜKSEKOKULU > Bilgisayar Programcılığı | PROGRAM KODU: 104750168 | ÖĞR. SÜRE: 2 | PUAN TÜRÜ: TYT | GENEL KONT.: 65 | OK.BİR. KONT.: 2 | 34 YAŞ ÜSTÜ KADIN KONT.: 2 | 2025-YKS BAŞARI SIRASI: 1177409 | 2025-YKS EN KÜÇÜK PUAN: 275.17353 | AKREDİ- TASYON: MEDEK'
+- stratum: big_guide/programme_table
+  file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+  page: 55
+  focus_record: 'HARRAN ÜNİVERSİTESİ (ŞANLIURFA) (Devlet Üniversitesi) YÖKAK > VİRANŞEHİR MESLEK YÜKSEKOKULU > Bilgisayar Programcılığı | PROGRAM KODU: 105050842 | ÖĞR. SÜRE: 2 | PUAN TÜRÜ: TYT | GENEL KONT.: 35 | OK.BİR. KONT.: 1 | 34 YAŞ ÜSTÜ KADIN KONT.: 1 | 2025-YKS BAŞARI SIRASI: 1489621 | 2025-YKS EN KÜÇÜK PUAN: 253.63339'
+- stratum: big_guide/programme_table
+  file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+  page: 113
+  focus_record: 'İSTANBUL BEYKENT ÜNİVERSİTESİ (Vakıf Üniversitesi) YÖKAK > MESLEK YÜKSEKOKULU > Ortopedik Protez ve Ortez (%50 İndirimli) | PROGRAM KODU: 210300864 | ÖĞR. SÜRE: 2 | PUAN TÜRÜ: TYT | GENEL KONT.: 37 | ÖZEL KOŞUL VE AÇIKLAMALAR: 18, 21, 64'
+- stratum: big_guide/programme_table
+  file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+  page: 119
+  focus_record: 'İSTANBUL MEDİPOL ÜNİVERSİTESİ (Vakıf Üniversitesi) YÖKAK > MESLEK YÜKSEKOKULU > İç Mekan Tasarımı (Burslu) | PROGRAM KODU: 203190039 | ÖĞR. SÜRE: 2 | PUAN TÜRÜ: TYT | GENEL KONT.: 10 | ŞEHİT VE GAZİ YAK. KONT.: 1 | ÖZEL KOŞUL VE AÇIKLAMALAR: 18, 21, 64 | 2025-YKS BAŞARI SIRASI: 443410 | 2025-YKS EN KÜÇÜK PUAN: 343.20800'
+- stratum: big_guide/programme_table
+  file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+  page: 128
+  focus_record: 'İZMİR EKONOMİ ÜNİVERSİTESİ (Vakıf Üniversitesi) YÖKAK > SAĞLIK HİZMETLERİ MESLEK YÜKSEKOKULU > Çocuk Gelişimi (Burslu) | PROGRAM KODU: 203551001 | ÖĞR. SÜRE: 2 | PUAN TÜRÜ: TYT | GENEL KONT.: 3 | ŞEHİT VE GAZİ YAK. KONT.: 1 | ÖZEL KOŞUL VE AÇIKLAMALAR: 18, 21, 64 | 2025-YKS BAŞARI SIRASI: 482810 | 2025-YKS EN KÜÇÜK PUAN: 337.83337'
+- stratum: big_guide/programme_table
+  file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+  page: 138
+  focus_record: 'GİRNE ÜNİVERSİTESİ (KKTC-GİRNE) > TEKNİK BİLİMLER MESLEK YÜKSEKOKULU > Çevre Koruma ve Kontrol (Burslu) | PROGRAM KODU: 300790054 | ÖĞR. SÜRE: 2 | PUAN TÜRÜ: TYT | GENEL KONT.: 1 | ÖZEL KOŞUL VE AÇIKLAMALAR: 18, 19, 21, 64 | 2025-YKS BAŞARI SIRASI: 1370833 | 2025-YKS EN KÜÇÜK PUAN: 261.73839'
+- stratum: big_guide/programme_table
+  file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+  page: 169
+  focus_record: 'ARTVİN ÇORUH ÜNİVERSİTESİ (Devlet Üniversitesi) > TURİZM FAKÜLTESİ > Gastronomi ve Mutfak Sanatları | PROGRAM KODU: 101370377 | ÖĞR. SÜRE: 4 | PUAN TÜRÜ: SÖZ | GENEL KONT.: 45 | OK.BİR KONT.: 2 | 34 YAŞ ÜSTÜ KADIN KONT.: 2 | 2025-YKS BAŞARI SIRASI: 172529 | 2025-YKS EN KÜÇÜK PUANI: 313.69358 | P.DR. SAYI: 1 | DR.ÖĞR. ÜYE SAYI: 3 | KPSS: 65.061560'
+- stratum: big_guide/programme_table
+  file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+  page: 186
+  focus_record: 'BURDUR MEHMET AKİF ERSOY ÜNİVERSİTESİ (Devlet Üniversitesi) YÖKAK > EĞİTİM FAKÜLTESİ > Rehberlik ve Psikolojik Danışmanlık | PROGRAM KODU: 107310173 | ÖĞR. SÜRE: 4 | PUAN TÜRÜ: EA | GENEL KONT.: 40 | OK.BİR KONT.: 1 | MEB: 6 | ÖZEL KOŞUL VE AÇIKLAMALAR: 150, 151 | 2025-YKS BAŞARI SIRASI: 156873 | 2025-YKS EN KÜÇÜK PUANI: 339.81654 | P.DR. SAYI: 5 | D.DR. SAYI: 1 | DR.ÖĞR. ÜYE SAYI: 4 | TYÇ: * | AKREDİ- TASYON: EPDAD | KPSS: 74.652968'
+- stratum: big_guide/programme_table
+  file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+  page: 190
+  focus_record: 'ÇANAKKALE ONSEKİZ MART ÜNİVERSİTESİ (Devlet Üniversitesi) YÖKAK > EĞİTİM FAKÜLTESİ > Okul Öncesi Öğretmenliği | PROGRAM KODU: 102710069 | ÖĞR. SÜRE: 4 | PUAN TÜRÜ: SÖZ | GENEL KONT.: 42 | OK.BİR KONT.: 2 | MEB: 9 | ÖZEL KOŞUL VE AÇIKLAMALAR: 1, 150, 151 | 2025-YKS BAŞARI SIRASI: 15174 | 2025-YKS EN KÜÇÜK PUANI: 385.44561 | P.DR. SAYI: 2 | D.DR. SAYI: 4 | DR.ÖĞR. ÜYE SAYI: 1 | TYÇ: * | AKREDİ- TASYON: EPDAD | KPSS: 70.665770'
+- stratum: big_guide/programme_table
+  file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+  page: 230
+  focus_record: 'İSKENDERUN TEKNİK ÜNİVERSİTESİ (HATAY) (Devlet Üniversitesi) > İŞLETME VE YÖNETİM BİLİMLERİ FAKÜLTESİ > Uluslararası Ticaret ve İşletmecilik | PROGRAM KODU: 110790031 | ÖĞR. SÜRE: 4 | PUAN TÜRÜ: EA | GENEL KONT.: 40 | OK.BİR KONT.: 1 | 34 YAŞ ÜSTÜ KADIN KONT.: 1 | 2025-YKS BAŞARI SIRASI: 657531 | 2025-YKS EN KÜÇÜK PUANI: 263.60923 | P.DR. SAYI: 2 | DR.ÖĞR. ÜYE SAYI: 4 | KPSS: 63.187674'
+- stratum: big_guide/programme_table
+  file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+  page: 250
+  focus_record: 'KAHRAMANMARAŞ SÜTÇÜ İMAM ÜNİVERSİTESİ (Devlet Üniversitesi) > ZİRAAT FAKÜLTESİ > Bahçe Bitkileri | PROGRAM KODU: 106010285 | ÖĞR. SÜRE: 4 | PUAN TÜRÜ: SAY | GENEL KONT.: 25 | OK.BİR KONT.: 1 | 34 YAŞ ÜSTÜ KADIN KONT.: 1 | 2025-YKS BAŞARI SIRASI: 560859 | 2025-YKS EN KÜÇÜK PUANI: 254.18444 | P.DR. SAYI: 7 | DR.ÖĞR. ÜYE SAYI: 2 | KPSS: 68.337255'
+- stratum: big_guide/programme_table
+  file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+  page: 252
+  focus_record: 'KARADENİZ TEKNİK ÜNİVERSİTESİ (TRABZON) (Devlet Üniversitesi) YÖKAK > İKTİSADİ VE İDARİ BİLİMLER FAKÜLTESİ > Yönetim Bilişim Sistemleri | PROGRAM KODU: 106211112 | ÖĞR. SÜRE: 4 | PUAN TÜRÜ: EA | GENEL KONT.: 70 | OK.BİR KONT.: 2 | 2025-YKS BAŞARI SIRASI: 82744 | 2025-YKS EN KÜÇÜK PUANI: 367.21717 | P.DR. SAYI: 2 | D.DR. SAYI: 2 | DR.ÖĞR. ÜYE SAYI: 5 | TYÇ: * | AKREDİ- TASYON: STAR | KPSS: 67.500537'
+- stratum: big_guide/programme_table
+  file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+  page: 255
+  focus_record: 'KASTAMONU ÜNİVERSİTESİ (Devlet Üniversitesi) YÖKAK > İKTİSADİ VE İDARİ BİLİMLER FAKÜLTESİ > Finans ve Bankacılık | PROGRAM KODU: 106490162 | ÖĞR. SÜRE: 4 | PUAN TÜRÜ: EA | GENEL KONT.: 50 | OK.BİR KONT.: 2 | 34 YAŞ ÜSTÜ KADIN KONT.: 2 | 2025-YKS BAŞARI SIRASI: 806738 | 2025-YKS EN KÜÇÜK PUANI: 250.00568 | P.DR. SAYI: 3 | D.DR. SAYI: 3 | DR.ÖĞR. ÜYE SAYI: 2 | AKREDİ- TASYON: STAR | KPSS: 63.251491'
+- stratum: big_guide/programme_table
+  file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+  page: 265
+  focus_record: 'MANİSA CELÂL BAYAR ÜNİVERSİTESİ (Devlet Üniversitesi) YÖKAK > EĞİTİM FAKÜLTESİ (Demirci) > İlköğretim Matematik Öğretmenliği | PROGRAM KODU: 102510608 | ÖĞR. SÜRE: 4 | PUAN TÜRÜ: SAY | GENEL KONT.: 30 | OK.BİR KONT.: 1 | MEB: 4 | ÖZEL KOŞUL VE AÇIKLAMALAR: 1, 150, 151 | D.DR. SAYI: 2 | KPSS: 75.541051'
+- stratum: big_guide/programme_table
+  file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+  page: 277
+  focus_record: 'MUŞ ALPARSLAN ÜNİVERSİTESİ (Devlet Üniversitesi) YÖKAK > EĞİTİM FAKÜLTESİ > İlköğretim Matematik Öğretmenliği | PROGRAM KODU: 107810053 | ÖĞR. SÜRE: 4 | PUAN TÜRÜ: SAY | GENEL KONT.: 15 | OK.BİR KONT.: 1 | MEB: 1 | ÖZEL KOŞUL VE AÇIKLAMALAR: 1, 150, 151 | P.DR. SAYI: 2 | D.DR. SAYI: 2 | DR.ÖĞR. ÜYE SAYI: 3 | AKREDİ- TASYON: EPDAD | KPSS: 72.447056'
+- stratum: big_guide/programme_table
+  file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+  page: 308
+  focus_record: 'ŞIRNAK ÜNİVERSİTESİ (Devlet Üniversitesi) > İKTİSADİ VE İDARİ BİLİMLER FAKÜLTESİ > İktisat | PROGRAM KODU: 109310034 | ÖĞR. SÜRE: 4 | PUAN TÜRÜ: EA | GENEL KONT.: 50 | OK.BİR KONT.: 2 | 34 YAŞ ÜSTÜ KADIN KONT.: 2 | 2025-YKS BAŞARI SIRASI: 1274990 | 2025-YKS EN KÜÇÜK PUANI: 208.73806 | P.DR. SAYI: 3 | D.DR. SAYI: 2 | DR.ÖĞR. ÜYE SAYI: 4 | KPSS: 63.592247'
+- stratum: big_guide/programme_table
+  file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+  page: 311
+  focus_record: 'TOKAT GAZİOSMANPAŞA ÜNİVERSİTESİ (Devlet Üniversitesi) YÖKAK > ERBAA SAĞLIK BİLİMLERİ FAKÜLTESİ > Hemşirelik | PROGRAM KODU: 104390158 | ÖĞR. SÜRE: 4 | PUAN TÜRÜ: SAY | GENEL KONT.: 50 | OK.BİR KONT.: 2 | 34 YAŞ ÜSTÜ KADIN KONT.: 2 | 2025-YKS BAŞARI SIRASI: 178707 | 2025-YKS EN KÜÇÜK PUANI: 347.74429 | D.DR. SAYI: 2 | DR.ÖĞR. ÜYE SAYI: 5'
+- stratum: big_guide/programme_table
+  file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+  page: 376
+  focus_record: 'IŞIK ÜNİVERSİTESİ (İSTANBUL) (Vakıf Üniversitesi) > SANAT, TASARIM VE MİMARLIK FAKÜLTESİ > Görsel İletişim Tasarımı (%50 İndirimli) | PROGRAM KODU: 202090304 | ÖĞR. SÜRE: 4 | PUAN TÜRÜ: SÖZ | GENEL KONT.: 18 | ÖZEL KOŞUL VE AÇIKLAMALAR: 21, 64 | KPSS: 61.426529'
+- stratum: big_guide/programme_table
+  file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+  page: 457
+  focus_record: 'KOÇ ÜNİVERSİTESİ (İSTANBUL) (Vakıf Üniversitesi) YÖKAK > MÜHENDİSLİK FAKÜLTESİ > Elektrik-Elektronik Mühendisliği (İngilizce) (%50 İndirimli) | PROGRAM KODU: 203910406 | ÖĞR. SÜRE: 4 | PUAN TÜRÜ: SAY | GENEL KONT.: 30 | ÖZEL KOŞUL VE AÇIKLAMALAR: 18, 21, 22, 23, 24, 64, 144 | 2025-YKS BAŞARI SIRASI: 22169 | 2025-YKS EN KÜÇÜK PUANI: 480.19262 | TYÇ: * | AKREDİ- TASYON: MÜDEK | KPSS: 79.931686'
+- stratum: big_guide/programme_table
+  file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+  page: 460
+  focus_record: 'KTO KARATAY ÜNİVERSİTESİ (KONYA) (Vakıf Üniversitesi) YÖKAK > MÜHENDİSLİK VE DOĞA BİLİMLERİ FAKÜLTESİ > İnşaat Mühendisliği (%50 İndirimli) | PROGRAM KODU: 204090692 | ÖĞR. SÜRE: 4 | PUAN TÜRÜ: SAY | GENEL KONT.: 14 | ÖZEL KOŞUL VE AÇIKLAMALAR: 18, 21, 64, 144 | TYÇ: * | AKREDİ- TASYON: MÜDEK | KPSS: 68.964606'
+- stratum: big_guide/programme_table
+  file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+  page: 487
+  focus_record: 'YAŞAR ÜNİVERSİTESİ (İZMİR) (Vakıf Üniversitesi) YÖKAK > İNSAN VE TOPLUM BİLİMLERİ FAKÜLTESİ > Psikoloji (İngilizce) (Ücretli) | PROGRAM KODU: 206010945 | ÖĞR. SÜRE: 4 | PUAN TÜRÜ: EA | GENEL KONT.: 40 | ÖZEL KOŞUL VE AÇIKLAMALAR: 18, 22, 23, 24, 64 | 2025-YKS BAŞARI SIRASI: 1254055 | 2025-YKS EN KÜÇÜK PUANI: 210.84597'
+- stratum: big_guide/programme_table
+  file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+  page: 571
+  focus_record: 'ANADOLU ÜNİVERSİTESİ (ESKİŞEHİR) (Devlet Üniversitesi) YÖKAK > ENGELLİLER ENTEGRE YÜKSEKOKULU > Grafik Sanatlar (KKTC Uyruklu) | KODU: 101090601 | KONTEN- JAN: 1 | ÖZEL KOŞUL VE AÇIKLAMALAR: 1, 5'
+- stratum: big_guide/programme_condition
+  file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+  page: 105
+  focus_record: 'DOĞUŞ ÜNİVERSİTESİ (İSTANBUL) (Vakıf Üniversitesi) > MESLEK YÜKSEKOKULU > Mahkeme Büro Hizmetleri (Burslu) | PROGRAM KODU: 201290586 | ÖĞR. SÜRE: 2 | PUAN TÜRÜ: TYT | GENEL KONT.: 7 | ŞEHİT VE GAZİ YAK. KONT.: 1 | ÖZEL KOŞUL VE AÇIKLAMALAR: 18, 21, 64 | 2025-YKS BAŞARI SIRASI: 690169 | 2025-YKS EN KÜÇÜK PUAN: 314.43686'
+- stratum: big_guide/programme_condition
+  file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+  page: 127
+  focus_record: 'İSTİNYE ÜNİVERSİTESİ (İSTANBUL) (Vakıf Üniversitesi) YÖKAK > MESLEK YÜKSEKOKULU > Bilgisayar Programcılığı (Burslu) | PROGRAM KODU: 208450778 | ÖĞR. SÜRE: 2 | PUAN TÜRÜ: TYT | GENEL KONT.: 12 | ŞEHİT VE GAZİ YAK. KONT.: 2 | ÖZEL KOŞUL VE AÇIKLAMALAR: 18, 21, 64 | 2025-YKS BAŞARI SIRASI: 296124 | 2025-YKS EN KÜÇÜK PUAN: 367.97830'
+- stratum: big_guide/programme_condition
+  file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+  page: 260
+  focus_record: 'KİLİS 7 ARALIK ÜNİVERSİTESİ (Devlet Üniversitesi) > KİLİSLİ MUALLİM RIFAT EĞİTİM FAKÜLTESİ > Fen Bilgisi Öğretmenliği | PROGRAM KODU: 106810171 | ÖĞR. SÜRE: 4 | PUAN TÜRÜ: SAY | GENEL KONT.: 10 | OK.BİR KONT.: 1 | MEB: 1 | ÖZEL KOŞUL VE AÇIKLAMALAR: 1, 150, 151 | D.DR. SAYI: 3 | DR.ÖĞR. ÜYE SAYI: 3 | KPSS: 69.213830'
+- stratum: big_guide/programme_condition
+  file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+  page: 265
+  focus_record: 'MANİSA CELÂL BAYAR ÜNİVERSİTESİ (Devlet Üniversitesi) YÖKAK > BİLGİSAYAR VE BİLİŞİM BİLİMLERİ FAKÜLTESİ > Yapay Zeka ve Makine Öğrenmesi | PROGRAM KODU: 102590643 | ÖĞR. SÜRE: 4 | PUAN TÜRÜ: SAY | GENEL KONT.: 30 | OK.BİR KONT.: 1 | 34 YAŞ ÜSTÜ KADIN KONT.: 1 | ÖZEL KOŞUL VE AÇIKLAMALAR: 320 | 2025-YKS BAŞARI SIRASI: 120472 | 2025-YKS EN KÜÇÜK PUANI: 383.30776 | DR.ÖĞR. ÜYE SAYI: 2'
+- stratum: big_guide/programme_condition
+  file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+  page: 311
+  focus_record: 'TOKAT GAZİOSMANPAŞA ÜNİVERSİTESİ (Devlet Üniversitesi) YÖKAK > EĞİTİM FAKÜLTESİ > İlköğretim Matematik Öğretmenliği | PROGRAM KODU: 104310516 | ÖĞR. SÜRE: 4 | PUAN TÜRÜ: SAY | GENEL KONT.: 15 | OK.BİR KONT.: 1 | MEB: 1 | ÖZEL KOŞUL VE AÇIKLAMALAR: 1, 150, 151 | P.DR. SAYI: 3 | D.DR. SAYI: 2 | DR.ÖĞR. ÜYE SAYI: 2 | TYÇ: * | AKREDİ- TASYON: EPDAD | KPSS: 74.690219'
+- stratum: big_guide/programme_condition
+  file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+  page: 323
+  focus_record: 'YOZGAT BOZOK ÜNİVERSİTESİ (Devlet Üniversitesi) YÖKAK > EĞİTİM FAKÜLTESİ > Okul Öncesi Öğretmenliği | PROGRAM KODU: 102310249 | ÖĞR. SÜRE: 4 | PUAN TÜRÜ: SÖZ | GENEL KONT.: 40 | OK.BİR KONT.: 1 | MEB: 2 | ÖZEL KOŞUL VE AÇIKLAMALAR: 1, 150, 151 | 2025-YKS BAŞARI SIRASI: 29406 | 2025-YKS EN KÜÇÜK PUANI: 369.03860 | P.DR. SAYI: 1 | DR.ÖĞR. ÜYE SAYI: 2 | KPSS: 70.221265'
+- stratum: big_guide/programme_condition
+  file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+  page: 417
+  focus_record: 'İSTANBUL MEDİPOL ÜNİVERSİTESİ (Vakıf Üniversitesi) YÖKAK > GÜZEL SANATLAR TASARIM VE MİMARLIK FAKÜLTESİ > İç Mimarlık ve Çevre Tasarımı (Ücretli) | PROGRAM KODU: 203100857 | ÖĞR. SÜRE: 4 | PUAN TÜRÜ: EA | GENEL KONT.: 38 | ÖZEL KOŞUL VE AÇIKLAMALAR: 18, 64 | 2025-YKS BAŞARI SIRASI: ... | 2025-YKS EN KÜÇÜK PUANI: ---- | KPSS: 64.942993'
+- stratum: big_guide/programme_condition
+  file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+  page: 492
+  focus_record: 'YEDİTEPE ÜNİVERSİTESİ (İSTANBUL) (Vakıf Üniversitesi) YÖKAK > İŞLETME FAKÜLTESİ > İşletme (İngilizce) (UOLP-North Carolına Wılmıngton Üniversitesi (uncw)) (Ücretli) | PROGRAM KODU: 206100500 | ÖĞR. SÜRE: 4 | PUAN TÜRÜ: EA | GENEL KONT.: 5 | ÖZEL KOŞUL VE AÇIKLAMALAR: 22, 23, 24, 64, 164, 269 | 2025-YKS BAŞARI SIRASI: ... | 2025-YKS EN KÜÇÜK PUANI: ----'
+- stratum: big_guide/fee_table
+  file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+  page: 716
+- stratum: big_guide/fee_table
+  file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+  page: 727
+- stratum: big_guide/fee_table
+  file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+  page: 728
+- stratum: big_guide/fee_table
+  file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+  page: 738
+- stratum: big_guide/fee_table
+  file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+  page: 766
+- stratum: big_guide/prose
+  file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+  page: 5
+- stratum: big_guide/prose
+  file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+  page: 8
+- stratum: big_guide/prose
+  file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+  page: 550
+- stratum: big_guide/prose
+  file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+  page: 551
+- stratum: big_guide/prose
+  file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+  page: 556
+- stratum: big_guide/prose
+  file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+  page: 563
+- stratum: big_guide/prose
+  file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+  page: 600
+- stratum: big_guide/prose
+  file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+  page: 772
+- stratum: other/prose
+  file: basvuru-kilavuzu-7oeck0-08135106.pdf
+  page: 13
+- stratum: other/prose
+  file: basvuru-kilavuzu-8g5h1l-29160339.pdf
+  page: 15
+- stratum: other/prose
+  file: basvuru-kilavuzu-8g5h1l-29160339.pdf
+  page: 25
+- stratum: other/prose
+  file: basvuru-kilavuzu-pijez5-06105839.pdf
+  page: 3
+- stratum: other/prose
+  file: basvuru-kilavuzu-pijez5-06105839.pdf
+  page: 14
+- stratum: other/prose
+  file: basvuru-kilavuzu-pijez5-06105839.pdf
+  page: 15
+- stratum: other/prose
+  file: basvuru-kilavuzu-pijez5-06105839.pdf
+  page: 28
+- stratum: other/prose
+  file: basvuru-kilavuzu-pijez5-06105839.pdf
+  page: 37
+- stratum: other/prose
+  file: basvuru_kilavuz06022026.pdf
+  page: 16
+- stratum: other/prose
+  file: basvuru_kilavuz06022026.pdf
+  page: 31
+- stratum: other/prose
+  file: basvuru_kilavuz06022026.pdf
+  page: 43
+- stratum: other/prose
+  file: basvuru_kilavuz06022026.pdf
+  page: 53
+- stratum: other/prose
+  file: basvuru_kilavuz06022026.pdf
+  page: 123
+- stratum: other/prose
+  file: basvuru_kilavuz06022026.pdf
+  page: 142
+- stratum: other/table
+  file: basvuru_kilavuz06022026.pdf
+  page: 86
+- stratum: other/table
+  file: basvuru_kilavuz06022026.pdf
+  page: 87
+- stratum: other/table
+  file: basvuru_kilavuz06022026.pdf
+  page: 115
+- stratum: other/table
+  file: basvuru_kilavuz06022026.pdf
+  page: 119
+- stratum: other/table
+  file: bm_yk26d06022026.pdf
+  page: 34
+- stratum: other/table
+  file: bm_yk26d06022026.pdf
+  page: 55
+- stratum: other/table
+  file: bm_yk26d06022026.pdf
+  page: 61
+- stratum: other/table
+  file: bm_yk26d06022026.pdf
+  page: 67

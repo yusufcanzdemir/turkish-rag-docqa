@@ -87,6 +87,8 @@ def test_all_problems_are_reported_at_once() -> None:
         (unanswerable(key_facts=["x"]), "must not have gold sources"),
         (answerable(type="multi_turn"), "needs a non-empty 'history'"),
         (answerable(history=["ALES'te hangi puan türleri var?"]), "only allowed for type"),
+        (answerable(origin="llm"), "unknown origin"),
+        (answerable(tags="multi_hop"), "'tags' must be a list"),
     ],
 )
 def test_structural_rules(question: dict[str, Any], expected: str) -> None:
@@ -162,8 +164,21 @@ def test_corpus_check_warns_about_gold_page_without_key_facts() -> None:
     assert report.errors == []
     assert report.warnings == [f"q001: gold page {ALES} p.38 contains none of the key facts"]
 
+    multi_hop = {**question, "tags": ["multi_hop"]}
+    report = check_against_corpus(parse_eval_set({"questions": [multi_hop]}), PAGE_TEXTS)
+    assert report.warnings == []  # the first page only leads to the answer
+
 
 def test_example_set_in_repo_is_structurally_valid() -> None:
     path = Path(__file__).parents[1] / "data" / "eval" / "questions.yaml"
 
     assert load_eval_set(path)
+
+
+def test_origin_defaults_to_human_and_tags_are_kept() -> None:
+    questions = parse_eval_set(
+        {"questions": [answerable(), unanswerable(origin="drafted", tags=["near_miss"])]}
+    )
+
+    assert questions[0].origin == "human" and questions[0].tags == ()
+    assert questions[1].origin == "drafted" and questions[1].tags == ("near_miss",)

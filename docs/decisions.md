@@ -616,3 +616,29 @@ record; rows above the column header (a paragraph the detector took for a row) a
   University's Kozan vocational school and lost its IDF.
 - BGE-M3 and Qwen3-Embedding lose more than the E5 models with the larger corpus (Qwen3 + titles +
   hybrid: Hit@5 0.96 → 0.88, MRR 0.85 → 0.80).
+
+---
+
+## D-026: Evaluation set extended with LLM-drafted, human-checked questions from a random page sample
+
+**Date:** 2026-10-18
+
+**Decision:** The set grows from 35 to ~150 questions. ~90 are drafted by an LLM that is not part
+of the system under test (Claude) from a seeded, stratified random sample of pages
+(`scripts/sample_pages.py`, seed 42: programme tables, programme rows with conditions, fee tables
+and prose of the placement guide; prose and tables of the other guides; existing gold pages
+excluded), and checked one by one by a person; ~25 are written freely by the person. Questions
+carry `origin` (human / drafted) and `tags`; run records store the hash of the question file.
+
+**Why:**
+- With 25 answerable questions one question is 0.04 of a metric; most Phase 8–9 differences were
+  within that. With ~150 it is below 0.01.
+- Writing 100+ questions with verified key facts and pages by hand would take days; checking a
+  draft against its page takes a minute or two.
+- Two biases are controlled: selection (the drafter would favour pages where a question is easy
+  to write; pages and, for table pages, the row are drawn at random) and circularity (questions
+  phrased by the generator or judge model, Qwen, would favour that model; the drafter is another
+  model). Questions written freely by the person add phrasings an LLM would not produce (typos,
+  incomplete or combined questions).
+- Drafted and human questions can be reported separately to check whether drafted questions are
+  easier.

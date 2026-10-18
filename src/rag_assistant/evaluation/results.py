@@ -4,6 +4,7 @@ Each run gets its own folder with the exact config, the environment it ran in, t
 metrics and the per-question records, so any number in docs/experiments.md can be traced back.
 """
 
+import hashlib
 import json
 import platform
 import shutil
@@ -104,10 +105,16 @@ def save_run(
         config_path: Config file used for the run (copied as is).
         summary: Aggregated metrics.
         records: Per-question results (dataclasses or dicts), one JSON line each.
-        extra: Run parameters that are not in the config (eval set path, k values, ...).
+        extra: Run parameters that are not in the config (eval set path, k values, ...). If it
+            names an ``eval_set`` file, the file's hash is added as ``eval_set_sha1``.
     """
     shutil.copyfile(config_path, run_dir / "config.yaml")
-    info = {"environment": environment_info(), "run": extra or {}}
+    extra = dict(extra or {})
+    eval_set = Path(extra["eval_set"]) if "eval_set" in extra else None
+    if eval_set is not None and eval_set.is_file():
+        # The set grows over time (35 questions in Phase 6-9.4); the hash tells runs apart.
+        extra["eval_set_sha1"] = hashlib.sha1(eval_set.read_bytes()).hexdigest()[:12]
+    info = {"environment": environment_info(), "run": extra}
     (run_dir / "run_info.json").write_text(
         json.dumps(info, ensure_ascii=False, indent=2), encoding="utf-8"
     )
