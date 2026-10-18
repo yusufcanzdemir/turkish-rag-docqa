@@ -11,6 +11,7 @@ from typing import Any
 from rag_assistant.chunking.base import Chunk
 from rag_assistant.embedding import Embedder, build_embedder
 from rag_assistant.generation import LLM, RAGPipeline, build_llm
+from rag_assistant.generation.ollama_server import ensure_ollama_running
 from rag_assistant.retrieval import DenseRetriever, Retriever
 from rag_assistant.utils.config import load_config
 from rag_assistant.vectorstore import VectorStore, build_vector_store
@@ -93,9 +94,15 @@ def build_retriever_from_config(config: PipelineConfig) -> Retriever:
 
 
 def build_llm_from_config(config: PipelineConfig) -> LLM:
-    """Create the LLM client described in the ``generation`` section."""
+    """Create the LLM client described in the ``generation`` section.
+
+    With ``auto_start: true`` a local Ollama server is started if it is not running.
+    """
     options = dict(config["generation"])
-    return build_llm(options.pop("backend"), **options)
+    backend = options.pop("backend")
+    if options.pop("auto_start", False) and backend == "ollama":
+        ensure_ollama_running(options["host"])
+    return build_llm(backend, **options)
 
 
 def build_rag_from_config(config: PipelineConfig) -> RAGPipeline:
