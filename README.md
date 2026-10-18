@@ -7,15 +7,18 @@ This capstone project develops a Retrieval-Augmented Generation (RAG) assistant 
 
 ## Status
 
-✅ **Phase 7 – BM25 and hybrid search** (done, prototype milestone) · next: Phase 8
+✅ **Phase 8 – Re-ranking** (done) · next: Phase 9 (experiment matrix)
 
 Results on the 35-question set with `qwen3.5:4b` (details in [docs/experiments.md](docs/experiments.md)).
-Hybrid retrieval (dense + Turkish BM25, fused with RRF) is the default configuration.
+Hybrid retrieval (dense + Turkish BM25, fused with RRF) is the default configuration; cross-encoder
+re-ranking was tested and is off by default because it lowered answer quality (D-020).
 
 | Config | Hit@1 | Hit@5 | MRR@10 | Correct answers | Hallucinated sentences | Unanswerable refused | Mean latency |
 |---|---|---|---|---|---|---|---|
 | dense (baseline) | 0.60 | 0.80 | 0.69 | 0.48 (human) · 0.40 (judge) | 0.32 (human) · 0.25 (judge) | 9/10 | 2.9 s |
-| **hybrid** | **0.72** | **0.88** | **0.78** | 0.52 (judge) | 0.20 (judge) | 9/10 | 2.9 s |
+| **hybrid** | **0.72** | **0.88** | 0.78 | 0.52 (judge) | 0.20 (judge) | 9/10 | 3.1 s |
+| hybrid + bge-reranker-v2-m3 | 0.72 | 0.84 | 0.78 | 0.48 (judge) | 0.27 (judge) | 7/10 | 3.9 s |
+| hybrid + Qwen3-Reranker-0.6B | 0.72 | 0.88 | 0.79 | 0.44 (judge) | 0.20 (judge) | 6/10 | 4.7 s |
 
 Judge numbers are relative indicators only (agreement with human labels: kappa ≈ 0.3, D-016).
 
@@ -29,7 +32,7 @@ Judge numbers are relative indicators only (agreement with human labels: kappa �
 | 5     | Web interface (FastAPI + HTML)            | Done        |
 | 6     | Evaluation framework                      | Done        |
 | 7     | BM25 and hybrid search                    | Done        |
-| 8     | Re-ranking                                | Planned     |
+| 8     | Re-ranking                                | Done        |
 | 9     | Experiment matrix                         | Planned     |
 | 10    | Analysis and final release                | Planned     |
 
@@ -108,12 +111,20 @@ python scripts/export_review.py --run results/<timestamp>_baseline_answers
 python scripts/score_review.py --run results/<timestamp>_baseline_answers
 # Abstention threshold: score distribution plot and threshold sweep
 python scripts/calibrate_threshold.py --run results/<timestamp>_baseline_answers
-# Comparison report (Markdown tables, per-question changes, Hit@k chart)
+# Comparison report (Markdown tables, per-question changes, Hit@k and accuracy-vs-latency charts)
 python scripts/compare_runs.py --name my_comparison     --retrieval results/<ts>_baseline_retrieval results/<ts>_hybrid_retrieval     --answers results/<ts>_baseline_answers results/<ts>_hybrid_answers
 ```
 
+```bash
+# Abstention signal: does the reranker score separate unanswerable questions better than cosine?
+python scripts/compare_gate_signals.py --name my_signals     --runs results/<ts>_rerank_bge_retrieval results/<ts>_rerank_qwen_retrieval
+```
+
 Experiment configs: `baseline` (dense), `bm25_*` (stemming variants), `hybrid`, `hybrid_k*`
-(RRF constant sweep). Each is a copy of `baseline.yaml` that differs only in its `retrieval` section.
+(RRF constant sweep), `rerank_bge` / `rerank_qwen` (hybrid + cross-encoder re-ranking of the top
+20). Each is a copy of `baseline.yaml` that differs only in its `retrieval` (and `reranking`)
+section. Each config has its own chunks file and index: run `build_chunks.py` and `build_index.py`
+with `--config` before evaluating it. Indexes built before D-021 (`hnsw_ef_search`) must be rebuilt.
 
 ## Development
 
