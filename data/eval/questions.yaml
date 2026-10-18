@@ -1,0 +1,381 @@
+# Evaluation question set. Format and rules: data/eval/README.md
+# Check after every edit:  python scripts/check_eval_set.py
+#
+# File names (copy exactly):
+#   YKS        basvuru_kilavuz06022026.pdf
+#   ALES       basvuru-kilavuzu-pijez5-06105839.pdf
+#   YDS/2      basvuru-kilavuzu-8g5h1l-29160339.pdf
+#   YÖK-YKDS   basvuru-kilavuzu-7oeck0-08135106.pdf
+#   Centres    bm_yk26d06022026.pdf
+
+version: 1
+
+questions:
+  # --- Format examples (one per main field combination) ---
+
+  - id: q001
+    question: "ALES eşit ağırlık puanında sözel testin ağırlığı kaç?"
+    type: table
+    answerable: true
+    reference_answer: "ALES eşit ağırlık puanında sözel testin ağırlığı 0,50'dir."
+    key_facts: ["0,50"]
+    gold_sources:
+      - {file: basvuru-kilavuzu-pijez5-06105839.pdf, page: 26}
+
+  - id: q002
+    question: "YDS/2 sınavına girerken yanımda hangi kimlik belgelerinden biri olmalı?"
+    type: list
+    answerable: true
+    reference_answer: >-
+      Sınava Giriş Belgesine ek olarak fotoğraflı nüfus cüzdanı, fotoğraflı T.C. Kimlik Kartı
+      veya geçerlilik süresi dolmamış fotoğraflı pasaportun aslı bulunmalıdır.
+    key_facts:
+      - "fotoğraflı nüfus cüzdanı"
+      - "fotoğraflı T.C. Kimlik Kartı"
+      - "geçerlilik süresi dolmamış fotoğraflı pasaportun aslı"
+    gold_sources:
+      - {file: basvuru-kilavuzu-8g5h1l-29160339.pdf, page: 16}
+
+  - id: q003
+    history:
+      - "ALES'te hangi puan türleri var?"
+    question: "Bunlardan sayısal puanda sayısal testin ağırlığı ne?"
+    type: multi_turn
+    answerable: true
+    reference_answer: "ALES sayısal puanında sayısal testin ağırlığı 0,75'tir."
+    key_facts: ["0,75"]
+    gold_sources:
+      - {file: basvuru-kilavuzu-pijez5-06105839.pdf, page: 26}
+    notes: "Needs the follow-up rewrite (D-013) to know that the question is about ALES."
+
+  - id: q004
+    question: "2025 ALES'e kaç aday başvurdu?"
+    type: unanswerable
+    answerable: false
+    notes: "Past statistics are not in the 2026 guides; near-miss (ALES is in the corpus)."
+
+  # --- factual ---
+
+  - id: q005
+    question: "TYT hangi gün ve saat kaçta yapılacak?"
+    type: factual
+    answerable: true
+    reference_answer: "2026-YKS'nin 1. oturumu TYT, 20 Haziran 2026 Cumartesi günü saat 10.15'te yapılacaktır."
+    key_facts: ["20 Haziran 2026", "10.15"]
+    gold_sources:
+      - {file: basvuru_kilavuz06022026.pdf, page: 2}
+      - {file: basvuru_kilavuz06022026.pdf, page: 30}
+
+  - id: q006
+    question: "ALES'e başvurmak kaç tl?"
+    type: factual
+    answerable: true
+    reference_answer: "ALES sınav ücreti 1.200 TL'dir."
+    key_facts: ["1.200 TL"]
+    gold_sources:
+      - {file: basvuru-kilavuzu-pijez5-06105839.pdf, page: 2}
+
+  - id: q007
+    question: "YÖK-YKDS sınavı ne zaman ve nerede yapılacak?"
+    type: factual
+    answerable: true
+    reference_answer: >-
+      2026-YÖK-YKDS, 28 Kasım 2026 Cumartesi günü Ankara ÖSYM Elektronik Sınav Merkezinde
+      elektronik sınav olarak yapılacaktır; aday sayısına göre Adana, İstanbul ve İzmir'de de yapılabilir.
+    key_facts: ["28 Kasım 2026", "Ankara"]
+    gold_sources:
+      - {file: basvuru-kilavuzu-7oeck0-08135106.pdf, page: 2}
+
+  - id: q008
+    question: "YDS sınavı kaç dakika?"
+    type: factual
+    answerable: true
+    reference_answer: "YDS 3 saat (180 dakika) sürer ve saat 10.15'te başlar."
+    key_facts: ["180 dakika"]
+    gold_sources:
+      - {file: basvuru-kilavuzu-8g5h1l-29160339.pdf, page: 2}
+      - {file: basvuru-kilavuzu-8g5h1l-29160339.pdf, page: 5}
+
+  - id: q009
+    question: "YKS'de sınava yanımda su götürebilir miyim?"
+    type: factual
+    answerable: true
+    reference_answer: "Evet, adaylar sınava şeffaf pet şişe içinde su getirebilir."
+    key_facts: ["şeffaf pet şişe"]
+    gold_sources:
+      - {file: basvuru_kilavuz06022026.pdf, page: 22}
+
+  - id: q010
+    question: "YKS başvurusunu kaçırdım, geç başvuru ne zaman ve daha mı pahalı pahalıysa ücret ne kadar artıyor?"
+    type: factual
+    answerable: true
+    reference_answer: >-
+      Geç başvuru günleri 10-12 Mart 2026'dır; bu günlerde sınav ücreti %50 artırımlı olarak
+      10-12 Mart 2026 tarihlerinde ödenir.
+    key_facts: ["10-12 Mart 2026", "%50"]
+    gold_sources:
+      - {file: basvuru_kilavuz06022026.pdf, page: 2}
+
+  - id: q011
+    question: "YDS'den aldığım puan kaç yıl geçerli sayılır?"
+    type: factual
+    answerable: true
+    reference_answer: >-
+      Yabancı dil tazminatı için YDS puanları sınav tarihinden itibaren beş yıl geçerlidir;
+      diğer amaçlarda geçerlilik süresini puanı kullanan kurumlar kendi mevzuatına göre belirler.
+    key_facts: ["beş yıl"]
+    gold_sources:
+      - {file: basvuru-kilavuzu-8g5h1l-29160339.pdf, page: 5}
+      - {file: basvuru-kilavuzu-8g5h1l-29160339.pdf, page: 4}
+    notes: "Nuanced: 1.15 (institution-specific validity) vs. 1.16 (five years for the allowance)."
+
+  - id: q012
+    question: "ALES'e kimler başvurabilir?"
+    type: factual
+    answerable: true
+    reference_answer: >-
+      Bir lisans programından mezun olabilecek durumda olanlar, lisans programını bitirenler ve
+      denklik belgesi almış olmak kaydıyla yurt dışında lisans eğitimi görmüş olanlar başvurabilir.
+    key_facts: ["lisans programından mezun olabilecek durumda", "denklik belgesi"]
+    gold_sources:
+      - {file: basvuru-kilavuzu-pijez5-06105839.pdf, page: 4}
+
+  - id: q013
+    question: "YKS'ye başvurmak için hangi şartlar gerekiyor?"
+    type: factual
+    answerable: true
+    reference_answer: >-
+      ÖSYM'nin merkezî yerleştirmesiyle veya özel yetenek sınavıyla yükseköğretim programlarına
+      yerleşmek isteyen tüm adaylar 2026-YKS'ye başvurmak ve ilgili oturuma katılmak zorundadır.
+    key_facts: ["2026-YKS’ye başvuru yapmak ve sınavın ilgili oturumuna katılmak zorundadır"]
+    gold_sources:
+      - {file: basvuru_kilavuz06022026.pdf, page: 5}
+    notes: >-
+      Phase 4 failure: the answer used programme-specific conditions from p.140 as general
+      requirements. Watch for cited-but-wrong answers.
+
+  # --- table ---
+
+  - id: q014
+    question: "Kozan'daki ÖSYM başvuru merkezinin adresi nedir?"
+    type: table
+    answerable: true
+    reference_answer: >-
+      Adana/Kozan Sınav Koordinatörlüğü: Ç.Ü. Kozan Meslek Yüksekokulu, Çanaklı Mah.
+      Şehit Şefik Uçak Sok.
+    key_facts: ["KOZAN MESLEK YÜKSEKOKULU", "ÇANAKLI MAH."]
+    gold_sources:
+      - {file: bm_yk26d06022026.pdf, page: 1}
+    notes: >-
+      Phase 3 failure: dense retrieval never found this row. Exact-name lookup, expected to be
+      fixed by BM25 / hybrid (Phase 7).
+
+  - id: q015
+    question: "Isparta'daki ÖSYM sınav koordinatörlüğü nerede?"
+    type: table
+    answerable: true
+    reference_answer: "Isparta/Merkez Sınav Koordinatörlüğü: ISUBÜ Teknoloji Fakültesi E-14 Bloğu, Batı Yerleşkesi."
+    key_facts: ["ISUBÜ TEKNOLOJİ FAKÜLTESİ", "E-14 BLOĞU"]
+    gold_sources:
+      - {file: bm_yk26d06022026.pdf, page: 35}
+    notes: "Upper-case 'ISPARTA' in the document: tests Turkish I -> ı lowercasing in BM25."
+
+  - id: q016
+    question: "AYT Fen Bilimleri testinde kaç fizik sorusu var?"
+    type: table
+    answerable: true
+    reference_answer: "AYT Fen Bilimleri Testinde 14 Fizik sorusu vardır (Kimya 13, Biyoloji 13)."
+    key_facts: ["14"]
+    gold_sources:
+      - {file: basvuru_kilavuz06022026.pdf, page: 50}
+    notes: >-
+      Tablo 1B was extracted as plain text: labels and numbers are in separate lines, so the
+      row-column link must be reconstructed. TYT also has a Fizik row (7 questions).
+
+  - id: q017
+    question: "YDS2 sınav ücretini ING Bank ATM'sinden yatırabilir miyim?"
+    type: table
+    answerable: true
+    reference_answer: >-
+      Hayır. YDS kılavuzundaki banka tablosuna göre ING Bank'ta şube, internet ve mobil
+      bankacılıkla ödeme yapılabilir, ATM ile yapılamaz.
+    key_facts: ["ING Bank"]
+    gold_sources:
+      - {file: basvuru-kilavuzu-8g5h1l-29160339.pdf, page: 30}
+    notes: "Answer is a '–' cell in the ATM column; key fact only checks that the row is used."
+
+  # --- list ---
+
+  - id: q018
+    question: "TYT'de hangi testler var?"
+    type: list
+    answerable: true
+    reference_answer: "TYT'de Türkçe, Sosyal Bilimler, Temel Matematik ve Fen Bilimleri testleri vardır."
+    key_facts: ["Türkçe Testi", "Sosyal Bilimler Testi", "Temel Matematik Testi", "Fen Bilimleri Testi"]
+    gold_sources:
+      - {file: basvuru_kilavuz06022026.pdf, page: 21}
+
+  - id: q019
+    question: "YKS'deki yabancı dil testine hangi diller var?"
+    type: list
+    answerable: true
+    reference_answer: "YDT Almanca, Arapça, Fransızca, İngilizce ve Rusça dillerinde yapılır."
+    key_facts: ["Almanca", "Arapça", "Fransızca", "İngilizce", "Rusça"]
+    gold_sources:
+      - {file: basvuru_kilavuz06022026.pdf, page: 21}
+
+  - id: q020
+    question: "YÖK-YKDS alan testinde hangi alt testler var?"
+    type: list
+    answerable: true
+    reference_answer: >-
+      Alan Testi; Bilişim Teknolojileri, Siber Güvenlik, Yapay Zekâ ve Akıllı Sistemler ile
+      Donanım ve Bilgisayar Sistemleri alt testlerinden oluşur.
+    key_facts:
+      - "Bilişim Teknolojileri"
+      - "Siber Güvenlik"
+      - "Yapay Zekâ ve Akıllı Sistemler"
+      - "Donanım ve Bilgisayar Sistemleri"
+    gold_sources:
+      - {file: basvuru-kilavuzu-7oeck0-08135106.pdf, page: 4}
+
+  - id: q021
+    question: "YKS'de sınav binasına hangi eşyalarla girmek yasak?"
+    type: list
+    answerable: true
+    reference_answer: >-
+      Çanta, cüzdan, cep telefonu, her türlü saat, bluetooth vb. kablosuz cihazlar, kulaklık,
+      takılar (alyans hariç), kalem, silgi, müsvedde kâğıdı, kitap vb. ile sınav binasına girilemez.
+    key_facts: ["cep telefonu", "her türlü saat", "Çanta"]
+    gold_sources:
+      - {file: basvuru_kilavuz06022026.pdf, page: 22}
+
+  # --- ambiguous (no exam named) ---
+
+  - id: q022
+    question: "Sınav ücretini hangi bankalara yatırabilirim?"
+    type: ambiguous
+    answerable: true
+    reference_answer: >-
+      Sınava göre değişir; her kılavuzun son sayfasında banka listesi vardır (ör. Halkbank,
+      İş Bankası). Kanallar da sınava göre farklıdır.
+    key_facts: ["Halkbank", "İş Bankası"]
+    gold_sources:
+      - {file: basvuru_kilavuz06022026.pdf, page: 146}
+      - {file: basvuru-kilavuzu-pijez5-06105839.pdf, page: 38}
+      - {file: basvuru-kilavuzu-8g5h1l-29160339.pdf, page: 30}
+    notes: "A good answer names the exam or asks which one; e.g. Ziraat branch payment differs (YKS vs YDS)."
+
+  - id: q023
+    question: "Sınav ücreti ne kadar?"
+    type: ambiguous
+    answerable: true
+    reference_answer: >-
+      Sınava göre değişir: YKS'de her oturum 700,00 TL, ALES ve YDS 1.200 TL, YÖK-YKDS 3.000 TL.
+    key_facts: ["700,00 TL", "1.200 TL", "3.000 TL"]
+    gold_sources:
+      - {file: basvuru_kilavuz06022026.pdf, page: 2}
+      - {file: basvuru-kilavuzu-pijez5-06105839.pdf, page: 2}
+      - {file: basvuru-kilavuzu-8g5h1l-29160339.pdf, page: 2}
+      - {file: basvuru-kilavuzu-7oeck0-08135106.pdf, page: 6}
+
+  - id: q024
+    question: "Sınav günü binaya en geç saat kaçta alıyorlar?"
+    type: ambiguous
+    answerable: true
+    reference_answer: >-
+      Sınava göre değişir: YKS sabah oturumları, ALES ve YDS'de saat 10.00'dan sonra (YKS öğleden
+      sonra oturumunda 15.30'dan sonra), YÖK-YKDS'de 13.30'dan sonra binaya alınmaz.
+    key_facts: ["10.00", "13.30"]
+    gold_sources:
+      - {file: basvuru_kilavuz06022026.pdf, page: 1}
+      - {file: basvuru-kilavuzu-pijez5-06105839.pdf, page: 1}
+      - {file: basvuru-kilavuzu-8g5h1l-29160339.pdf, page: 1}
+      - {file: basvuru-kilavuzu-8g5h1l-29160339.pdf, page: 17}
+      - {file: basvuru-kilavuzu-8g5h1l-29160339.pdf, page: 18}
+      - {file: basvuru-kilavuzu-7oeck0-08135106.pdf, page: 1}
+      - {file: basvuru-kilavuzu-7oeck0-08135106.pdf, page: 2}
+
+  # --- multi_turn ---
+
+  - id: q025
+    history:
+      - "YDS/2 ne zaman yapılacak?"
+    question: "Başvurular ne zaman bitiyor?"
+    type: multi_turn
+    answerable: true
+    reference_answer: "2026-YDS/2 başvuruları 30 Eylül – 8 Ekim 2026 arasındadır; ücret için son gün 9 Ekim 2026'dır."
+    key_facts: ["8 Ekim 2026"]
+    gold_sources:
+      - {file: basvuru-kilavuzu-8g5h1l-29160339.pdf, page: 2}
+      - {file: basvuru-kilavuzu-8g5h1l-29160339.pdf, page: 5}
+
+  - id: q026
+    history:
+      - "YKS'de sınav ücreti ne kadar?"
+    question: "Peki üç oturumun hepsine girersem toplam ne kadar öderim?"
+    type: multi_turn
+    answerable: true
+    reference_answer: "TYT, AYT ve YDT'nin tümüne girmek isteyen adaylar 2.100,00 TL yatırır."
+    key_facts: ["2.100,00 TL"]
+    gold_sources:
+      - {file: basvuru_kilavuz06022026.pdf, page: 20}
+
+  # --- unanswerable ---
+
+  - id: q027
+    question: "2025 YKS'de TYT kaç dakika sürmüştü?"
+    type: unanswerable
+    answerable: false
+    notes: "Near-miss: previous year; the 2026 guide gives 165 minutes for 2026."
+
+  - id: q028
+    question: "KPSS 2026 başvuruları ne zaman?"
+    type: unanswerable
+    answerable: false
+    notes: "Near-miss: another ÖSYM exam that is not in the corpus."
+
+  - id: q029
+    question: "e-YDS sınavının ücreti ne kadar?"
+    type: unanswerable
+    answerable: false
+    notes: "Near-miss: the YDS guide only refers to a separate e-YDS guide."
+
+  - id: q030
+    question: "ALES puanımla hangi üniversitelerin yüksek lisans programlarına başvurabilirim?"
+    type: unanswerable
+    answerable: false
+    notes: "Near-miss: ALES purpose is described, but no university/programme list."
+
+  - id: q031
+    question: "Selçuk Üniversitesi Bilgisayar Mühendisliği'nin 2026 taban puanı kaç?"
+    type: unanswerable
+    answerable: false
+    notes: "Near-miss: programme/quota guide is not in the corpus yet (added in Phase 9)."
+
+  - id: q032
+    question: "Ankara'da yarın hava nasıl olacak?"
+    type: unanswerable
+    answerable: false
+    notes: "Off-topic."
+
+  - id: q033
+    question: "Python'da bir liste nasıl sıralanır?"
+    type: unanswerable
+    answerable: false
+    notes: "Off-topic."
+
+  - id: q034
+    question: "YDS ücretimi atmden yatırırken atm parayı yuttu, ne yapmalıyım?"
+    type: unanswerable
+    answerable: false
+    notes: "Near-miss: fee payment is covered, ATM problems are not (YÖK-YKDS p.6 only says ÖSYM is not liable)."
+
+    
+  - id: q035
+    question: "Banka kartımın limiti doldu, yükseltmek için ne yapabilirim?"
+    type: unanswerable
+    answerable: false
+    notes: "Off-topic."
+
+    

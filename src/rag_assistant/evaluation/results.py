@@ -1,0 +1,96 @@
+"""Saving experiment runs to ``results/`` in a reproducible form.
+
+Each run gets its own folder with the exact config, the environment it ran in, the aggregated
+metrics and the per-question records, so any number in docs/experiments.md can be traced back.
+"""
+
+import json
+import platform
+import shutil
+import subprocess
+import sys
+from collections.abc import Iterable
+from dataclasses import asdict, is_dataclass
+from datetime import datetime
+from importlib import metadata
+from pathlib import Path
+from typing import Any
+
+# Libraries whose version can change results.
+_TRACKED_PACKAGES = ("torch", "sentence-transformers", "chromadb", "pymupdf")
+
+
+def _git(*args: str) -> str | None:
+    """Run a git command and return its output, or None if git is unavailable."""
+    try:
+        out = subprocess.run(["git", *args], capture_output=True, text=True, check=True, timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return out.stdout.strip()
+
+
+def environment_info() -> dict[str, Any]:
+    """Describe the software and hardware a run was executed on."""
+    packages: dict[str, str | None] = {}
+    for name in _TRACKED_PACKAGES:
+        try:
+            packages[name] = metadata.version(name)
+        except metadata.PackageNotFoundError:
+            packages[name] = None
+
+    gpu = None
+    if "torch" in sys.modules:  # Only if already loaded; importing torch here would be slow.
+        torch = sys.modules["torch"]
+        if torch.cuda.is_available():
+            gpu = torch.cuda.get_device_name(0)
+
+    status = _git("status", "--porcelain")
+    return {
+        "python": platform.python_version(),
+        "platform": platform.platform(),
+        "git_commit": _git("rev-parse", "HEAD"),
+        "git_dirty": bool(status) if status is not None else None,
+        "packages": packages,
+        "gpu": gpu,
+    }
+
+
+def create_run_dir(base: str | Path, name: str) -> Path:
+    """Create ``<base>/<YYYYmmdd-HHMMSS>_<name>`` and return it."""
+    run_dir = Path(base) / f"{datetime.now():%Y%m%d-%H%M%S}_{name}"
+    run_dir.mkdir(parents=True, exist_ok=False)
+    return run_dir
+
+
+def _to_json(obj: Any) -> Any:
+    """Convert dataclasses for json.dumps."""
+    return asdict(obj) if is_dataclass(obj) and not isinstance(obj, type) else obj
+
+
+def save_run(
+    run_dir: Path,
+    config_path: Path,
+    summary: dict[str, Any],
+    records: Iterable[Any],
+    extra: dict[str, Any] | None = None,
+) -> None:
+    """Write config copy, environment, summary and per-question records of a run.
+
+    Args:
+        run_dir: Folder created by :func:`create_run_dir`.
+        config_path: Config file used for the run (copied as is).
+        summary: Aggregated metrics.
+        records: Per-question results (dataclasses or dicts), one JSON line each.
+        extra: Run parameters that are not in the config (eval set path, k values, ...).
+    """
+    shutil.copyfile(config_path, run_dir / "config.yaml")
+    info = {"environment": environment_info(), "run": extra or {}}
+    (run_dir / "run_info.json").write_text(
+        json.dumps(info, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    (run_dir / "summary.json").write_text(
+        json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    with (run_dir / "per_question.jsonl").open("w", encoding="utf-8") as f:
+        for record in records:
+            f.write(json.dumps(_to_json(record), ensure_ascii=False) + "\n")
