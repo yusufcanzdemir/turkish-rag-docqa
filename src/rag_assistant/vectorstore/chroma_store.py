@@ -34,15 +34,24 @@ class ChromaStore:
     Embeddings are computed by our own embedder, so Chroma's built-in embedding
     function is disabled.
 
+    Chroma searches an approximate HNSW graph. ``hnsw_ef_search`` is the size of the candidate
+    list kept while walking the graph: with Chroma's default (100) the best chunk was missed for
+    1 of 35 evaluation queries (cosine 0.8061 instead of 0.8102), enough to flip the abstention
+    threshold for a borderline question. 500 matched exact search on all of them (D-021).
+    The value is fixed when the collection is created; Chroma ignores it when an existing
+    collection is opened, so changing it requires rebuilding the index.
+
     Args:
         path: Folder of the persistent database.
         collection: Collection name (3-512 chars of ``[a-zA-Z0-9._-]``); one per config.
+        hnsw_ef_search: HNSW search breadth (higher = closer to exact search, slower).
     """
 
-    def __init__(self, path: str | Path, collection: str) -> None:
+    def __init__(self, path: str | Path, collection: str, hnsw_ef_search: int = 100) -> None:
         """Open (or create) the database and the collection."""
         self.path = Path(path)
         self.collection_name = collection
+        self.hnsw_ef_search = hnsw_ef_search
         # Telemetry off: nothing about the local index is sent anywhere.
         self.client = chromadb.PersistentClient(
             path=str(self.path), settings=Settings(anonymized_telemetry=False)
@@ -52,7 +61,7 @@ class ChromaStore:
     def _get_or_create(self, metadata: dict[str, str] | None = None) -> Any:
         return self.client.get_or_create_collection(
             self.collection_name,
-            configuration={"hnsw": {"space": "cosine"}},
+            configuration={"hnsw": {"space": "cosine", "ef_search": self.hnsw_ef_search}},
             metadata=metadata,
             embedding_function=None,
         )

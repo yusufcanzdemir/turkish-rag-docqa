@@ -54,3 +54,10 @@ def test_reset_clears_vectors_and_stores_index_metadata(store: ChromaStore) -> N
 def test_add_rejects_mismatched_lengths(store: ChromaStore) -> None:
     with pytest.raises(ValueError):
         store.add([_chunk("d", 4, None)], np.zeros((2, 3), dtype=np.float32))
+
+
+def test_hnsw_ef_search_is_set_on_new_collections(tmp_path: Path) -> None:
+    store = ChromaStore(tmp_path / "chroma", collection="test-index", hnsw_ef_search=500)
+    store.reset()
+
+    assert store.collection.configuration_json["hnsw"]["ef_search"] == 500

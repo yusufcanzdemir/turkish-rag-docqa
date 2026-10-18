@@ -76,6 +76,8 @@ def index_signature(config: PipelineConfig) -> dict[str, str]:
         "embedding_model": embedding["model_name"],
         "passage_prefix": embedding.get("passage_prefix", ""),
         "chunks_file": config.chunks_path.as_posix(),
+        # Fixed at index creation (Chroma ignores a new value for an existing collection).
+        "hnsw_ef_search": str(config["vectorstore"].get("hnsw_ef_search", 100)),
     }
 
 
