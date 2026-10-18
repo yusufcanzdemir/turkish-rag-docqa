@@ -14,6 +14,7 @@ ingestion:
     enabled: true            # detect tables and render trusted ones as Markdown
     max_cols: 8              # wider "tables" are usually multi-column lists
     max_duplicate_ratio: 0.3 # share of textual cells repeating their left neighbour
+    wide_tables: records     # wider tables: one self-contained record per row (D-025)
 
 chunking:
   strategy: fixed_size       # see rag_assistant.chunking.CHUNKERS

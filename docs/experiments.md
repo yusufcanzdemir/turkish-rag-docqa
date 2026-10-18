@@ -475,3 +475,22 @@ Retrieval (25 answerable questions):
 - Per question against E5-large + title + hybrid: Turkish-E5 better on q014, q019, worse on q008,
   q013; Qwen3 better on q013, q014, q019, q025, q026, worse on q002, q024.
 - Dense-only results swing more between models than hybrid ones: BM25 evens out the dense errors.
+
+### 9.4 The 775-page placement guide
+
+Ingestion with records for programme tables (D-025): 22,739 programme rows, 14,466 chunks in total
+(1,640 before). Same embedding matrix on the 35-question set, before → after
+(`results/matrix/20261018-165724_embedding/matrix.md`):
+
+| config | Hit@1 | Hit@3 | Hit@5 | Hit@10 | MRR@10 | ms |
+|---|---|---|---|---|---|---|
+| E5-large, fixed, dense | 0.60 → 0.60 | 0.76 → 0.76 | 0.84 → 0.84 | 0.92 → 0.92 | 0.70 → 0.70 | 40 → 41 |
+| E5-large, fixed, hybrid | 0.72 → 0.56 | 0.80 → 0.80 | 0.88 → 0.88 | 0.96 → 0.92 | 0.78 → 0.68 | 41 → 51 |
+| **E5-large, title, hybrid** | **0.76 → 0.76** | 0.84 → 0.84 | **0.96 → 0.96** | 0.96 → 0.96 | **0.82 → 0.82** | 42 → 54 |
+| Turkish-E5, title, hybrid | 0.80 → 0.76 | 0.88 → 0.88 | 0.92 → 0.92 | 0.96 → 0.96 | 0.85 → 0.82 | 46 → 56 |
+| BGE-M3, title, hybrid | 0.76 → 0.72 | 0.88 → 0.88 | 0.92 → 0.92 | 0.96 → 0.96 | 0.83 → 0.80 | 42 → 52 |
+| Qwen3-Embedding, title, hybrid | 0.76 → 0.72 | 0.92 → 0.84 | 0.96 → 0.88 | 1.00 → 0.96 | 0.85 → 0.80 | 96 → 104 |
+| BM25 (Snowball) alone | 0.52 → 0.52 | 0.76 → 0.72 | 0.84 → 0.76 | 0.88 → 0.80 | 0.65 → 0.62 | |
+
+The 35 questions do not ask about the new guide; this measures robustness to a 9× larger corpus
+of distracting records. Questions about the guide are added in Phase 9.5.

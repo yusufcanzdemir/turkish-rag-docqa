@@ -1,0 +1,59 @@
+paths:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  sources_file: data/sources.yaml
+ingestion:
+  parser: pymupdf
+  margin_band_ratio: 0.08
+  min_repeat_ratio: 0.5
+  tables:
+    enabled: true
+    max_cols: 8
+    max_duplicate_ratio: 0.3
+    wide_tables: records
+chunking:
+  strategy: fixed_size
+  chunk_size: 1000
+  overlap: 200
+  min_word_ratio: 0.3
+embedding:
+  backend: sentence_transformers
+  model_name: BAAI/bge-m3
+  revision: 5617a9f61b028005a4858fdac845db406aefb181
+  query_prefix: ''
+  passage_prefix: ''
+  device: auto
+  batch_size: 32
+  fp16: true
+vectorstore:
+  backend: chroma
+  path: indexes/chroma
+  hnsw_ef_search: 500
+retrieval:
+  strategy: hybrid
+  top_k: 5
+  min_score: 0.8
+  bm25:
+    stemmer: snowball
+    prefix_length: 5
+    stopwords: true
+    k1: 1.5
+    b: 0.75
+    index_title: false
+  hybrid:
+    candidates: 20
+    rrf_k: 60
+generation:
+  backend: ollama
+  model: qwen3.5:4b
+  host: http://127.0.0.1:11434
+  auto_start: true
+  temperature: 0.0
+  seed: 42
+  num_ctx: 8192
+  num_predict: 512
+  think: false
+  keep_alive: 30m
+conversation:
+  rewrite_followups: true
+  max_history_turns: 3

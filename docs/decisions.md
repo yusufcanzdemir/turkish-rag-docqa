@@ -569,3 +569,50 @@ Qwen3-Embedding-0.6B.
   The layer-1 threshold 0.80 is E5-specific and must be recalibrated for any other embedder.
 - `Alibaba-NLP/gte-multilingual-base` was not tested: it uses the same remote code as the gte
   reranker, which does not run with transformers 5 (D-019).
+
+---
+
+## D-025: Programme tables of the YKS placement guide as one record per row
+
+**Date:** 2026-10-18
+
+**Decision:** The 775-page "2026 YKS Yükseköğretim Programları ve Kontenjanları Kılavuzu" was added.
+With `ingestion.tables.wide_tables: records`, tables wider than `max_cols` and programme tables
+(first header cell "KODU" / "PROGRAM KODU") are rendered by `RecordRenderer` as one line per data
+row: `institution > unit > programme | column: value | ...`, empty cells left out, records
+separated by blank lines. Institution rows ("... ÜNİVERSİTESİ / ENSTİTÜSÜ / AKADEMİSİ") and unit
+rows (faculty, vocational school) set the context, which carries over rows, tables and pages of a
+document; a new institution resets the unit; rows without code and name continue the previous
+record; rows above the column header (a paragraph the detector took for a row) are kept as text.
+
+**Why:**
+- The programme tables (Tablo 3: 13 columns, Tablo 4: 24, Tablo 5: 6) hold ~22,700 rows. As
+  plain text every cell became a line ("103310176 / Bilgisayar Mühendisliği / 4 / SAY / 95 ...")
+  with neither the column meaning nor the university; Markdown with 24 columns is unreadable and
+  loses the university as soon as a chunk starts below its row.
+- A record answers "what was the 2025 minimum score of programme X at university Y" on its own,
+  for retrieval (dense and BM25 see university, unit and programme name together) and for the LLM.
+- Checks: all 22,739 programme codes of the plain text appear as records; the pages of the other
+  five documents are byte-identical to before (their tables are unchanged). The text grows from
+  3.0 M to 8.3 M characters because every row repeats its context; chunks grow from 1,640 to
+  14,466.
+
+**Known limitations:**
+- The fee tables of foundation universities (~pp. 700–775) have no grid lines; they stay
+  fragmented plain text ("Önlisans / İlk ve Acil Yardım / 320.000,00"), and which fee belongs to
+  which programme is unclear.
+- The condition numbers of a programme ("144") point to explanations ~400 pages later
+  ("Bk. 144 ..."); questions about them need two retrievals (multi-hop).
+- Ingestion takes ~9 minutes (table detection on every page).
+
+**Effect on the existing 35 questions** (same configs before / after,
+`results/matrix/20261018-155643_embedding` vs `results/matrix/20261018-165724_embedding`):
+- E5-large + titles + hybrid keeps all metrics (Hit@1 0.76, Hit@5 0.96, MRR 0.82); dense E5-large
+  is unchanged. Without titles hybrid drops (Hit@1 0.72 → 0.56, MRR 0.78 → 0.68).
+- The drop is not caused by chunks of the new guide entering the results (it is first for only
+  3–4 of 35 questions) but by BM25 statistics: IDF and average chunk length are corpus-wide.
+  BM25 alone: Hit@5 0.84 → 0.76; in all 9 changed questions the top 5 contains no chunk of the new
+  guide. q014 (Kozan) falls out of the BM25 top 10: "kozan" occurs in many records of Çukurova
+  University's Kozan vocational school and lost its IDF.
+- BGE-M3 and Qwen3-Embedding lose more than the E5 models with the larger corpus (Qwen3 + titles +
+  hybrid: Hit@5 0.96 → 0.88, MRR 0.85 → 0.80).
