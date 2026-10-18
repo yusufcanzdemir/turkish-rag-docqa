@@ -642,3 +642,48 @@ carry `origin` (human / drafted) and `tags`; run records store the hash of the q
   incomplete or combined questions).
 - Drafted and human questions can be reported separately to check whether drafted questions are
   easier.
+
+---
+
+## D-027: Final configuration: hybrid over titled chunks, deduplicated results, strict prompt
+
+**Date:** 2026-10-18
+
+**Decision:** `DEFAULT_CONFIG = configs/final_strict.yaml`, used by the web UI and the scripts:
+fixed-size chunks (1000/200) that start with the document title, E5-large in fp16, hybrid
+retrieval (dense + Snowball BM25, RRF k=60), identical chunks dropped from the results
+(`retrieval.dedup`, `DedupRetriever`), no re-ranking, `qwen3.5:4b`, the strict system prompt
+(`generation.system_prompt: strict`: a question about a specific exam, year, university or
+programme that the context does not cover gets the refusal sentence, not another exam's
+information), layer-1 threshold 0.80 on the dense cosine.
+
+**Why** (35 questions, corpus with the placement guide, judge `qwen3.5:9b`):
+
+| config | correct / partial / wrong | halluc. | citation faithfulness | unanswerable refused | s |
+|---|---|---|---|---|---|
+| hybrid (previous default) | 11 / 11 / 2 | 0.24 | 0.65 | 6/10 | 3.2 |
+| final (titles + dedup) | 12 / 9 / 3 | 0.22 | 0.77 | 7/10 | 3.6 |
+| final + strict prompt | **14** / 8 / 2 | **0.21** | **0.80** | 7/10 | 3.5 |
+
+- Titles were the best retrieval change of Phase 9 and the only one robust to the 9× larger
+  corpus (Hit@1 0.76, Hit@5 0.96, MRR 0.82 with and without the guide; D-023, D-025).
+- Deduplication: titles already make copies of the same page in different guides distinct
+  (285 → 106 identical chunks); the remaining ones are the explanatory paragraph repeated at the top
+  of every page of a multi-page table. Dropping repeats keeps the first result, so the abstention
+  score is unchanged; Hit@3 0.84 → 0.88.
+- The strict prompt improved correctness and citation faithfulness but not refusals: the same
+  three unanswerable questions are still answered (q029 e-YDS fee, q031 2026 minimum score,
+  q034 ATM problem). q031 is now a borderline case: the guide gives 2025 scores, and the answer
+  cites them while saying that 2026 scores are not given — a correct "soft refusal" that the
+  rule-based check counts as answered.
+- Threshold re-check (`calibrate_threshold.py` on the final run): 0.80 still loses no answerable
+  question (minimum 0.843 after follow-up rewriting) and refuses 3 of 10 unanswerable ones without
+  an LLM call; 0.85 would lose one answerable question.
+- With 25 answerable questions and a judge with kappa ≈ 0.3 these are indications, not proof; the
+  extended question set (Phase 9.5, pending review) is needed to confirm them.
+
+**Seen in the final UI check** (`POST /api/ask`): correct cited answers for programme rows and a
+correct refusal for a programme that does not exist (Boğaziçi Tıp), but also two known weaknesses:
+the LLM read the wrong one of two similar rows ("Bilgisayar Mühendisliği" vs "Bilgisayar
+Mühendisliği (M.T.O.K.)" at Selçuk University), and a condition question was answered wrongly
+because the condition text ("Bk. 320") is on another page and was not retrieved (multi-hop).

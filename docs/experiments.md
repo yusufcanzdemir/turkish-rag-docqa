@@ -494,3 +494,52 @@ Ingestion with records for programme tables (D-025): 22,739 programme rows, 14,4
 
 The 35 questions do not ask about the new guide; this measures robustness to a 9× larger corpus
 of distracting records. Questions about the guide are added in Phase 9.5.
+
+### 9.6 (short version) Deduplication, strict prompt, end-to-end check of the finalist
+
+The long parts of Phase 9 were postponed (see "Postponed work" below). Done instead: result
+deduplication, a strict variant of the system prompt and an end-to-end comparison of the current
+default and the retrieval finalist on the corpus with the placement guide (D-027):
+
+| config | strict acc. (rules) | correct / partial / wrong (judge) | halluc. | citation faithfulness | unanswerable refused | s |
+|---|---|---|---|---|---|---|
+| hybrid | 0.68 | 11 / 11 / 2 | 0.24 | 0.65 | 6/10 | 3.2 |
+| final (titles + dedup) | 0.64 | 12 / 9 / 3 | 0.22 | 0.77 | 7/10 | 3.6 |
+| final + strict prompt | 0.72 | 14 / 8 / 2 | 0.21 | 0.80 | 7/10 | 3.5 |
+
+- With the placement guide, the old default refuses only 6 of 10 unanswerable questions (9/10
+  before): the guide's records give near-miss questions relevant-looking context.
+- The strict prompt did not change which questions are refused but gave more correct and better
+  cited answers.
+
+### Postponed work (Phase 9)
+
+| Item | Why postponed | Prepared |
+|---|---|---|
+| Review and merge of 83 drafted questions; ~25 free questions | needs ~1–2 hours of human review | `data/eval/drafts/`, `scripts/accept_drafts.py` (D-026) |
+| Re-running the chunking, embedding and reranker matrices on the extended set | depends on the review | matrix files in `configs/matrix/` |
+| LLM comparison (`qwen3.5:4b`, `qwen3.5:9b`, `aya-expanse:8b`) and stage B for the finalists | ~15 min per config with judge; the judge is itself `qwen3.5:9b` (self-preference) | `scripts/eval_answers.py`, `judge_answers.py`, `compare_runs.py` |
+| Fee tables of foundation universities (no grid lines) | needs a coordinate-based parser | known limitation, D-025 |
+| Multi-hop condition questions ("Bk. 144") | needs query expansion by condition number or linking records to conditions | 9 drafted multi-hop questions tagged `multi_hop` |
+
+## Phase 10: Final results (2026-10-18)
+
+Report: `results/final/20261018-190117_final/report.md`, built by
+`scripts/final_report.py --spec results/final/report_spec.yaml` from runs of all phases.
+
+![Retrieval by step](../results/final/20261018-190117_final/retrieval_progression.png)
+
+![Correctness vs. answer time](../results/final/20261018-190117_final/accuracy_vs_latency.png)
+
+Summary on the 35-question set:
+- Retrieval: dense Hit@1 0.60 / MRR 0.70 → hybrid 0.72 / 0.78 (Phase 7) → titled chunks 0.76 /
+  0.82 (Phase 9). The titled hybrid keeps these values after adding the 775-page guide, while plain
+  hybrid falls to 0.56 / 0.68 (BM25 statistics, D-025).
+- Answers: judge-correct answers 0.40 (dense, Phase 6) → 0.52 (hybrid, Phase 7) → 0.56 (final,
+  with the 9× larger corpus); hallucinated sentences 0.25 → 0.20 → 0.21; mean time 2.9–3.6 s on an
+  8 GB laptop GPU.
+- Re-ranking (Phase 8) and structure-aware or semantic chunking (Phase 9) did not pay off on this
+  set; reranking cost 0.3–1.0 s per question.
+- Abstention remains the weakest point: 9/10 unanswerable questions refused on the five guides,
+  7/10 with the placement guide; near-miss questions (another year, a related exam) are the
+  hardest, and the rule-based check cannot recognise honest "soft refusals".

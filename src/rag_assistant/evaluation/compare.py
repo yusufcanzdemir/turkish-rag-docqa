@@ -257,26 +257,29 @@ def plot_accuracy_vs_latency(runs: list[Run], judge: str, path: Path, title: str
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    fig, ax = plt.subplots(figsize=(6, 3.6), dpi=200)
+    fig, ax = plt.subplots(figsize=(7.5, 3.6), dpi=200)
     fig.patch.set_facecolor(_SURFACE)
     ax.set_facecolor(_SURFACE)
+    xs = []
     for i, run in enumerate(runs):
         x = run.summary["latency_s"]["total_mean"]
         y = run.judges[judge]["semantic_accuracy_all"]
-        ax.scatter(x, y, s=60, color=_SERIES[i], edgecolors=_SURFACE, linewidths=1.2, zorder=3)
-        # Direct labels instead of a legend: name and values next to each dot.
-        ax.annotate(
-            f"{run.config}\n{y:.2f} @ {x:.1f} s",
-            xy=(x, y),
-            xytext=(6, 4),
-            textcoords="offset points",
-            fontsize=7.5,
-            color=_TEXT,
+        xs.append(x)
+        # Values go into the legend: configs often lie too close for labels next to the dots.
+        ax.scatter(
+            x,
+            y,
+            s=60,
+            color=_SERIES[i],
+            edgecolors=_SURFACE,
+            linewidths=1.2,
+            zorder=3,
+            label=f"{run.config}: {y:.2f} @ {x:.1f} s",
         )
 
-    ax.set_xlim(left=0)
+    ax.set_xlim(max(0.0, min(xs) - 1.0), max(xs) + 1.0)
     ax.set_ylim(0, 1.05)
-    ax.margins(x=0.25)
+    ax.legend(frameon=False, fontsize=7.5, loc="center left", bbox_to_anchor=(1.01, 0.5))
     ax.set_xlabel("Mean answer time per question (s)", fontsize=9, color=_TEXT_MUTED)
     ax.set_ylabel(f"Correct ({judge}, all answerable)", fontsize=9, color=_TEXT_MUTED)
     ax.set_title(title, fontsize=10, color=_TEXT, loc="left")
@@ -284,6 +287,50 @@ def plot_accuracy_vs_latency(runs: list[Run], judge: str, path: Path, title: str
     ax.grid(color=_GRID, linewidth=0.8, zorder=0)
     for spine in ax.spines.values():
         spine.set_visible(False)
+    fig.tight_layout()
+    fig.savefig(path, facecolor=_SURFACE)
+    plt.close(fig)
+
+
+def plot_progression(
+    runs: list[Run], path: Path, title: str, metrics: tuple[str, ...] = ("hit@1", "hit@5", "mrr@10")
+) -> None:
+    """Grouped bars: retrieval metrics (bars) for each step of the project (groups, in order).
+
+    Args:
+        runs: Retrieval runs in the order of the project; ``config`` is used as the step label.
+        path: Output PNG path.
+        title: Figure title.
+        metrics: Overall metrics to draw (at most 4, one colour each).
+    """
+    if len(metrics) > len(_SERIES):
+        raise ValueError(f"at most {len(_SERIES)} metrics per chart")
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    width = 0.8 / len(metrics)
+    fig, ax = plt.subplots(figsize=(max(7, 1.3 * len(runs)), 3.8), dpi=200)
+    fig.patch.set_facecolor(_SURFACE)
+    ax.set_facecolor(_SURFACE)
+    for i, metric in enumerate(metrics):
+        values = [run.summary["overall"][metric] for run in runs]
+        xs = [x + (i - (len(metrics) - 1) / 2) * width for x in range(len(runs))]
+        bars = ax.bar(xs, values, width * 0.9, color=_SERIES[i], label=metric, zorder=3)
+        ax.bar_label(
+            bars, labels=[f"{v:.2f}" for v in values], fontsize=6.5, color=_TEXT, padding=2
+        )
+    ax.set_xticks(range(len(runs)), [run.config for run in runs], fontsize=7.5)
+    ax.set_ylim(0, 1.12)
+    ax.set_title(title, fontsize=10, color=_TEXT, loc="left")
+    ax.tick_params(colors=_TEXT_MUTED, labelsize=8, length=0)
+    ax.grid(axis="y", color=_GRID, linewidth=0.8, zorder=0)
+    for spine in ax.spines.values():
+        spine.set_visible(False)
+    ax.legend(
+        frameon=False, fontsize=8, ncols=len(metrics), loc="upper left", bbox_to_anchor=(0, -0.2)
+    )
     fig.tight_layout()
     fig.savefig(path, facecolor=_SURFACE)
     plt.close(fig)

@@ -1,0 +1,27 @@
+# Runs of the final report (Phase 10), in project order. Same 35-question set (25 answerable)
+# throughout. Rows up to "title" use the five-guide corpus (1,640 chunks); rows marked "+guide" use
+# the corpus with the 775-page placement guide (14,466 chunks, D-025).
+name: final
+notes: >-
+  Same 35 questions (25 answerable, 10 unanswerable) in every run. Retrieval rows up to "title"
+  use the five exam guides; rows marked "+guide" add the 775-page placement guide (9x more chunks).
+  Answer metrics: rule-based strict accuracy, judge qwen3.5:9b (relative indicator, kappa about 0.3
+  against human labels, D-016), unanswerable questions refused, mean time per question.
+retrieval:
+  - {label: "dense", run: results/matrix/20261018-150447_phase8_check/runs/20261018-150527_dense-none_retrieval}
+  - {label: "BM25", run: results/matrix/20261018-150447_phase8_check/runs/20261018-150543_bm25-none_retrieval}
+  - {label: "hybrid", run: results/matrix/20261018-150447_phase8_check/runs/20261018-150601_hybrid-none_retrieval}
+  - {label: "+Qwen3 rerank", run: results/matrix/20261018-150447_phase8_check/runs/20261018-150920_hybrid-qwen_retrieval}
+  - {label: "structure", run: results/matrix/20261018-152959_chunking/runs/20261018-153219_structhead-hybrid_retrieval}
+  - {label: "title", run: results/matrix/20261018-153922_chunking_title/runs/20261018-154141_fixedtitle-hybrid_retrieval}
+  - {label: "hybrid +guide", run: results/matrix/20261018-165724_embedding/runs/20261018-171520_e5large-fixed-hybrid_retrieval}
+  - {label: "title +guide", run: results/matrix/20261018-165724_embedding/runs/20261018-172111_e5large-fixedtitle-hybrid_retrieval}
+  - {label: "final +guide", run: results/20261018-183135_final_retrieval}
+answers:
+  - {label: "dense (P6)", run: results/20261017-230058_baseline_answers}
+  - {label: "hybrid (P7)", run: results/20261018-143623_hybrid_answers}
+  - {label: "+Qwen3 rerank (P8)", run: results/20261018-142752_rerank_qwen_answers}
+  - {label: "hybrid +guide", run: results/20261018-183627_hybrid_answers}
+  - {label: "final +guide", run: results/20261018-184138_final_answers}
+  - {label: "final strict +guide", run: results/20261018-184642_final_strict_answers}
+plot_answers: ["hybrid (P7)", "hybrid +guide", "final +guide", "final strict +guide"]
