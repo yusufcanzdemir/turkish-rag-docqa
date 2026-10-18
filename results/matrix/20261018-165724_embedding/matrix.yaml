@@ -1,0 +1,46 @@
+# Phase 9.3: embedding models (D-024). Prefixes follow each model card; revisions are pinned.
+# e5large = current baseline; turke5 = Turkish fine-tune of multilingual-e5-large-instruct
+# (YTU COSMOS); bgem3 = BGE-M3 dense; qwen3 = Qwen3-Embedding-0.6B (LLM-based).
+# Score scales differ between models: the layer-1 threshold (0.80) is E5-specific.
+name: embedding
+base: configs/hybrid.yaml
+
+axes:
+  embedding:
+    e5large: {}
+    turke5:
+      embedding:
+        backend: sentence_transformers
+        model_name: ytu-ce-cosmos/turkish-e5-large
+        revision: 02e2362d503bbdeafcb17143b2165c0743f9fdb1
+        query_prefix: "Instruct: Given a Turkish search query, retrieve relevant passages written in Turkish that best answer the query\nQuery: "
+        passage_prefix: ""
+        device: auto
+        batch_size: 32
+        fp16: true
+    bgem3:
+      embedding:
+        backend: sentence_transformers
+        model_name: BAAI/bge-m3
+        revision: 5617a9f61b028005a4858fdac845db406aefb181
+        query_prefix: ""
+        passage_prefix: ""
+        device: auto
+        batch_size: 32
+        fp16: true
+    qwen3:
+      embedding:
+        backend: sentence_transformers
+        model_name: Qwen/Qwen3-Embedding-0.6B
+        revision: 97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3
+        query_prefix: "Instruct: Given a web search query, retrieve relevant passages that answer the query\nQuery:"
+        passage_prefix: ""
+        device: auto
+        batch_size: 16
+        fp16: true
+  chunking:
+    fixed: {}
+    fixedtitle: {chunking.prepend_title: true}
+  retrieval:
+    dense: {retrieval.strategy: dense}
+    hybrid: {}

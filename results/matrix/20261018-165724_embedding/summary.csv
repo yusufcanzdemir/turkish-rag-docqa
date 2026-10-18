@@ -1,0 +1,17 @@
+config,embedding,chunking,retrieval,n,chunks,median_chars,hit@1,hit@3,hit@5,hit@10,recall@10,mrr@10,latency_ms
+e5large-fixed-dense,e5large,fixed,dense,25,14466,854,0.6,0.76,0.84,0.92,0.8614,0.702,41.2
+e5large-fixed-hybrid,e5large,fixed,hybrid,25,14466,854,0.56,0.8,0.88,0.92,0.8714,0.6763,51.0
+e5large-fixedtitle-dense,e5large,fixedtitle,dense,25,14466,915,0.6,0.8,0.88,0.92,0.8471,0.7224,43.1
+e5large-fixedtitle-hybrid,e5large,fixedtitle,hybrid,25,14466,915,0.76,0.88,0.96,0.96,0.9171,0.8247,54.3
+turke5-fixed-dense,turke5,fixed,dense,25,14466,854,0.44,0.84,0.92,0.92,0.8714,0.616,45.6
+turke5-fixed-hybrid,turke5,fixed,hybrid,25,14466,854,0.68,0.8,0.88,0.92,0.8814,0.755,57.7
+turke5-fixedtitle-dense,turke5,fixedtitle,dense,25,14466,915,0.6,0.72,0.8,0.92,0.8514,0.688,39.7
+turke5-fixedtitle-hybrid,turke5,fixedtitle,hybrid,25,14466,915,0.76,0.88,0.92,0.96,0.9171,0.8233,55.7
+bgem3-fixed-dense,bgem3,fixed,dense,25,14466,854,0.64,0.68,0.76,0.8,0.7514,0.683,42.5
+bgem3-fixed-hybrid,bgem3,fixed,hybrid,25,14466,854,0.56,0.72,0.8,0.92,0.8914,0.6763,51.3
+bgem3-fixedtitle-dense,bgem3,fixedtitle,dense,25,14466,915,0.52,0.8,0.88,0.88,0.8271,0.6627,42.2
+bgem3-fixedtitle-hybrid,bgem3,fixedtitle,hybrid,25,14466,915,0.72,0.88,0.92,0.96,0.9371,0.8017,52.0
+qwen3-fixed-dense,qwen3,fixed,dense,25,14466,854,0.52,0.72,0.76,0.8,0.7371,0.6197,82.1
+qwen3-fixed-hybrid,qwen3,fixed,hybrid,25,14466,854,0.48,0.72,0.84,0.88,0.8486,0.625,101.6
+qwen3-fixedtitle-dense,qwen3,fixedtitle,dense,25,14466,915,0.56,0.76,0.88,0.88,0.8214,0.6727,100.5
+qwen3-fixedtitle-hybrid,qwen3,fixedtitle,hybrid,25,14466,915,0.72,0.84,0.88,0.96,0.9229,0.7957,104.3

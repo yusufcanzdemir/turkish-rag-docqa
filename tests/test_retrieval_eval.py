@@ -143,3 +143,16 @@ def test_save_run_writes_all_files(tmp_path: Path) -> None:
     assert "python" in info["environment"]
     lines = (run_dir / "per_question.jsonl").read_text(encoding="utf-8").splitlines()
     assert json.loads(lines[0])["id"] == "q1"
+
+
+def test_save_run_records_the_eval_set_hash(tmp_path: Path) -> None:
+    config = tmp_path / "c.yaml"
+    config.write_text("retrieval: {}\n", encoding="utf-8")
+    eval_set = tmp_path / "questions.yaml"
+    eval_set.write_text("version: 1\nquestions: []\n", encoding="utf-8")
+    run_dir = create_run_dir(tmp_path / "results", "x_retrieval")
+
+    save_run(run_dir, config, {}, [], {"eval_set": str(eval_set)})
+
+    info = json.loads((run_dir / "run_info.json").read_text(encoding="utf-8"))
+    assert len(info["run"]["eval_set_sha1"]) == 12

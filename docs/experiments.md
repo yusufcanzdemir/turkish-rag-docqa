@@ -375,3 +375,122 @@ Conclusion: re-ranking is not worth it on this set; hybrid stays the default (D-
   the reranker score catches them. The gate stays on the dense cosine (D-020).
 - The dense cosine rows differ (2/10 vs 3/10) although both runs use the same embedder and chunks:
   HNSW missed the best chunk of q035 in one index. Fixed with `ef_search` = 500 (D-021).
+
+## Phase 9: Experiment matrix (2026-10-18 – )
+
+### 9.1 Matrix runner check
+
+`scripts/run_matrix.py --matrix configs/matrix/phase8_check.yaml` (3 retrieval strategies × no
+reranker / bge / Qwen3, 9 configs, ~5 minutes including one chunking and one index build):
+`results/matrix/20261018-150447_phase8_check/matrix.md`.
+
+| config | Hit@1 | Hit@3 | Hit@5 | Hit@10 | Recall@10 | MRR@10 | ms |
+|---|---|---|---|---|---|---|---|
+| dense | 0.60 | 0.76 | 0.84 | 0.92 | 0.86 | 0.70 | 53 |
+| dense + bge | 0.72 | 0.80 | 0.84 | 0.92 | 0.88 | 0.78 | 271 |
+| dense + Qwen3 | 0.72 | 0.88 | 0.88 | 0.92 | 0.88 | 0.80 | 853 |
+| BM25 | 0.52 | 0.76 | 0.84 | 0.88 | 0.84 | 0.65 | 1 |
+| BM25 + bge | 0.68 | 0.80 | 0.84 | 0.88 | 0.87 | 0.75 | 235 |
+| BM25 + Qwen3 | 0.64 | 0.84 | 0.84 | 0.88 | 0.87 | 0.73 | 836 |
+| hybrid | 0.72 | 0.80 | 0.88 | 0.96 | 0.92 | 0.78 | 54 |
+| hybrid + bge | 0.72 | 0.80 | 0.84 | 0.92 | 0.91 | 0.78 | 276 |
+| hybrid + Qwen3 | 0.72 | 0.88 | 0.88 | 0.92 | 0.90 | 0.79 | 871 |
+
+- The six configs evaluated before (BM25, hybrid, hybrid + bge, hybrid + Qwen3) reproduce their
+  Phase 7–8 numbers exactly. Dense differs from Phase 7 because of the HNSW fix (D-021 addendum).
+- New combinations: re-ranking helps dense and BM25 at the top (Hit@1 0.60 → 0.72 and
+  0.52 → 0.68) but cannot add chunks, so Hit@10 stays at the first-stage level. Hybrid without
+  re-ranking still has the best Hit@5, Hit@10 and Recall@10 at the lowest cost.
+
+### 9.2 Chunking strategies
+
+`scripts/run_matrix.py --matrix configs/matrix/chunking.yaml`:
+`results/matrix/20261018-152959_chunking/matrix.md` (D-023).
+
+| chunking | retrieval | chunks | median chars | Hit@1 | Hit@3 | Hit@5 | Hit@10 | Recall@10 | MRR@10 |
+|---|---|---|---|---|---|---|---|---|---|
+| fixed (1000/200) | dense | 1640 | 909 | 0.60 | 0.76 | 0.84 | 0.92 | 0.86 | 0.70 |
+| fixed (1000/200) | hybrid | 1640 | 909 | **0.72** | 0.80 | **0.88** | **0.96** | 0.92 | **0.78** |
+| structure | dense | 1521 | 871 | 0.48 | 0.76 | 0.84 | 0.88 | 0.84 | 0.63 |
+| structure | hybrid | 1521 | 871 | 0.56 | 0.76 | 0.84 | **0.96** | 0.92 | 0.68 |
+| structure + section heading | dense | 1521 | 889 | 0.40 | 0.72 | 0.80 | 0.92 | 0.88 | 0.57 |
+| structure + section heading | hybrid | 1521 | 889 | 0.64 | 0.84 | 0.84 | **0.96** | **0.93** | 0.75 |
+| semantic | dense | 1560 | 856 | 0.52 | 0.72 | 0.80 | 0.92 | 0.86 | 0.65 |
+| semantic | hybrid | 1560 | 856 | 0.56 | **0.88** | **0.88** | **0.96** | **0.93** | 0.70 |
+
+Inspection (ALES guide p.6, application centres p.1):
+- Fixed-size chunks start mid-sentence ("sonuçlardan aday sorumlu olacaktır …") and repeat
+  article 1.12 in two chunks because of the overlap; table chunks 2–4 of the address list start
+  in the middle of a row without the header. Structure and semantic chunks start at an article
+  ("1.13.") or with the repeated header "| İL | AD | ADRES |".
+- Semantic chunking ignores headings: "2. BAŞVURU" ended up in the chunk of articles 1.13–1.16.
+- Remaining short structure chunks are mostly a table title at the top of a page followed by a
+  table that fills a chunk on its own ("Tablo 7 A …"); `prepend_section` puts that title on
+  every piece of the table (31 → 12 chunks under 100 characters).
+
+Per question (hybrid): structure-based chunking gains q002, q009, q010, q023 (first relevant
+chunk moves up) and loses q016, q017, q019, q020, q021, q026. q017, q019 and q021 are guide
+confusions: the same section exists in the YDS, ALES and YKS guides with nearly the same text.
+
+#### Document title in front of the chunk (`prepend_title`)
+
+`results/matrix/20261018-153922_chunking_title/matrix.md`:
+
+| chunking | dense Hit@1 / MRR | BM25 Hit@1 / MRR | hybrid Hit@1 / Hit@5 / MRR |
+|---|---|---|---|
+| fixed | 0.60 / 0.70 | 0.52 / 0.65 | 0.72 / 0.88 / 0.78 |
+| fixed + title | 0.64 / 0.74 | 0.52 / 0.64 | **0.76 / 0.96 / 0.82** |
+| structure + heading | 0.40 / 0.57 | 0.52 / 0.64 | 0.64 / 0.84 / 0.75 |
+| structure + heading + title | 0.64 / 0.73 | 0.56 / 0.66 | 0.64 / 0.92 / 0.76 |
+
+The title helps dense retrieval tell the exam guides apart and lets q014 (Kozan) match the
+"ÖSYM Başvuru Merkezleri" document (rank 9 → 2). Gate scores barely move (answerable minimum
+0.807 → 0.799), but one answerable question would now be refused by layer 1 at 0.80 (D-023
+addendum).
+
+### 9.3 Embedding models
+
+`results/matrix/20261018-155643_embedding/matrix.md` (D-024). Model check on the GPU (fp16):
+
+| model | max tokens | longest chunk (tokens) | indexing speed | GPU peak | cosine: relevant / unrelated |
+|---|---|---|---|---|---|
+| intfloat/multilingual-e5-large | 512 | 320 | 112 chunks/s | 2.6 GB | 0.86 / 0.75–0.76 |
+| ytu-ce-cosmos/turkish-e5-large | 512 | 318 | 115 chunks/s | 2.7 GB | 0.77 / 0.27–0.32 |
+| BAAI/bge-m3 | 8192 | 318 | 118 chunks/s | 2.7 GB | 0.76 / 0.38–0.39 |
+| Qwen/Qwen3-Embedding-0.6B | 32768 | 455 | 29 chunks/s | 5.2 GB | 0.83 / 0.23–0.28 |
+
+Retrieval (25 answerable questions):
+
+| embedding | chunks | dense Hit@1 / Hit@5 / MRR | hybrid Hit@1 / Hit@3 / Hit@5 / Hit@10 / MRR | hybrid ms |
+|---|---|---|---|---|
+| E5-large | fixed | 0.60 / 0.84 / 0.70 | 0.72 / 0.80 / 0.88 / 0.96 / 0.78 | 41 |
+| E5-large | fixed + title | 0.64 / 0.88 / 0.74 | 0.76 / 0.84 / **0.96** / 0.96 / 0.82 | 42 |
+| Turkish-E5-large | fixed | 0.44 / 0.92 / 0.62 | 0.72 / 0.80 / 0.88 / 0.92 / 0.78 | 49 |
+| Turkish-E5-large | fixed + title | 0.60 / 0.80 / 0.69 | **0.80** / 0.88 / 0.92 / 0.96 / **0.85** | 46 |
+| BGE-M3 | fixed | 0.68 / 0.84 / 0.74 | 0.64 / 0.80 / 0.88 / 0.96 / 0.74 | 43 |
+| BGE-M3 | fixed + title | 0.52 / 0.92 / 0.68 | 0.76 / 0.88 / 0.92 / 0.96 / 0.83 | 42 |
+| Qwen3-Embedding-0.6B | fixed | 0.52 / 0.76 / 0.64 | 0.56 / 0.76 / 0.84 / 0.92 / 0.68 | 90 |
+| Qwen3-Embedding-0.6B | fixed + title | 0.68 / **0.96** / 0.77 | 0.76 / **0.92** / **0.96** / **1.00** / **0.85** | 96 |
+
+- Per question against E5-large + title + hybrid: Turkish-E5 better on q014, q019, worse on q008,
+  q013; Qwen3 better on q013, q014, q019, q025, q026, worse on q002, q024.
+- Dense-only results swing more between models than hybrid ones: BM25 evens out the dense errors.
+
+### 9.4 The 775-page placement guide
+
+Ingestion with records for programme tables (D-025): 22,739 programme rows, 14,466 chunks in total
+(1,640 before). Same embedding matrix on the 35-question set, before → after
+(`results/matrix/20261018-165724_embedding/matrix.md`):
+
+| config | Hit@1 | Hit@3 | Hit@5 | Hit@10 | MRR@10 | ms |
+|---|---|---|---|---|---|---|
+| E5-large, fixed, dense | 0.60 → 0.60 | 0.76 → 0.76 | 0.84 → 0.84 | 0.92 → 0.92 | 0.70 → 0.70 | 40 → 41 |
+| E5-large, fixed, hybrid | 0.72 → 0.56 | 0.80 → 0.80 | 0.88 → 0.88 | 0.96 → 0.92 | 0.78 → 0.68 | 41 → 51 |
+| **E5-large, title, hybrid** | **0.76 → 0.76** | 0.84 → 0.84 | **0.96 → 0.96** | 0.96 → 0.96 | **0.82 → 0.82** | 42 → 54 |
+| Turkish-E5, title, hybrid | 0.80 → 0.76 | 0.88 → 0.88 | 0.92 → 0.92 | 0.96 → 0.96 | 0.85 → 0.82 | 46 → 56 |
+| BGE-M3, title, hybrid | 0.76 → 0.72 | 0.88 → 0.88 | 0.92 → 0.92 | 0.96 → 0.96 | 0.83 → 0.80 | 42 → 52 |
+| Qwen3-Embedding, title, hybrid | 0.76 → 0.72 | 0.92 → 0.84 | 0.96 → 0.88 | 1.00 → 0.96 | 0.85 → 0.80 | 96 → 104 |
+| BM25 (Snowball) alone | 0.52 → 0.52 | 0.76 → 0.72 | 0.84 → 0.76 | 0.88 → 0.80 | 0.65 → 0.62 | |
+
+The 35 questions do not ask about the new guide; this measures robustness to a 9× larger corpus
+of distracting records. Questions about the guide are added in Phase 9.5.

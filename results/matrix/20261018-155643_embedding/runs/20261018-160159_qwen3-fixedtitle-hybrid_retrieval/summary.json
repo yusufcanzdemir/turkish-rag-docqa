@@ -1,0 +1,90 @@
+{
+  "overall": {
+    "n": 25,
+    "hit@1": 0.76,
+    "hit@3": 0.92,
+    "hit@5": 0.96,
+    "hit@10": 1.0,
+    "recall@1": 0.6433,
+    "recall@3": 0.8581,
+    "recall@5": 0.9114,
+    "recall@10": 0.9429,
+    "mrr@10": 0.849
+  },
+  "by_type": {
+    "ambiguous": {
+      "n": 3,
+      "hit@1": 0.6667,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "recall@1": 0.1944,
+      "recall@3": 0.4841,
+      "recall@5": 0.5952,
+      "recall@10": 0.6905,
+      "mrr@10": 0.8333
+    },
+    "factual": {
+      "n": 9,
+      "hit@1": 0.7778,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "recall@1": 0.6111,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 0.8704
+    },
+    "list": {
+      "n": 5,
+      "hit@1": 0.8,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "recall@1": 0.8,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 0.9
+    },
+    "multi_turn": {
+      "n": 3,
+      "hit@1": 0.3333,
+      "hit@3": 0.3333,
+      "hit@5": 0.6667,
+      "hit@10": 1.0,
+      "recall@1": 0.3333,
+      "recall@3": 0.3333,
+      "recall@5": 0.6667,
+      "recall@10": 0.8333,
+      "mrr@10": 0.4643
+    },
+    "table": {
+      "n": 5,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 1.0
+    }
+  },
+  "top_score": {
+    "answerable": {
+      "min": 0.4197,
+      "median": 0.6966,
+      "max": 0.7842
+    },
+    "unanswerable": {
+      "min": 0.327,
+      "median": 0.6052,
+      "max": 0.7734
+    }
+  },
+  "latency_ms_mean": 95.7,
+  "misses": []
+}

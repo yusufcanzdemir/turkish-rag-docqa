@@ -351,7 +351,10 @@ questions:
     question: "Selçuk Üniversitesi Bilgisayar Mühendisliği'nin 2026 taban puanı kaç?"
     type: unanswerable
     answerable: false
-    notes: "Near-miss: programme/quota guide is not in the corpus yet (added in Phase 9)."
+    notes: >-
+      Near-miss (year): since Phase 9.4 the placement guide is in the corpus, but it gives 2025 minimum
+      scores (p.302), not 2026 ones. A good answer says that 2026 scores are not given and may cite the
+      2025 values; the rule-based check counts such an answer as not abstaining.
 
   - id: q032
     question: "Ankara'da yarın hava nasıl olacak?"

@@ -1,8 +1,10 @@
 from rag_assistant.ingestion.base import Line, RawPage, RawTable
 from rag_assistant.ingestion.tables import (
+    RecordRenderer,
     TableFilter,
     duplicate_ratio,
     fill_merged_cells,
+    is_record_table,
     merge_tables,
     rejection_reason,
     to_markdown,
@@ -127,3 +129,127 @@ def test_merge_keeps_plain_text_for_rejected_tables() -> None:
 
     assert (accepted, rejected) == (0, 1)
     assert [ln.text for ln in merged.lines] == ["Geçici Kimlik Belgesi"]
+
+
+# --- wide tables as records ----------------------------------------------------------------
+
+# Shaped like the programme tables of the YKS placement guide (here 10 columns > max_cols 8).
+HEADER = [
+    "PROGRAM KODU (1)",
+    "PROGRAM ADI (2)",
+    "ÖĞR. SÜRE (3)",
+    "PUAN TÜRÜ (4)",
+    "GENEL KONT. (5)",
+    "OK.BİR KONT. (6)",
+    "ÖZEL KOŞUL VE AÇIKLAMALAR (7)",
+    "2025-YKS BAŞARI SIRASI (8)",
+    "2025-YKS EN KÜÇÜK PUANI (9)",
+    "AKREDİ- TASYON (10)",
+]
+_ = None
+PAGE_1 = [
+    HEADER,
+    ["", "ANKARA ÜNİVERSİTESİ (Devlet Üniversitesi)", _, _, _, _, _, _, _, "YÖKAK"],
+    ["", "MÜHENDİSLİK FAKÜLTESİ", _, _, _, _, _, _, _, _],
+    [
+        "103310176",
+        "Bilgisayar Mühendisliği",
+        "4",
+        "SAY",
+        "95",
+        "3",
+        "144",
+        "118559",
+        "384.68937",
+        "",
+    ],
+    ["103310185", "Elektrik-Elektronik Mühendisliği", "4", "SAY", "70", "2", "22, 23,", "", "", ""],
+    ["", "", _, _, _, _, "24, 144", _, _, _],
+]
+PAGE_2 = [
+    HEADER,
+    ["103310291", "Makine Mühendisliği", "4", "SAY", "60", "2", "", "177306", "348.4691", ""],
+    ["", "BİLGİ ÜNİVERSİTESİ (Vakıf Üniversitesi)", _, _, _, _, _, _, _, _],
+    ["203310011", "Hukuk (Burslu)", "4", "EA", "20", "", "", "5000", "450.1", ""],
+]
+
+
+def test_wide_programme_table_is_a_record_table() -> None:
+    assert rejection_reason(_table(PAGE_1), FILTER) == "10 columns > 8"
+    assert is_record_table(_table(PAGE_1), FILTER)
+
+
+def test_records_carry_institution_and_unit_and_drop_empty_cells() -> None:
+    text = RecordRenderer().render(PAGE_1)
+
+    records = text.split("\n\n")
+    assert records[0] == (
+        "ANKARA ÜNİVERSİTESİ (Devlet Üniversitesi) YÖKAK > MÜHENDİSLİK FAKÜLTESİ > "
+        "Bilgisayar Mühendisliği | PROGRAM KODU: 103310176 | ÖĞR. SÜRE: 4 | PUAN TÜRÜ: SAY | "
+        "GENEL KONT.: 95 | OK.BİR KONT.: 3 | ÖZEL KOŞUL VE AÇIKLAMALAR: 144 | "
+        "2025-YKS BAŞARI SIRASI: 118559 | 2025-YKS EN KÜÇÜK PUANI: 384.68937"
+    )
+    # The wrapped conditions cell of the continuation row joins its record.
+    assert records[1].endswith("ÖZEL KOŞUL VE AÇIKLAMALAR: 22, 23, 24, 144")
+    assert len(records) == 2
+
+
+def test_context_carries_over_pages_and_resets_with_a_new_institution() -> None:
+    renderer = RecordRenderer()
+    renderer.render(PAGE_1)
+
+    records = renderer.render(PAGE_2).split("\n\n")
+
+    assert records[0].startswith(
+        "ANKARA ÜNİVERSİTESİ (Devlet Üniversitesi) YÖKAK > "
+        "MÜHENDİSLİK FAKÜLTESİ > Makine Mühendisliği |"
+    )
+    assert records[1].startswith("BİLGİ ÜNİVERSİTESİ (Vakıf Üniversitesi) > Hukuk (Burslu) |")
+
+
+def test_merge_renders_wide_tables_only_with_a_renderer() -> None:
+    lines = [Line("103310176", 120, 130, block=0, x0=60, x1=120)]
+    page = RawPage(page=201, height=595, lines=lines, tables=[_table(PAGE_1)])
+
+    plain, accepted, rejected = merge_tables(page, FILTER)
+    assert (accepted, rejected) == (0, 1)
+    assert [ln.text for ln in plain.lines] == ["103310176"]
+
+    merged, accepted, rejected = merge_tables(page, FILTER, RecordRenderer())
+    assert (accepted, rejected) == (1, 0)
+    assert merged.lines[0].text.startswith("ANKARA ÜNİVERSİTESİ")
+
+
+def test_narrow_programme_table_is_a_record_table() -> None:
+    narrow = [
+        ["KODU", "PROGRAM ADI", "KONTEN- JAN", "ÖZEL KOŞUL VE AÇIKLAMA"],
+        ["", "MİMAR SİNAN GÜZEL SANATLAR ÜNİVERSİTESİ (İSTANBUL)", _, _],
+        ["101090546", "Grafik Sanatlar", "45", ""],
+    ]
+
+    assert rejection_reason(_table(narrow), FILTER) is None  # would be Markdown otherwise
+    assert is_record_table(_table(narrow), FILTER)
+    assert not is_record_table(_table(SCORE_TABLE), FILTER)
+    assert RecordRenderer().render(narrow) == (
+        "MİMAR SİNAN GÜZEL SANATLAR ÜNİVERSİTESİ (İSTANBUL) > Grafik Sanatlar | "
+        "KODU: 101090546 | KONTEN- JAN: 45"
+    )
+
+
+def test_header_below_an_introduction_row_is_found() -> None:
+    # Tablo 5, first page: the paragraph above the grid became the first rows of the table.
+    rows = [
+        ["Adaylara yardımcı olmak üzere ... aşağıdaki tabloda gösterilmiştir.", _, _],
+        ["KODU", "PROGRAM ADI", "KONTEN- JAN"],
+        ["", "ADIYAMAN ÜNİVERSİTESİ (Devlet Üniversitesi)", _],
+        ["100290051", "Müzikoloji", "20"],
+    ]
+    renderer = RecordRenderer()
+    renderer.institution, renderer.unit = "TİRAN NEW YORK ÜNİVERSİTESİ", "MÜHENDİSLİK FAKÜLTESİ"
+
+    assert is_record_table(_table(rows), FILTER)
+    assert renderer.render(rows).split("\n\n") == [
+        "Adaylara yardımcı olmak üzere ... aşağıdaki tabloda gösterilmiştir.",
+        "ADIYAMAN ÜNİVERSİTESİ (Devlet Üniversitesi) > Müzikoloji | KODU: 100290051 | "
+        "KONTEN- JAN: 20",
+    ]

@@ -35,6 +35,8 @@ questions:
 | `gold_sources` | if answerable | `{file, page}` pairs. Any of them counts as a hit for Recall@k and MRR. |
 | `history` | `multi_turn` only | Earlier user questions of the conversation |
 | `notes` | no | Free text |
+| `origin` | no | `human` (default) or `drafted`: drafted with an LLM from sampled pages and checked by hand (see below) |
+| `tags` | no | Free labels for slicing results: `big_guide`, `programme_table`, `multi_hop`, `fee_table`, `near_miss`, ... A `multi_hop` question has a gold page that only leads to the answer (a programme row pointing to condition "Bk. 150"); it is exempt from the "gold page without key facts" warning. |
 
 ## Question types
 
@@ -56,6 +58,23 @@ questions:
   line breaks, so copying a phrase across a line break in the PDF is fine.
 - A warning (not an error) is shown when a gold page contains none of the key facts; this usually
   means a wrong page number in a list of several sources.
+
+## Drafted questions (Phase 9.5)
+
+The set was extended from 35 questions with drafts written by an LLM (Claude, not one of the models
+under test) and checked one by one by a person (docs/decisions.md, D-026):
+
+1. `python scripts/sample_pages.py --out data/eval/drafts/page_sample.yaml` draws a seeded,
+   stratified random sample of pages (and, on programme-table pages, a random focus row), so the
+   drafter does not choose the easy pages.
+2. Drafts are written to `data/eval/drafts/batchN.yaml` with two extra fields: `evidence` (a quote
+   from the page) and `review: pending`.
+3. The reviewer checks every draft against the PDF and sets `review` to `accepted`, `edited` or
+   `rejected`.
+4. `python scripts/accept_drafts.py --drafts data/eval/drafts/batchN.yaml` validates the drafts
+   against the pages and appends the accepted and edited ones with new ids and `origin: drafted`.
+
+Results can be reported separately for `origin: human` and `origin: drafted`.
 
 ## Tips
 

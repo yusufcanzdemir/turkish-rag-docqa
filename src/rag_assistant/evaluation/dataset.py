@@ -20,6 +20,8 @@ import yaml
 from rag_assistant.utils.text import turkish_lower
 
 QUESTION_TYPES = ("factual", "table", "list", "ambiguous", "multi_turn", "unanswerable")
+# Who wrote a question: by hand, or drafted with an LLM from sampled pages and checked by hand.
+ORIGINS = ("human", "drafted")
 
 _REQUIRED_FIELDS = ("id", "question", "type", "answerable")
 _KNOWN_FIELDS = {
@@ -29,6 +31,8 @@ _KNOWN_FIELDS = {
     "gold_sources",
     "history",
     "notes",
+    "origin",
+    "tags",
 }
 
 
@@ -68,6 +72,8 @@ class EvalQuestion:
         gold_sources: Pages that contain the answer; any of them counts as a hit.
         history: Previous user questions of the conversation (multi-turn questions only).
         notes: Free-text remarks.
+        origin: "human" or "drafted" (see :data:`ORIGINS`), reported separately.
+        tags: Free labels for slicing results, e.g. "programme_table", "multi_hop".
     """
 
     id: str
@@ -79,6 +85,8 @@ class EvalQuestion:
     gold_sources: tuple[GoldSource, ...] = ()
     history: tuple[str, ...] = ()
     notes: str | None = None
+    origin: str = "human"
+    tags: tuple[str, ...] = ()
 
 
 @dataclass
@@ -186,6 +194,10 @@ def _parse_question(raw: Any, index: int, problems: list[str]) -> EvalQuestion |
         problems.append(f"{where}: 'notes' must be a string")
     key_facts = _string_list(raw.get("key_facts"), "key_facts", where, problems)
     history = _string_list(raw.get("history"), "history", where, problems)
+    tags = _string_list(raw.get("tags"), "tags", where, problems)
+    origin = raw.get("origin", "human")
+    if origin not in ORIGINS:
+        problems.append(f"{where}: unknown origin '{origin}' (allowed: {ORIGINS})")
     gold = _gold_sources(raw.get("gold_sources"), where, problems)
 
     # Consistency rules between fields.
@@ -221,6 +233,8 @@ def _parse_question(raw: Any, index: int, problems: list[str]) -> EvalQuestion |
         gold_sources=gold,
         history=history,
         notes=notes,
+        origin=origin,
+        tags=tags,
     )
 
 
@@ -326,8 +340,11 @@ def check_against_corpus(
         for fact, original in zip(facts, q.key_facts, strict=True):
             if not any(fact in page for page in normalized_pages):
                 report.errors.append(f"{q.id}: key fact '{original}' not found on any gold page")
+        # Multi-hop questions have a gold page that only leads to the answer (a programme row
+        # pointing to condition "Bk. 150"); it is expected to contain none of the key facts.
+        multi_hop = "multi_hop" in q.tags
         for source, page in zip(q.gold_sources, normalized_pages, strict=True):
-            if facts and not any(fact in page for fact in facts):
+            if facts and not multi_hop and not any(fact in page for fact in facts):
                 label = f"{source.file} p.{source.page}"
                 report.warnings.append(f"{q.id}: gold page {label} contains none of the key facts")
     return report

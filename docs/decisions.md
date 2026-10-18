@@ -459,3 +459,186 @@ built with another value is rejected until it is rebuilt.
 **Side finding:** 74 of the 1640 chunks are exact duplicates (the same pages appear in several
 application guides). They can fill several of the 5 context slots with one passage; deduplication
 is a Phase 9 candidate.
+
+---
+
+## D-022: Content-addressed chunks and indexes; experiment matrix with retrieval screening
+
+**Date:** 2026-10-18
+
+**Decision:** Generated files are named after their inputs, not after the config file:
+`data/processed/chunks/<strategy>-<hash>.jsonl` (hash of the processed page contents and the
+`chunking` section) and the Chroma collection `idx-<hash>` (hash of `index_signature`: embedding
+model, passage prefix, fp16, chunks file, `hnsw_ef_search`). Experiments are described as a matrix
+(`configs/matrix/*.yaml`: a base config and axes whose values patch it) and run by
+`scripts/run_matrix.py`, which builds missing chunks and indexes once, keeps the last embedder and
+reranker loaded (`ModelCache`) and evaluates retrieval for every combination. Only the best
+retrieval configurations go on to the full pipeline with an LLM and a judge (stage B).
+
+**Why:**
+- Per-name files meant rebuilding identical chunks and indexes for every config (Phase 7–8 had
+  six copies of the same 1640 vectors). A matrix of tens of configs would multiply that.
+- A name says nothing about the contents; a hash cannot be stale. A changed setting, re-ingested
+  pages included, gives a new file instead of silently reusing an old one.
+- A full answer evaluation with a judge takes ~5 minutes per config on 35 questions and ~20 on
+  150; retrieval-only evaluation takes seconds. The LLM can only use what is in the top 5, so
+  screening on retrieval first is safe for the retrieval-side axes (chunking, embedding, search,
+  re-ranking). Phase 8 showed the limit: retrieval metrics do not predict abstention behaviour,
+  so the finalists are always checked end to end.
+- Only one embedder and one reranker are kept loaded so GPU memory stays bounded; combinations are
+  ordered to reload as rarely as possible.
+
+**D-021 addendum (2026-10-18, Phase 9.1):** re-running dense retrieval with `ef_search` = 500
+changed the Phase 6–7 dense numbers: Hit@5 0.80 → 0.84, Hit@10 0.88 → 0.92, MRR 0.69 → 0.70.
+The relevant chunk of q015 had been missed by the approximate search. For all 35 questions the
+top-10 scores now equal exact search; the remaining list differences are the order of exact
+duplicate chunks with equal scores, which is arbitrary. Hybrid and BM25 results are unchanged.
+
+---
+
+## D-023: Structure-aware and semantic chunking added; fixed-size chunking stays the default
+
+**Date:** 2026-10-18
+
+**Decision:** Two chunkers were added next to `fixed_size`, both with at most 1000 characters per
+chunk, no chunk crossing a page, and the shared section labelling, low-text filter and ids of
+`chunking/assemble.py`:
+- `structure`: whole paragraphs, list items and Markdown tables (`chunking/units.py`), packed up
+  to 1000 characters and cut at every section heading; sections under 200 characters join the
+  next one; long tables are split by rows with the header rows repeated in every piece.
+- `semantic`: sentences (Turkish-aware splitting: list numbers "1.10.", "2.000", "T.C.", "vb."
+  are not sentence ends) embedded with E5; a cut where the distance between neighbours is above
+  the document's 90th percentile, once the chunk has 200 characters.
+- Option `prepend_section` (all chunkers): the covering section heading is put in front of a chunk
+  that does not contain it.
+- A short last piece of a page (a heading whose text starts on the next page, half a sentence)
+  joins the previous piece.
+- The chunking source code is part of the chunks file hash, so a code change never reuses chunks
+  built by the old code.
+
+`fixed_size` (1000/200) remains the default.
+
+**Why:** on the 25 answerable questions (hybrid retrieval) all strategies reach Hit@10 0.96 and
+Recall@10 0.92–0.93, but fixed-size has the best Hit@1 (0.72 vs 0.56–0.64) and MRR (0.78 vs
+0.68–0.75). Half of the lost first ranks are confusions between exam guides whose sections are
+nearly identical (q017, q019, q021: the YDS or YKS guide ranked first for a question about the
+other exam); the exam name is in the document title, not in the chunk. The new chunks look better
+on inspection (no cut sentences or table rows, table headers repeated), which is not what the
+retrieval metric rewards here. The differences are 2–4 questions, within the noise of this set;
+they will be re-checked on the larger set with the 770-page guide (Phase 9.4–9.5).
+
+**D-023 addendum (2026-10-18): document title in front of the chunk.** Option `prepend_title`
+puts the document title (e.g. "2026 Yabancı Dil Bilgisi Seviye Tespit Sınavı (YDS/2) Kılavuzu")
+before the section heading and the text. Results (`results/matrix/20261018-153922_chunking_title`):
+- It mainly helps dense retrieval: Hit@1 structure + heading 0.40 → 0.64, fixed 0.60 → 0.64;
+  BM25 is unchanged (the exam name occurs in every chunk of a guide, as in Phase 7).
+- Fixed-size + title + hybrid is the best retrieval configuration so far: Hit@1 0.76, Hit@5
+  0.96, MRR 0.82 (fixed + hybrid: 0.72 / 0.88 / 0.78). Better on q002, q009, q010, q014, q023,
+  worse on q013, q019, q026. q014 (Kozan address) rises from rank 9 to 2: the title "ÖSYM
+  Başvuru Merkezleri" matches the question; the guide confusions q017, q019, q021 are resolved
+  in the structure variant.
+- It is not the default yet: it is a finalist for the end-to-end evaluation (stage B), and the
+  layer-1 threshold has to be re-checked first: with titles one answerable question scores
+  0.799, just below `min_score` 0.80 (AUC of the gate score 0.72 → 0.74).
+
+---
+
+## D-024: Embedding models compared; no clear winner on 25 questions, three finalists
+
+**Date:** 2026-10-18
+
+**Decision:** The embedder accepts a pinned `revision` (part of the index signature when set) and
+checks the model-card prefix rules: `query: ` / `passage: ` for E5 v1/v2
+(`multilingual-e5-small|base|large`), an `Instruct: ...` query prefix and no passage prefix for
+instruction-tuned models (`multilingual-e5-large-instruct`, `ytu-ce-cosmos/turkish-e5-large`,
+`Qwen3-Embedding`). Four models were compared (`configs/matrix/embedding.yaml`); the default stays
+`intfloat/multilingual-e5-large`. Finalists for the end-to-end evaluation on the larger set, all
+with fixed-size chunks, document titles and hybrid retrieval: E5-large, Turkish-E5-large and
+Qwen3-Embedding-0.6B.
+
+**Why:**
+- Hybrid + titles, 25 answerable questions: Hit@1 / Hit@5 / Hit@10 / MRR — E5-large 0.76 / 0.96 /
+  0.96 / 0.82; Turkish-E5-large 0.80 / 0.92 / 0.96 / 0.85; BGE-M3 0.76 / 0.92 / 0.96 / 0.83;
+  Qwen3-Embedding 0.76 / 0.96 / 1.00 / 0.85.
+- Against E5-large per question: Turkish-E5 better on 2, worse on 2; BGE-M3 3 / 4; Qwen3 5 / 2
+  (it is the first configuration to find q025 in the top 10). These are one or two questions.
+- The document title matters more than the model: it improved hybrid retrieval with every model.
+- Costs: Qwen3 doubles query latency (96 vs 42 ms) and needs 5.2 GB GPU memory while indexing
+  (E5 / BGE-M3 / Turkish-E5: 2.7 GB) and is 4× slower at indexing; the others are equal.
+- Score scales differ: E5-large gives unrelated passages ~0.75 cosine, the other models 0.2–0.4.
+  The layer-1 threshold 0.80 is E5-specific and must be recalibrated for any other embedder.
+- `Alibaba-NLP/gte-multilingual-base` was not tested: it uses the same remote code as the gte
+  reranker, which does not run with transformers 5 (D-019).
+
+---
+
+## D-025: Programme tables of the YKS placement guide as one record per row
+
+**Date:** 2026-10-18
+
+**Decision:** The 775-page "2026 YKS Yükseköğretim Programları ve Kontenjanları Kılavuzu" was added.
+With `ingestion.tables.wide_tables: records`, tables wider than `max_cols` and programme tables
+(first header cell "KODU" / "PROGRAM KODU") are rendered by `RecordRenderer` as one line per data
+row: `institution > unit > programme | column: value | ...`, empty cells left out, records
+separated by blank lines. Institution rows ("... ÜNİVERSİTESİ / ENSTİTÜSÜ / AKADEMİSİ") and unit
+rows (faculty, vocational school) set the context, which carries over rows, tables and pages of a
+document; a new institution resets the unit; rows without code and name continue the previous
+record; rows above the column header (a paragraph the detector took for a row) are kept as text.
+
+**Why:**
+- The programme tables (Tablo 3: 13 columns, Tablo 4: 24, Tablo 5: 6) hold ~22,700 rows. As
+  plain text every cell became a line ("103310176 / Bilgisayar Mühendisliği / 4 / SAY / 95 ...")
+  with neither the column meaning nor the university; Markdown with 24 columns is unreadable and
+  loses the university as soon as a chunk starts below its row.
+- A record answers "what was the 2025 minimum score of programme X at university Y" on its own,
+  for retrieval (dense and BM25 see university, unit and programme name together) and for the LLM.
+- Checks: all 22,739 programme codes of the plain text appear as records; the pages of the other
+  five documents are byte-identical to before (their tables are unchanged). The text grows from
+  3.0 M to 8.3 M characters because every row repeats its context; chunks grow from 1,640 to
+  14,466.
+
+**Known limitations:**
+- The fee tables of foundation universities (~pp. 700–775) have no grid lines; they stay
+  fragmented plain text ("Önlisans / İlk ve Acil Yardım / 320.000,00"), and which fee belongs to
+  which programme is unclear.
+- The condition numbers of a programme ("144") point to explanations ~400 pages later
+  ("Bk. 144 ..."); questions about them need two retrievals (multi-hop).
+- Ingestion takes ~9 minutes (table detection on every page).
+
+**Effect on the existing 35 questions** (same configs before / after,
+`results/matrix/20261018-155643_embedding` vs `results/matrix/20261018-165724_embedding`):
+- E5-large + titles + hybrid keeps all metrics (Hit@1 0.76, Hit@5 0.96, MRR 0.82); dense E5-large
+  is unchanged. Without titles hybrid drops (Hit@1 0.72 → 0.56, MRR 0.78 → 0.68).
+- The drop is not caused by chunks of the new guide entering the results (it is first for only
+  3–4 of 35 questions) but by BM25 statistics: IDF and average chunk length are corpus-wide.
+  BM25 alone: Hit@5 0.84 → 0.76; in all 9 changed questions the top 5 contains no chunk of the new
+  guide. q014 (Kozan) falls out of the BM25 top 10: "kozan" occurs in many records of Çukurova
+  University's Kozan vocational school and lost its IDF.
+- BGE-M3 and Qwen3-Embedding lose more than the E5 models with the larger corpus (Qwen3 + titles +
+  hybrid: Hit@5 0.96 → 0.88, MRR 0.85 → 0.80).
+
+---
+
+## D-026: Evaluation set extended with LLM-drafted, human-checked questions from a random page sample
+
+**Date:** 2026-10-18
+
+**Decision:** The set grows from 35 to ~150 questions. ~90 are drafted by an LLM that is not part
+of the system under test (Claude) from a seeded, stratified random sample of pages
+(`scripts/sample_pages.py`, seed 42: programme tables, programme rows with conditions, fee tables
+and prose of the placement guide; prose and tables of the other guides; existing gold pages
+excluded), and checked one by one by a person; ~25 are written freely by the person. Questions
+carry `origin` (human / drafted) and `tags`; run records store the hash of the question file.
+
+**Why:**
+- With 25 answerable questions one question is 0.04 of a metric; most Phase 8–9 differences were
+  within that. With ~150 it is below 0.01.
+- Writing 100+ questions with verified key facts and pages by hand would take days; checking a
+  draft against its page takes a minute or two.
+- Two biases are controlled: selection (the drafter would favour pages where a question is easy
+  to write; pages and, for table pages, the row are drawn at random) and circularity (questions
+  phrased by the generator or judge model, Qwen, would favour that model; the drafter is another
+  model). Questions written freely by the person add phrasings an LLM would not produce (typos,
+  incomplete or combined questions).
+- Drafted and human questions can be reported separately to check whether drafted questions are
+  easier.

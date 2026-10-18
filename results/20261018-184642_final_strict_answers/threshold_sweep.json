@@ -1,0 +1,60 @@
+{
+  "current": 0.8,
+  "sweep": [
+    {
+      "threshold": 0.78,
+      "answerable_lost": 0,
+      "unanswerable_caught": 1
+    },
+    {
+      "threshold": 0.79,
+      "answerable_lost": 0,
+      "unanswerable_caught": 2
+    },
+    {
+      "threshold": 0.8,
+      "answerable_lost": 0,
+      "unanswerable_caught": 3
+    },
+    {
+      "threshold": 0.81,
+      "answerable_lost": 0,
+      "unanswerable_caught": 3
+    },
+    {
+      "threshold": 0.82,
+      "answerable_lost": 0,
+      "unanswerable_caught": 3
+    },
+    {
+      "threshold": 0.83,
+      "answerable_lost": 0,
+      "unanswerable_caught": 3
+    },
+    {
+      "threshold": 0.84,
+      "answerable_lost": 0,
+      "unanswerable_caught": 3
+    },
+    {
+      "threshold": 0.85,
+      "answerable_lost": 1,
+      "unanswerable_caught": 5
+    },
+    {
+      "threshold": 0.86,
+      "answerable_lost": 7,
+      "unanswerable_caught": 6
+    },
+    {
+      "threshold": 0.87,
+      "answerable_lost": 9,
+      "unanswerable_caught": 7
+    },
+    {
+      "threshold": 0.88,
+      "answerable_lost": 18,
+      "unanswerable_caught": 10
+    }
+  ]
+}

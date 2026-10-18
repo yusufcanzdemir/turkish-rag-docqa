@@ -1,0 +1,37 @@
+# Questions written freely by a person (origin: human), Phase 9.5 (D-026). Aim: ~20-25 questions
+# that an LLM would not draft. Ideas:
+#   - how a real candidate types: lower case, no punctuation, typos ("ales ucreti ne kadr")
+#   - vague or incomplete questions ("bilgisayar müh taban puanları nasıl")
+#   - questions combining two conditions ("34 yaşından büyük kadınım, tıp için kontenjan var mı")
+#   - comparisons ("Kastamonu mu Gümüşhane mi bilgisayar programcılığı daha düşük puanla alıyor")
+#   - questions about the placement guide you would really ask when choosing a programme
+#   - questions that are NOT answered by the documents (type: unanswerable)
+#
+# Format and rules: data/eval/README.md. Leave `origin` as human and `review` as accepted.
+# Fill in key_facts copied from the page and the physical PDF page numbers, then run:
+#   python scripts/accept_drafts.py --drafts data/eval/drafts/human_template.yaml --check-only
+#   python scripts/accept_drafts.py --drafts data/eval/drafts/human_template.yaml
+# The questions keep origin: human and get the next free q-ids. Delete the two placeholders below.
+
+version: 1
+
+questions:
+  - id: h001
+    question: "..."
+    type: factual          # factual | table | list | ambiguous | multi_turn | unanswerable
+    answerable: true
+    reference_answer: "..."
+    key_facts: ["..."]
+    gold_sources:
+      - {file: basvuru_kilavuz06022026.pdf, page: 1}
+    origin: human
+    tags: []
+    review: accepted
+
+  - id: h002
+    question: "..."
+    type: unanswerable
+    answerable: false
+    origin: human
+    notes: "near-miss / off-topic: why the documents do not answer it"
+    review: accepted

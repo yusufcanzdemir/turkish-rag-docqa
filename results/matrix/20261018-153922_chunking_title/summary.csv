@@ -1,0 +1,13 @@
+config,chunking,retrieval,n,chunks,median_chars,hit@1,hit@3,hit@5,hit@10,recall@10,mrr@10,latency_ms
+fixed-dense,fixed,dense,25,1640,909,0.6,0.76,0.84,0.92,0.8614,0.702,52.9
+fixed-bm25,fixed,bm25,25,1640,909,0.52,0.76,0.84,0.88,0.8386,0.6477,1.4
+fixed-hybrid,fixed,hybrid,25,1640,909,0.72,0.8,0.88,0.96,0.9171,0.7758,53.2
+fixedtitle-dense,fixedtitle,dense,25,1640,960,0.64,0.8,0.88,0.92,0.8471,0.7424,49.2
+fixedtitle-bm25,fixedtitle,bm25,25,1640,960,0.52,0.76,0.8,0.88,0.8386,0.6424,2.0
+fixedtitle-hybrid,fixedtitle,hybrid,25,1640,960,0.76,0.84,0.96,0.96,0.9171,0.8213,50.5
+structhead-dense,structhead,dense,25,1521,889,0.4,0.72,0.8,0.92,0.8781,0.5737,47.1
+structhead-bm25,structhead,bm25,25,1521,889,0.52,0.72,0.92,0.92,0.8786,0.644,1.4
+structhead-hybrid,structhead,hybrid,25,1521,889,0.64,0.84,0.84,0.96,0.9271,0.7498,46.8
+structheadtitle-dense,structheadtitle,dense,25,1521,936,0.64,0.8,0.84,0.92,0.8571,0.7344,54.6
+structheadtitle-bm25,structheadtitle,bm25,25,1521,936,0.56,0.8,0.8,0.88,0.8386,0.664,1.9
+structheadtitle-hybrid,structheadtitle,hybrid,25,1521,936,0.64,0.88,0.92,0.96,0.9271,0.7624,51.8

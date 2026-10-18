@@ -20,7 +20,7 @@ from rag_assistant.ingestion.cleaning import (
     remove_repeated_margin_lines,
 )
 from rag_assistant.ingestion.sources import SourceInfo, load_sources
-from rag_assistant.ingestion.tables import TableFilter, merge_tables
+from rag_assistant.ingestion.tables import RecordRenderer, TableFilter, merge_tables
 from rag_assistant.pipeline import DEFAULT_CONFIG
 from rag_assistant.utils.config import load_config
 from rag_assistant.utils.logging import setup_logging
@@ -66,7 +66,9 @@ def main() -> None:
 
         accepted = rejected = 0
         if table_cfg["enabled"]:
-            merged = [merge_tables(p, table_filter) for p in raw_pages]
+            # Wide tables as one record per row (D-025); context carries over pages.
+            records = RecordRenderer() if table_cfg.get("wide_tables") == "records" else None
+            merged = [merge_tables(p, table_filter, records) for p in raw_pages]
             raw_pages = [page for page, _, _ in merged]
             accepted = sum(a for _, a, _ in merged)
             rejected = sum(r for _, _, r in merged)
