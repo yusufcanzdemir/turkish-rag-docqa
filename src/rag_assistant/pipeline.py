@@ -12,9 +12,19 @@ from rag_assistant.chunking.base import Chunk
 from rag_assistant.embedding import Embedder, build_embedder
 from rag_assistant.generation import LLM, RAGPipeline, build_llm
 from rag_assistant.generation.ollama_server import ensure_ollama_running
-from rag_assistant.retrieval import DenseRetriever, Retriever
+from rag_assistant.retrieval import (
+    BM25Retriever,
+    DenseRetriever,
+    HybridRetriever,
+    Retriever,
+    TurkishTokenizer,
+)
 from rag_assistant.utils.config import load_config
 from rag_assistant.vectorstore import VectorStore, build_vector_store
+
+# Config used by the UI and the scripts when none is given: the best configuration so far
+# (hybrid retrieval, Phase 7, docs/decisions.md D-018). Experiments pass --config explicitly.
+DEFAULT_CONFIG = "configs/hybrid.yaml"
 
 
 class PipelineConfig:
@@ -85,12 +95,37 @@ def open_index(config: PipelineConfig) -> VectorStore:
     return store
 
 
+def build_bm25_from_config(config: PipelineConfig) -> BM25Retriever:
+    """Build the in-memory BM25 index over the chunks of this config."""
+    if not config.chunks_path.is_file():
+        raise RuntimeError(f"No chunks at {config.chunks_path}. Run scripts/build_chunks.py first.")
+    options = dict(config["retrieval"].get("bm25", {}))
+    tokenizer = TurkishTokenizer(
+        stemmer=options.pop("stemmer", "prefix"),
+        prefix_length=options.pop("prefix_length", 5),
+        stopwords=options.pop("stopwords", True),
+    )
+    return BM25Retriever(load_chunks(config.chunks_path), tokenizer, **options)
+
+
 def build_retriever_from_config(config: PipelineConfig) -> Retriever:
     """Create the retriever described in the ``retrieval`` section."""
     strategy = config["retrieval"]["strategy"]
-    if strategy != "dense":
-        raise ValueError(f"Unknown retrieval strategy '{strategy}'. Available: ['dense']")
-    return DenseRetriever(build_embedder_from_config(config), open_index(config))
+    if strategy == "dense":
+        return DenseRetriever(build_embedder_from_config(config), open_index(config))
+    if strategy == "bm25":
+        return build_bm25_from_config(config)
+    if strategy == "hybrid":
+        options = config["retrieval"].get("hybrid", {})
+        return HybridRetriever(
+            dense=DenseRetriever(build_embedder_from_config(config), open_index(config)),
+            sparse=build_bm25_from_config(config),
+            candidates=options.get("candidates", 20),
+            rrf_k=options.get("rrf_k", 60),
+        )
+    raise ValueError(
+        f"Unknown retrieval strategy '{strategy}'. Available: ['dense', 'bm25', 'hybrid']"
+    )
 
 
 def build_llm_from_config(config: PipelineConfig) -> LLM:

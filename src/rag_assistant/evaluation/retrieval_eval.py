@@ -14,6 +14,7 @@ from rag_assistant.evaluation.metrics import (
     reciprocal_rank,
 )
 from rag_assistant.retrieval.base import Retriever
+from rag_assistant.vectorstore.base import abstention_score
 
 
 @dataclass
@@ -27,6 +28,8 @@ class RetrievalRecord:
         query: Text sent to the retriever.
         retrieved: "file p.N" of each retrieved chunk, best first.
         scores: Retrieval score of each retrieved chunk.
+        top_score: Score the layer-1 abstention threshold sees (cosine scale, see
+            ``abstention_score``).
         latency_ms: Retrieval time.
         rank: Rank of the first relevant chunk (None if not found or not answerable).
         hit: Hit@k for each k (answerable questions only).
@@ -39,15 +42,11 @@ class RetrievalRecord:
     query: str
     retrieved: list[str]
     scores: list[float]
+    top_score: float
     latency_ms: float
     rank: int | None = None
     hit: dict[int, float] = field(default_factory=dict)
     recall: dict[int, float] = field(default_factory=dict)
-
-    @property
-    def top_score(self) -> float:
-        """Score of the best chunk; the signal used by the layer-1 abstention threshold."""
-        return self.scores[0] if self.scores else 0.0
 
 
 def evaluate_retrieval(
@@ -84,6 +83,7 @@ def evaluate_retrieval(
             query=q.question,
             retrieved=[f"{p.file} p.{p.page}" for p in pages],
             scores=[round(r.score, 4) for r in results],
+            top_score=round(abstention_score(results), 4),
             latency_ms=round(latency_ms, 1),
         )
         if q.answerable:

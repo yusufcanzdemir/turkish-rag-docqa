@@ -1,6 +1,9 @@
-"""Retrieval strategies: dense now; sparse (BM25) and hybrid in Phase 7."""
+"""Retrieval strategies: dense, sparse (BM25) and hybrid (RRF)."""
 
 from rag_assistant.retrieval.base import Retriever
+from rag_assistant.retrieval.bm25 import BM25Retriever
 from rag_assistant.retrieval.dense import DenseRetriever
+from rag_assistant.retrieval.hybrid import HybridRetriever
+from rag_assistant.retrieval.tokenizer import TurkishTokenizer
 
-__all__ = ["DenseRetriever", "Retriever"]
+__all__ = ["BM25Retriever", "DenseRetriever", "HybridRetriever", "Retriever", "TurkishTokenizer"]

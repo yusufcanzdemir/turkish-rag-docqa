@@ -14,6 +14,7 @@ from typing import Any
 
 from rag_assistant.evaluation.dataset import EvalQuestion, GoldSource, normalize_for_match
 from rag_assistant.generation import Answer, RAGPipeline, Turn
+from rag_assistant.vectorstore.base import abstention_score
 
 
 @dataclass
@@ -120,7 +121,7 @@ def score_answer(question: EvalQuestion, answer: Answer, history: list[Turn]) ->
         answer=answer.text,
         abstained=answer.abstained,
         abstain_reason=answer.abstain_reason,
-        top_score=round(answer.retrieved[0].score, 4) if answer.retrieved else 0.0,
+        top_score=round(abstention_score(answer.retrieved), 4),
         retrieved=[f"{r.chunk.source} p.{r.chunk.page}" for r in answer.retrieved],
         contexts=[r.chunk.text for r in answer.retrieved],
         cited=[_page_label(p) for p in cited_pages],

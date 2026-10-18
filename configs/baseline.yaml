@@ -34,7 +34,7 @@ vectorstore:
   path: indexes/chroma             # one collection per config name (git-ignored)
 
 retrieval:
-  strategy: dense                  # dense now; bm25 / hybrid in Phase 7
+  strategy: dense                  # dense | bm25 | hybrid
   top_k: 5                         # chunks given to the LLM
   min_score: 0.80                  # "I don't know" layer 1: skip the LLM below this top-1 score (D-011)
 
