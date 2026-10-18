@@ -4,7 +4,7 @@ Reads data/processed/pages/*.jsonl and writes data/processed/chunks/<config name
 one chunk per line, so different configs do not overwrite each other.
 
 Usage:
-    python scripts/build_chunks.py [--config configs/baseline.yaml]
+    python scripts/build_chunks.py [--config configs/hybrid.yaml]
 """
 
 import argparse
@@ -17,6 +17,7 @@ from pathlib import Path
 from rag_assistant.chunking import build_chunker
 from rag_assistant.chunking.base import Chunk
 from rag_assistant.ingestion.base import PageText
+from rag_assistant.pipeline import DEFAULT_CONFIG
 from rag_assistant.utils.config import load_config
 from rag_assistant.utils.logging import setup_logging
 
@@ -32,7 +33,7 @@ def load_pages(path: Path) -> list[PageText]:
 def main() -> None:
     """Chunk every processed document and write one JSONL file."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--config", default="configs/baseline.yaml", type=Path)
+    parser.add_argument("--config", default=DEFAULT_CONFIG, type=Path)
     args = parser.parse_args()
 
     setup_logging()

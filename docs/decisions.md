@@ -324,3 +324,52 @@ of an unanswerable one 0.893 (`scripts/calibrate_threshold.py`). `min_score` sta
 Raising it to 0.82 would catch one more question that the LLM already refuses, while leaving a
 margin of only 0.01 to the lowest answerable score on 35 questions. Re-check with the larger set
 in Phase 9.
+
+---
+
+## D-017: Own BM25 implementation with a Turkish tokenizer; Snowball stemming
+
+**Date:** 2026-10-18
+
+**Decision:** Sparse retrieval uses our own in-memory BM25 (`rag_assistant/retrieval/bm25.py`,
+k1 = 1.5, b = 0.75, Lucene IDF `ln(1 + (N − df + 0.5) / (df + 0.5))`) over the chunk text. The
+tokenizer lowercases with `turkish_lower`, drops the suffix after an apostrophe ("Kozan'daki" →
+"kozan", "10.15'te" → "10.15"), keeps numbers with inner separators whole ("0,50", "1.200"),
+removes a short list of function and question words, and stems with the Snowball Turkish stemmer.
+Stemming and title indexing are config options (`retrieval.bm25`).
+
+**Why:**
+- The formula fits in ~50 lines, is verified against a hand-computed example and builds the index
+  for 1640 chunks in well under a second; a library added nothing we needed. `rank-bm25` 0.2.2 is
+  no longer maintained and its IDF variant differs; `bm25s` remains an option if speed matters.
+- Stemming is essential for Turkish: Hit@5 0.56 without stemming, 0.68 with prefix-5, 0.84 with
+  Snowball (25 answerable questions, Phase 7). Snowball over-stems some names ("kozan" → "koza")
+  and is inconsistent on others ("başvuru" → "başvur", "başvurular" → "başvuru"), yet it was best.
+- Indexing document and section titles helped list questions but hurt factual ones: an exam name
+  in the question then matches every chunk of that guide. Not used.
+
+---
+
+## D-018: Hybrid retrieval with RRF as the default; abstention gate on the dense score
+
+**Date:** 2026-10-18
+
+**Decision:** The default configuration (`DEFAULT_CONFIG = configs/hybrid.yaml`, used by the web UI
+and the scripts) fuses the top 20 dense and top 20 BM25 results with Reciprocal Rank Fusion
+(`rrf = Σ 1 / (60 + rank)`). The layer-1 abstention threshold is compared with the best **dense**
+cosine score of the query (`SearchResult.gate_score`, `abstention_score()`), not with the RRF score.
+
+**Why:**
+- Hybrid was best on every retrieval measure: Hit@1 0.72 (dense 0.60, BM25 0.52), Hit@5 0.88,
+  Hit@10 0.96, MRR 0.78, at the latency of dense retrieval (~45 ms).
+- The two retrievers fail on different questions (dense: exact names in large tables; BM25:
+  paraphrased and multi-turn questions), which is where rank fusion helps.
+- RRF uses ranks because cosine (~0.8–0.9) and BM25 (~0–30) scores are on different scales.
+  `rrf_k` 10, 20 and 60 gave the same Hit@k (MRR 0.75–0.79); the standard 60 is kept rather than
+  tuned on 25 questions. Weighted fusion was not tried for the same reason.
+- RRF scores (~0.03) would make a cosine threshold refuse everything. Gating on the dense score
+  keeps the Phase 6 calibration valid; the top-1 gate scores of the hybrid runs equal the dense ones.
+
+**Known weakness:** a chunk found by only one list gets at most 1/61, less than a chunk ranked
+fifth by both (2/65). The Kozan row, ranked first by BM25 and missing from the dense list, drops to
+rank 9. Re-ranking (Phase 8) is expected to address this.

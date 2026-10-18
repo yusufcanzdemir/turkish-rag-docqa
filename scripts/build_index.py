@@ -3,7 +3,7 @@
 The index is rebuilt from scratch each time, so it always matches the current chunks.
 
 Usage:
-    python scripts/build_index.py [--config configs/baseline.yaml]
+    python scripts/build_index.py [--config configs/hybrid.yaml]
 """
 
 import argparse
@@ -12,6 +12,7 @@ import time
 from pathlib import Path
 
 from rag_assistant.pipeline import (
+    DEFAULT_CONFIG,
     PipelineConfig,
     build_embedder_from_config,
     build_store_from_config,
@@ -26,7 +27,7 @@ logger = logging.getLogger("build_index")
 def main() -> None:
     """Build the vector index for one config."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--config", default="configs/baseline.yaml", type=Path)
+    parser.add_argument("--config", default=DEFAULT_CONFIG, type=Path)
     args = parser.parse_args()
 
     setup_logging()

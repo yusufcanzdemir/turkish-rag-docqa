@@ -15,7 +15,7 @@ from rag_assistant.generation.prompts import (
 )
 from rag_assistant.retrieval.base import Retriever
 from rag_assistant.utils.text import turkish_lower
-from rag_assistant.vectorstore.base import SearchResult
+from rag_assistant.vectorstore.base import SearchResult, abstention_score
 
 # Paraphrased abstentions: the first sentence refers to the documents and negates presence.
 _SENTENCE_END = re.compile(r"(?<=[.!?])\s")
@@ -177,7 +177,7 @@ class RAGPipeline:
             "retrieved": results,
         }
 
-        if not results or results[0].score < self.min_score:
+        if not results or abstention_score(results) < self.min_score:
             timings["total"] = time.perf_counter() - start
             return Answer(
                 text=NO_ANSWER,

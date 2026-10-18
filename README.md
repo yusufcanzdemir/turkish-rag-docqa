@@ -7,14 +7,17 @@ This capstone project develops a Retrieval-Augmented Generation (RAG) assistant 
 
 ## Status
 
-✅ **Phase 6 – Evaluation framework** (done) · next: Phase 7
+✅ **Phase 7 – BM25 and hybrid search** (done, prototype milestone) · next: Phase 8
 
-**Baseline** (dense retrieval, `qwen3.5:4b`, 35-question set; details in
-[docs/experiments.md](docs/experiments.md)):
+Results on the 35-question set with `qwen3.5:4b` (details in [docs/experiments.md](docs/experiments.md)).
+Hybrid retrieval (dense + Turkish BM25, fused with RRF) is the default configuration.
 
-| Hit@5 | MRR@10 | Correct answers (human) | Hallucinated sentences (human) | Unanswerable refused | Mean latency |
-|---|---|---|---|---|---|
-| 0.80 | 0.69 | 0.48 | 0.32 | 9/10 | 2.9 s |
+| Config | Hit@1 | Hit@5 | MRR@10 | Correct answers | Hallucinated sentences | Unanswerable refused | Mean latency |
+|---|---|---|---|---|---|---|---|
+| dense (baseline) | 0.60 | 0.80 | 0.69 | 0.48 (human) · 0.40 (judge) | 0.32 (human) · 0.25 (judge) | 9/10 | 2.9 s |
+| **hybrid** | **0.72** | **0.88** | **0.78** | 0.52 (judge) | 0.20 (judge) | 9/10 | 2.9 s |
+
+Judge numbers are relative indicators only (agreement with human labels: kappa ≈ 0.3, D-016).
 
 | Phase | Description                               | Status      |
 |-------|-------------------------------------------|-------------|
@@ -25,7 +28,7 @@ This capstone project develops a Retrieval-Augmented Generation (RAG) assistant 
 | 4     | Dense retrieval and answer generation     | Done        |
 | 5     | Web interface (FastAPI + HTML)            | Done        |
 | 6     | Evaluation framework                      | Done        |
-| 7     | BM25 and hybrid search                    | Planned     |
+| 7     | BM25 and hybrid search                    | Done        |
 | 8     | Re-ranking                                | Planned     |
 | 9     | Experiment matrix                         | Planned     |
 | 10    | Analysis and final release                | Planned     |
@@ -67,13 +70,15 @@ ollama pull qwen3.5:9b   # LLM judge (see docs/decisions.md, D-016)
 
 ```bash
 # 1. Put the source PDFs into data/raw/ (see data/README.md)
+#    Every script uses configs/hybrid.yaml unless --config is given (DEFAULT_CONFIG).
 # 2. Parse and clean them into data/processed/pages/*.jsonl
-python scripts/ingest.py --config configs/baseline.yaml
-# 3. Split the pages into chunks with citation metadata -> data/processed/chunks/baseline.jsonl
-python scripts/build_chunks.py --config configs/baseline.yaml
-# 4. Embed the chunks and build the vector index -> indexes/chroma
-python scripts/build_index.py --config configs/baseline.yaml
-# 5. Search the index (retrieval only, no LLM yet); omit the question for interactive mode
+python scripts/ingest.py
+# 3. Split the pages into chunks with citation metadata -> data/processed/chunks/hybrid.jsonl
+python scripts/build_chunks.py
+# 4. Embed the chunks and build the vector index -> indexes/chroma (one collection per config;
+#    the BM25 index is built in memory at start-up)
+python scripts/build_index.py
+# 5. Search (retrieval only, no LLM); omit the question for interactive mode
 python scripts/search.py "Sınav ücretini hangi bankalara yatırabilirim?" -k 5
 # 6. Ask a question: cited answer from the local LLM
 #    (Ollama is started in the background if needed: generation.auto_start in the config)
@@ -92,10 +97,10 @@ Every run writes its config, environment, summary and per-question results to `r
 ```bash
 # Validate the hand-made question set against the processed pages
 python scripts/check_eval_set.py
-# Retrieval metrics: Hit@k, Recall@k, MRR (no LLM)
+# Retrieval metrics: Hit@k, Recall@k, MRR (no LLM); each config needs its chunks (and index)
 python scripts/eval_retrieval.py --config configs/baseline.yaml
 # Full pipeline + rule-based answer metrics (abstention, key facts, citations, latency)
-python scripts/eval_answers.py --config configs/baseline.yaml
+python scripts/eval_answers.py --config configs/hybrid.yaml
 # LLM judge: sentence-level hallucination and answer correctness (judges in configs/judges.yaml)
 python scripts/judge_answers.py --run results/<timestamp>_baseline_answers --judge qwen3.5:9b
 # Blind human review: write review.yaml, label it, then measure judge-human agreement
@@ -103,7 +108,12 @@ python scripts/export_review.py --run results/<timestamp>_baseline_answers
 python scripts/score_review.py --run results/<timestamp>_baseline_answers
 # Abstention threshold: score distribution plot and threshold sweep
 python scripts/calibrate_threshold.py --run results/<timestamp>_baseline_answers
+# Comparison report (Markdown tables, per-question changes, Hit@k chart)
+python scripts/compare_runs.py --name my_comparison     --retrieval results/<ts>_baseline_retrieval results/<ts>_hybrid_retrieval     --answers results/<ts>_baseline_answers results/<ts>_hybrid_answers
 ```
+
+Experiment configs: `baseline` (dense), `bm25_*` (stemming variants), `hybrid`, `hybrid_k*`
+(RRF constant sweep). Each is a copy of `baseline.yaml` that differs only in its `retrieval` section.
 
 ## Development
 

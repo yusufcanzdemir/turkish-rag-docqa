@@ -11,6 +11,9 @@ pyyaml==6.0.3
 torch==2.14.1
 sentence-transformers==6.1.0
 
+# --- Sparse retrieval (Turkish stemmer, optional in the BM25 tokenizer) ---
+snowballstemmer==3.1.1
+
 # --- Vector store ---
 chromadb==1.5.9
 

@@ -14,11 +14,24 @@ class SearchResult:
 
     Attributes:
         chunk: The retrieved chunk.
-        score: Cosine similarity to the query (higher is more similar).
+        score: Relevance to the query, higher is better: cosine similarity for dense
+            retrieval, BM25 score for sparse retrieval, RRF score for hybrid retrieval.
+        gate_score: Score the layer-1 abstention threshold is compared with, when it differs
+            from ``score``. Hybrid retrieval sets it to the best dense cosine similarity of the
+            query, so the threshold calibrated on cosine scores stays valid.
     """
 
     chunk: Chunk
     score: float
+    gate_score: float | None = None
+
+
+def abstention_score(results: list[SearchResult]) -> float:
+    """Score of a result list for the layer-1 "I don't know" threshold (0.0 if empty)."""
+    if not results:
+        return 0.0
+    top = results[0]
+    return top.gate_score if top.gate_score is not None else top.score
 
 
 class VectorStore(Protocol):

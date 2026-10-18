@@ -5,7 +5,7 @@ processed pages (run scripts/ingest.py first). Exits with status 1 if there are 
 
 Usage:
     python scripts/check_eval_set.py [--eval-set data/eval/questions.yaml]
-                                     [--config configs/baseline.yaml]
+                                     [--config configs/hybrid.yaml]
 """
 
 import argparse
@@ -21,6 +21,7 @@ from rag_assistant.evaluation import (
     load_eval_set,
     load_page_texts,
 )
+from rag_assistant.pipeline import DEFAULT_CONFIG
 from rag_assistant.utils.config import load_config
 from rag_assistant.utils.logging import setup_logging
 
@@ -31,7 +32,7 @@ def main() -> int:
     """Run all checks; return the process exit code."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--eval-set", default="data/eval/questions.yaml", type=Path)
-    parser.add_argument("--config", default="configs/baseline.yaml", type=Path)
+    parser.add_argument("--config", default=DEFAULT_CONFIG, type=Path)
     args = parser.parse_args()
 
     setup_logging()

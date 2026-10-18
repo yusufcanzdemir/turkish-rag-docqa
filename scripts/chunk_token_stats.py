@@ -5,7 +5,7 @@ Chunk sizes are set in characters, but the embedding model truncates by tokens
 truncated.
 
 Usage:
-    python scripts/chunk_token_stats.py [--config configs/baseline.yaml]
+    python scripts/chunk_token_stats.py [--config configs/hybrid.yaml]
 """
 
 import argparse
@@ -15,6 +15,7 @@ import statistics
 from pathlib import Path
 
 from rag_assistant.embedding import build_embedder
+from rag_assistant.pipeline import DEFAULT_CONFIG
 from rag_assistant.utils.config import load_config
 from rag_assistant.utils.logging import setup_logging
 
@@ -24,7 +25,7 @@ logger = logging.getLogger("chunk_token_stats")
 def main() -> None:
     """Print token statistics for the chunks of a config."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--config", default="configs/baseline.yaml", type=Path)
+    parser.add_argument("--config", default=DEFAULT_CONFIG, type=Path)
     args = parser.parse_args()
 
     setup_logging()

@@ -3,7 +3,8 @@
 Run from the project root:
     uvicorn app.api:app --reload
 Then open http://localhost:8000 (UI) or http://localhost:8000/docs (API explorer).
-The config is chosen with the RAG_CONFIG environment variable (default: configs/baseline.yaml).
+The config is chosen with the RAG_CONFIG environment variable
+(default: rag_assistant.pipeline.DEFAULT_CONFIG).
 """
 
 import logging
@@ -22,7 +23,7 @@ from pydantic import BaseModel, Field
 
 from rag_assistant.generation import Answer, RAGPipeline, Turn
 from rag_assistant.ingestion.sources import load_sources
-from rag_assistant.pipeline import PipelineConfig, build_rag_from_config
+from rag_assistant.pipeline import DEFAULT_CONFIG, PipelineConfig, build_rag_from_config
 from rag_assistant.utils.logging import setup_logging
 from rag_assistant.vectorstore import SearchResult
 
@@ -177,7 +178,7 @@ def create_app(state_factory: Callable[[], AppState] | None = None) -> FastAPI:
         # Load the models once at startup, not on every request.
         setup_logging()
         factory = state_factory or (
-            lambda: load_state(os.environ.get("RAG_CONFIG", "configs/baseline.yaml"))
+            lambda: load_state(os.environ.get("RAG_CONFIG", DEFAULT_CONFIG))
         )
         app.state.rag = factory()
         logger.info("Ready: config '%s'", app.state.rag.config_name)

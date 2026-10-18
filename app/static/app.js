@@ -156,7 +156,7 @@ function renderSources(container, sources) {
     button.innerHTML = `
       <span class="source-num">[${s.number}]</span>
       <span class="source-label">${escapeHtml(s.title)} <span class="loc">· ${escapeHtml(sourceLocation(s))}</span></span>
-      <span class="source-score" title="Benzerlik">${s.score.toFixed(3)}</span>`;
+      <span class="source-score" title="Sıralama puanı (kosinüs, BM25 veya RRF; yönteme göre)">${s.score.toFixed(3)}</span>`;
     button.addEventListener("click", () => showSource(s, button));
     container.appendChild(button);
   }

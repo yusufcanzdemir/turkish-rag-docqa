@@ -258,3 +258,51 @@ is the failure type above that matters most.
 
 With rewriting, answerable top-1 scores range 0.830–0.910 and unanswerable 0.786–0.893. The
 threshold stays at 0.80 (D-011 addendum).
+
+---
+
+## Phase 7: BM25 and hybrid retrieval (2026-10-18)
+
+Same 35-question set and chunks as Phase 6. Full report with per-question changes:
+`results/comparisons/20261018-131522_phase7_first_comparison/comparison.md`.
+
+### Retrieval (25 answerable questions, no rewriting)
+
+| Config | Hit@1 | Hit@3 | Hit@5 | Hit@10 | Recall@10 | MRR@10 | ms |
+|---|---|---|---|---|---|---|---|
+| dense (baseline) | 0.60 | 0.76 | 0.80 | 0.88 | 0.82 | 0.69 | 46 |
+| BM25, no stemming | 0.28 | 0.44 | 0.56 | 0.84 | 0.77 | 0.42 | 0.5 |
+| BM25, prefix-5 | 0.48 | 0.64 | 0.68 | 0.84 | 0.78 | 0.59 | 0.7 |
+| BM25, prefix-5 + titles | 0.40 | 0.72 | 0.76 | 0.84 | 0.80 | 0.57 | 0.9 |
+| BM25, Snowball | 0.52 | 0.76 | 0.84 | 0.88 | 0.84 | 0.65 | 1.2 |
+| **hybrid RRF (k=60)** | **0.72** | **0.80** | **0.88** | **0.96** | **0.92** | **0.78** | 48 |
+| hybrid RRF (k=20) | 0.68 | 0.76 | 0.88 | 0.96 | 0.92 | 0.75 | 43 |
+| hybrid RRF (k=10) | 0.72 | 0.80 | 0.88 | 0.96 | 0.92 | 0.79 | 40 |
+
+![Hit@5 by question type](../results/comparisons/20261018-131522_phase7_first_comparison/hit_by_type.png)
+
+- BM25 finds every table question (Kozan, Isparta: rank 1; dense: not in the top 10). Table
+  questions need no stemming because the names occur unchanged in the table cells.
+- Hybrid vs dense, first relevant chunk in the top 5: gained q009, q015, q023; lost q010 (5 → 6).
+  q013 (YKS requirements) now ranks the right page first instead of the p.140 programme rules.
+- Kozan is ranked 9 by hybrid: found only by BM25, its RRF score is diluted (D-018).
+
+### Answers (full pipeline, `qwen3.5:4b`)
+
+| Config | Strict acc. (rules) | Answerable refused | Unanswerable refused | Correct (judge) | Halluc. (judge) | Mean s |
+|---|---|---|---|---|---|---|
+| dense | 0.60 | 0.12 | 9/10 | 0.40 | 0.25 | 2.9 |
+| hybrid | 0.64 | 0.08 | 9/10 | 0.52 | 0.20 | 2.9 |
+
+Per question (judge labels) hybrid is better on 8 and worse on 7 questions:
+- Better: q013 (no longer presents p.140 rules as general), q029 (no longer answers the e-YDS
+  question with the YDS fee), q002, q003, q009, q020, q024, q026.
+- Worse: q015 (right page first, but the LLM reads the wrong row of the table), q010 (gives the
+  normal application period as the late one), q034 (advice invented from a bank-receipt passage),
+  q006, q008, q011, q017, q023.
+
+Conclusion: the retrieval gain is large and clear; the answer gain is small and within the noise
+of 25 questions and a judge with kappa ≈ 0.3. With the right pages retrieved more often, the
+bottleneck moves to the generator reading the context, tables in particular (Phase 8–9: re-ranking,
+structure-aware chunking, larger LLMs). A blind human review of the hybrid answers is prepared
+(`results/20261018-131115_hybrid_answers/review.yaml`) and will be added here.
