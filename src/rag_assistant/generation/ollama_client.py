@@ -74,11 +74,14 @@ class OllamaClient:
         }
         self._http = httpx.Client(base_url=self.host, timeout=timeout, transport=transport)
 
-    def chat(self, messages: list[dict[str, str]]) -> LLMResponse:
+    def chat(
+        self, messages: list[dict[str, str]], format: dict[str, Any] | None = None
+    ) -> LLMResponse:
         """Send a chat request and return the complete (non-streamed) answer.
 
         Args:
             messages: Chat messages with "role" and "content".
+            format: Optional JSON schema; the server constrains the output to match it.
 
         Returns:
             The model's answer.
@@ -94,6 +97,8 @@ class OllamaClient:
             "keep_alive": self.keep_alive,
             "options": self.options,
         }
+        if format is not None:
+            payload["format"] = format
         try:
             response = self._http.post("/api/chat", json=payload)
         except httpx.ConnectError as exc:

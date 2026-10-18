@@ -196,3 +196,65 @@ Three two-turn conversations; the second question depends on the first.
 
 Follow-up questions cost one extra LLM call: rewrite 1.2–1.5 s. Multi-turn questions should be a
 category of the Phase 6 evaluation set.
+
+---
+
+## Phase 6: Baseline evaluation (2026-10-17 – 2026-10-18)
+
+Evaluation set: 35 questions (25 answerable: 9 factual, 5 table, 5 list, 3 ambiguous, 3 multi-turn;
+10 unanswerable: 7 near-miss, 3 off-topic). Config `baseline`, generator `qwen3.5:4b`.
+Runs: `results/20261017-225829_baseline_retrieval`, `results/20261017-230058_baseline_answers`
+(answers, both judges, human review, threshold sweep).
+
+### Retrieval (no LLM)
+
+| | n | Hit@1 | Hit@3 | Hit@5 | Hit@10 | Recall@10 | MRR@10 |
+|---|---|---|---|---|---|---|---|
+| All answerable | 25 | 0.60 | 0.76 | 0.80 | 0.88 | 0.82 | 0.69 |
+| table | 5 | 0.60 | 0.60 | 0.60 | 0.60 | 0.60 | 0.60 |
+| multi_turn (no rewrite) | 3 | 0.33 | 0.67 | 0.67 | 0.67 | 0.67 | 0.44 |
+| ambiguous | 3 | 0.67 | 0.67 | 0.67 | 1.00 | 0.51 | 0.70 |
+
+Mean retrieval latency 46 ms. Not found in the top 10: Kozan and Isparta (exact names in the
+76-page application-centre table) and one follow-up without its exam name. The right page is often
+retrieved but not first (Hit@1 0.60 vs Hit@10 0.88): a case for re-ranking (Phase 8).
+
+### Answers
+
+| Metric | Rule-based | Judge qwen3.5:9b | Human (blind) |
+|---|---|---|---|
+| Correct, all 25 answerable | 0.60 (strict) | 0.40 | **0.48** (12/25) |
+| Hallucination rate (claim sentences) | – | 0.25 | **0.32** |
+| Unanswerable correctly refused | 9/10 (layer 1: 2, layer 2: 7) | | |
+| Answerable refused | 3/25 (right page not in top 5 for all three) | | |
+
+Latency: mean 2.9 s, p50 2.7 s, p95 5.1 s; follow-up rewrite +1.2 s. Multi-turn questions: 3/3
+correct with rewriting, although retrieval without rewriting found only 2/3.
+
+Rule-based metrics agree with the human correctness label on 77% of the answers: they miss correct
+answers with a different Turkish suffix ("Sistemlerdir" vs "Sistemleri") and accept answers that
+contain the key fact next to wrong claims.
+
+### Failure types (human-confirmed)
+
+| Question | What happened | Cause |
+|---|---|---|
+| q002 YDS identity documents | "only the ID card is valid, the identity booklet is not accepted", citing the right page | Generation misreads correct context |
+| q013 YKS requirements | Rules of one programme (p.140, retrieved first) presented as general YKS rules | Misleading retrieval + generalisation |
+| q016 AYT physics questions | 7 (the TYT value) instead of 14 | Table extracted as plain text, rows lost |
+| q029 e-YDS fee (unanswerable) | Answered with the YDS fee | Entity confusion on a near-miss question |
+| q022–q024 ambiguous questions | One guide's answer given as the only answer | No handling of ambiguity |
+
+### Judges
+
+See D-016: agreement with the human labels is fair at best (`qwen3.5:9b` kappa 0.26 / 0.27 / 0.36
+for sentence label / hallucinated / correctness; `aya-expanse:8b` 0.12 / 0.05 / 0.27). Both judges
+mostly miss claims whose words are in the context but whose meaning is not supported by it, which
+is the failure type above that matters most.
+
+### Abstention threshold
+
+![Top-1 scores](../results/20261017-230058_baseline_answers/threshold_scores.png)
+
+With rewriting, answerable top-1 scores range 0.830–0.910 and unanswerable 0.786–0.893. The
+threshold stays at 0.80 (D-011 addendum).

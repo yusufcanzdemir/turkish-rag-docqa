@@ -1,0 +1,19 @@
+{
+  "environment": {
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "git_commit": "58acd8fd78226a0eb055dccd2c65fe4ae1ad2a4c",
+    "git_dirty": true,
+    "packages": {
+      "torch": "2.14.1+cu130",
+      "sentence-transformers": "6.1.0",
+      "chromadb": "1.5.9",
+      "pymupdf": "1.28.2"
+    },
+    "gpu": "NVIDIA GeForce RTX 5050 Laptop GPU"
+  },
+  "run": {
+    "eval_set": "data/eval/questions.yaml",
+    "questions": 35
+  }
+}

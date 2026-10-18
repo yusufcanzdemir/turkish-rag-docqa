@@ -1,0 +1,23 @@
+# Judge models for scripts/judge_answers.py, selected with --judge <name>.
+# Judges run in a separate pass after answer generation, one at a time, so each one has the
+# GPU to itself. num_ctx 4096 keeps qwen3.5:9b fully on an 8 GB GPU (8192: 12% on CPU);
+# both judges use the same settings for a fair comparison. Judge prompts are ~2000-3000 tokens.
+
+defaults: &defaults
+  backend: ollama
+  host: http://127.0.0.1:11434
+  auto_start: true
+  temperature: 0.0
+  seed: 42
+  num_ctx: 4096
+  num_predict: 768       # JSON verdicts for ~10-20 sentences
+  think: false
+  keep_alive: 5m
+
+judges:
+  qwen3.5:9b:
+    <<: *defaults
+    model: qwen3.5:9b
+  aya-expanse:8b:
+    <<: *defaults
+    model: aya-expanse:8b

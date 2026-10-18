@@ -1,0 +1,83 @@
+{
+  "human": {
+    "sentences_labelled": 96,
+    "answers_rated": 23,
+    "hallucination_rate": 0.3187,
+    "correctness": {
+      "correct": 12,
+      "incorrect": 3,
+      "partial": 7
+    },
+    "rule_based_agreement": 0.7727,
+    "rule_based_disagreements": [
+      "q011",
+      "q017",
+      "q019",
+      "q020",
+      "q021"
+    ]
+  },
+  "judges": {
+    "aya-expanse-8b": {
+      "sentence_label": {
+        "n": 96,
+        "agreement": 0.5833,
+        "kappa": 0.1223
+      },
+      "sentence_hallucinated": {
+        "n": 96,
+        "agreement": 0.6979,
+        "kappa": 0.0518
+      },
+      "correctness": {
+        "n": 23,
+        "agreement": 0.6087,
+        "kappa": 0.2686
+      },
+      "confusion_human_to_judge": {
+        "supported -> supported": 54,
+        "unsupported -> supported": 12,
+        "contradicted -> supported": 7,
+        "supported -> no_claim": 6,
+        "unsupported -> no_claim": 5,
+        "no_claim -> supported": 3,
+        "contradicted -> no_claim": 3,
+        "no_claim -> no_claim": 2,
+        "unsupported -> contradicted": 2,
+        "supported -> unsupported": 1,
+        "supported -> contradicted": 1
+      }
+    },
+    "qwen3.5-9b": {
+      "sentence_label": {
+        "n": 96,
+        "agreement": 0.6354,
+        "kappa": 0.2601
+      },
+      "sentence_hallucinated": {
+        "n": 96,
+        "agreement": 0.7083,
+        "kappa": 0.2652
+      },
+      "correctness": {
+        "n": 23,
+        "agreement": 0.6087,
+        "kappa": 0.3551
+      },
+      "confusion_human_to_judge": {
+        "supported -> supported": 52,
+        "unsupported -> supported": 13,
+        "supported -> contradicted": 7,
+        "contradicted -> supported": 4,
+        "contradicted -> contradicted": 3,
+        "supported -> unsupported": 3,
+        "no_claim -> no_claim": 3,
+        "unsupported -> unsupported": 3,
+        "contradicted -> unsupported": 3,
+        "unsupported -> contradicted": 3,
+        "no_claim -> unsupported": 1,
+        "no_claim -> supported": 1
+      }
+    }
+  }
+}
