@@ -1,0 +1,105 @@
+# Architecture
+
+The system answers Turkish questions over ÖSYM documents with Retrieval-Augmented Generation:
+it finds the passages that contain the answer, lets a local LLM answer only from them, cites
+every statement with its source page, and says "Bu bilgi dokümanlarda yer almıyor." when the
+documents do not contain the answer. Every component is chosen in a YAML config
+(`configs/*.yaml`); experiments change the config, not the code.
+
+## Overview
+
+```
+ Offline (once per config)                         Online (per question)
+ ─────────────────────────                         ─────────────────────
+ data/raw/*.pdf                                    question (+ conversation history)
+   │ ingestion: PyMuPDF lines + tables,              │ rewrite follow-up into a standalone
+   │ header/footer removal, tables as Markdown       │ question (LLM, only with history)
+   │ or one record per row (D-006, D-025)            ▼
+   ▼                                               retriever ── dense (E5 + Chroma) ─┐
+ data/processed/pages/*.jsonl                         │      └─ BM25 (Turkish) ──────┤ RRF
+   │ chunking: fixed size / structure / semantic      │      (optional reranker,     │ fusion
+   │ + metadata (file, title, year, page, section)    │       dedup of identical     │
+   ▼                                                  │       chunks)  ◄─────────────┘
+ data/processed/chunks/<strategy>-<hash>.jsonl        ▼
+   │ embedding (passage prefix), fp16              layer 1: best dense cosine < min_score?
+   ▼                                                  │ yes → "Bu bilgi dokümanlarda yer almıyor."
+ Chroma collection idx-<hash>                         ▼ no
+ (BM25 index is built in memory at start-up)       LLM (Ollama, local) with a grounding prompt:
+                                                     answer only from the context, cite [n],
+                                                     else the fixed refusal sentence (layer 2)
+                                                      ▼
+                                                   citations resolved to (document, page,
+                                                   section, text) → API / web UI
+```
+
+## Components
+
+Each component has a small interface (a `typing.Protocol`) and a registry from which the config
+picks the implementation.
+
+| Package | Interface | Implementations | Config section |
+|---|---|---|---|
+| `ingestion` | `Parser` | `PyMuPDFParser`; cleaning (`cleaning.py`), table filter and record rendering (`tables.py`) | `ingestion` |
+| `chunking` | `Chunker` | `FixedSizeChunker`, `StructureChunker`, `SemanticChunker`; shared metadata in `assemble.py` | `chunking` |
+| `embedding` | `Embedder` | `SentenceTransformerEmbedder` (model-card prefixes enforced) | `embedding` |
+| `vectorstore` | `VectorStore` | `ChromaStore` (cosine, HNSW `ef_search` 500) | `vectorstore` |
+| `retrieval` | `Retriever` | `DenseRetriever`, `BM25Retriever` (own implementation, Turkish tokenizer), `HybridRetriever` (RRF), `DedupRetriever` | `retrieval` |
+| `reranking` | `Reranker` | `CrossEncoderReranker` (bge-reranker-v2-m3, Qwen3-Reranker), `RerankingRetriever` | `reranking` |
+| `generation` | `LLM` | `OllamaClient`; prompts, citation resolution, two-layer abstention (`answer.py`) | `generation`, `conversation` |
+| `evaluation` | – | metrics, retrieval and answer evaluation, LLM judge, human review, threshold calibration, run comparison, experiment matrix | – |
+
+`pipeline.py` builds every component from a config (`PipelineConfig`, `build_rag_from_config`)
+and names generated files by content: the chunks file after a hash of the processed pages, the
+`chunking` section and the chunking code; the Chroma collection after a hash of the index
+signature (embedding model, prefixes, fp16, chunks file, `ef_search`). Configs with the same
+settings share files; a changed setting never reuses stale ones (D-022).
+
+## Turkish-specific choices
+
+- `utils/text.turkish_lower` maps `I→ı` and `İ→i`; `str.lower()` is wrong for Turkish (D-002).
+- BM25 tokens: Turkish lowercasing, suffix after an apostrophe dropped ("Kozan'daki" → "kozan"),
+  numbers kept whole ("0,50", "1.200"), stop words removed, Snowball stemming (D-017).
+- E5 models need `query: ` / `passage: ` prefixes; instruction-tuned embedders need an
+  `Instruct: ...` query prefix; the embedder refuses a config that forgets them (D-008, D-024).
+- The prompts are Turkish; the answer language is Turkish.
+
+## "I don't know" in two layers
+
+1. Retrieval gate: if the best **dense cosine** similarity of the question is below
+   `retrieval.min_score` (0.80 for E5-large), the LLM is not called. Hybrid and re-ranked results
+   carry this cosine as `gate_score`, because RRF and reranker scores are on other scales
+   (D-011, D-018, D-020).
+2. Prompt: the LLM must answer only from the numbered context and reply with the fixed refusal
+   sentence when the context is insufficient; paraphrased refusals are detected too (D-010, D-011).
+   A stricter variant also refuses near-miss questions about another exam, year or programme
+   (`generation.system_prompt: strict`, D-027).
+
+## Interfaces for users
+
+- `scripts/ask.py`: command-line question answering; `scripts/search.py`: retrieval only.
+- `app/api.py` (FastAPI): `POST /api/ask` (question, history, optional quote) returns the answer,
+  citations with document, page, section and text, abstention reason and timings;
+  `GET /api/health`; `GET /pdf/{file}` serves the source PDFs; `/` is the web UI
+  (`app/static`) with conversation memory, quoting and a PDF side panel opening the cited page.
+  The config is chosen with `RAG_CONFIG` (default `DEFAULT_CONFIG` in `pipeline.py`).
+
+## Evaluation
+
+- `data/eval/questions.yaml`: hand-made question set with gold pages and key facts
+  (format in `data/eval/README.md`); LLM-drafted, human-reviewed extensions in `data/eval/drafts/`.
+- `scripts/eval_retrieval.py`: Hit@k, Recall@k, MRR, latency, GPU memory.
+- `scripts/eval_answers.py`: full pipeline; abstention, key-fact accuracy, citation accuracy,
+  latency.
+- `scripts/judge_answers.py`: sentence-level hallucination and correctness by a local judge
+  LLM (`qwen3.5:9b`, chosen by agreement with blind human labels, D-016).
+- `scripts/run_matrix.py`: every combination of a matrix of config patches (retrieval screening).
+- `scripts/compare_runs.py`, `scripts/compare_gate_signals.py`, `scripts/calibrate_threshold.py`:
+  reports and charts.
+- Every run writes its config, environment (packages, GPU, git commit), question-set hash,
+  summary and per-question records to `results/`.
+
+## Hardware and models
+
+Developed on an RTX 5050 Laptop GPU (8 GB). Embedding E5-large in fp16 (1.1 GB), LLM
+`qwen3.5:4b` (Q4_K_M, 3.3 GB) in Ollama, judge `qwen3.5:9b`. Everything runs locally; no paid
+API is used.

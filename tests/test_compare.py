@@ -8,6 +8,7 @@ from rag_assistant.evaluation.compare import (
     load_run,
     plot_accuracy_vs_latency,
     plot_hit_by_type,
+    plot_progression,
     rank_changes,
     retrieval_table,
 )
@@ -131,3 +132,17 @@ def test_accuracy_vs_latency_needs_judge(tmp_path: Path) -> None:
 
     with pytest.raises(ValueError, match="no qwen3.5-9b judgments for: hybrid"):
         plot_accuracy_vs_latency([run], "qwen3.5-9b", tmp_path / "acc.png", "test")
+
+
+def test_progression_plot(tmp_path: Path) -> None:
+    runs = [
+        load_run(
+            _write_run(tmp_path, f"20261018-12000{i}_step{i}_retrieval", _retrieval_summary(v), [])
+        )
+        for i, v in enumerate([0.6, 0.72, 0.76])
+    ]
+    path = tmp_path / "progression.png"
+
+    plot_progression(runs, path, "test")
+
+    assert path.stat().st_size > 0

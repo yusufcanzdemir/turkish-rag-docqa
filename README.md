@@ -7,22 +7,39 @@ This capstone project develops a Retrieval-Augmented Generation (RAG) assistant 
 
 ## Status
 
-✅ **Phase 8 – Re-ranking** (done) · next: Phase 9 (experiment matrix)
+✅ **Phase 10 – Analysis and final release** (done) · Phase 9 partly done; the time-consuming parts
+are listed under [Limitations and future work](#limitations-and-future-work).
 
-Results on the 35-question set with `qwen3.5:4b` (details in [docs/experiments.md](docs/experiments.md)).
-Hybrid retrieval (dense + Turkish BM25, fused with RRF) is the default configuration; cross-encoder
-re-ranking was tested and is off by default because it lowered answer quality (D-020).
+**Final configuration** (`configs/final_strict.yaml`, default of the UI and scripts, D-027): fixed-size
+chunks that start with the document title, `intfloat/multilingual-e5-large` embeddings in Chroma,
+hybrid retrieval (dense + Turkish BM25, fused with RRF), identical chunks removed from the results,
+local `qwen3.5:4b` via Ollama with a strict grounding prompt, and a two-layer "I don't know".
+Architecture: [docs/architecture.md](docs/architecture.md).
 
-| Config | Hit@1 | Hit@5 | MRR@10 | Correct answers | Hallucinated sentences | Unanswerable refused | Mean latency |
-|---|---|---|---|---|---|---|---|
-| dense (baseline) | 0.60 | 0.84* | 0.70* | 0.48 (human) · 0.40 (judge) | 0.32 (human) · 0.25 (judge) | 9/10 | 2.9 s |
-| **hybrid** | **0.72** | **0.88** | 0.78 | 0.52 (judge) | 0.20 (judge) | 9/10 | 3.1 s |
-| hybrid + bge-reranker-v2-m3 | 0.72 | 0.84 | 0.78 | 0.48 (judge) | 0.27 (judge) | 7/10 | 3.9 s |
-| hybrid + Qwen3-Reranker-0.6B | 0.72 | 0.88 | 0.79 | 0.44 (judge) | 0.20 (judge) | 6/10 | 4.7 s |
+Results on the 35-question set (25 answerable, 10 unanswerable). Full report with charts:
+[results/final/20261018-190117_final/report.md](results/final/20261018-190117_final/report.md);
+experiment log: [docs/experiments.md](docs/experiments.md); design decisions: [docs/decisions.md](docs/decisions.md).
 
-Judge numbers are relative indicators only (agreement with human labels: kappa ≈ 0.3, D-016).
-\* Re-measured after the HNSW fix (D-021); the dense answer metrics are from the earlier index
-(Hit@5 0.80), where one relevant chunk was missed.
+| Config | Corpus | Hit@1 | Hit@5 | MRR@10 | Correct (judge) | Hallucinated sentences (judge) | Unanswerable refused | Mean latency |
+|---|---|---|---|---|---|---|---|---|
+| dense (Phase 6 baseline) | 5 guides | 0.60 | 0.84* | 0.70* | 0.40 (human: 0.48) | 0.25 (human: 0.32) | 9/10 | 2.9 s |
+| hybrid (Phase 7) | 5 guides | 0.72 | 0.88 | 0.78 | 0.52 | 0.20 | 9/10 | 3.1 s |
+| hybrid + Qwen3 reranker (Phase 8) | 5 guides | 0.72 | 0.88 | 0.79 | 0.44 | 0.20 | 6/10 | 4.7 s |
+| hybrid | + placement guide | 0.56 | 0.88 | 0.68 | 0.44 | 0.24 | 6/10 | 3.2 s |
+| **final** | + placement guide | **0.76** | **0.96** | **0.82** | **0.56** | 0.21 | 7/10 | 3.5 s |
+
+"+ placement guide": the 775-page 2026 YKS programmes and quotas guide, ~22,700 programme rows
+(chunks: 1,640 → 14,466). Judge = `qwen3.5:9b`; its numbers are relative indicators only
+(agreement with human labels: kappa ≈ 0.3, D-016). With 25 answerable questions one question is
+0.04 of a metric. \* Re-measured after the HNSW fix (D-021).
+
+Main findings:
+- Hybrid retrieval and document titles in front of every chunk gave the largest gains; titles also
+  make retrieval robust to the 9× larger corpus, where plain hybrid loses through shifted BM25
+  statistics (D-018, D-023, D-025).
+- Cross-encoder re-ranking, structure-aware and semantic chunking and other embedding models did
+  not beat this on the current set (D-020, D-023, D-024).
+- Refusing near-miss questions (another year, a related exam) is the weakest point.
 
 | Phase | Description                               | Status      |
 |-------|-------------------------------------------|-------------|
@@ -35,8 +52,8 @@ Judge numbers are relative indicators only (agreement with human labels: kappa �
 | 6     | Evaluation framework                      | Done        |
 | 7     | BM25 and hybrid search                    | Done        |
 | 8     | Re-ranking                                | Done        |
-| 9     | Experiment matrix                         | Planned     |
-| 10    | Analysis and final release                | Planned     |
+| 9     | Experiment matrix                         | Partly done (see below) |
+| 10    | Analysis and final release                | Done        |
 
 ## Requirements
 
@@ -75,12 +92,13 @@ ollama pull qwen3.5:9b   # LLM judge (see docs/decisions.md, D-016)
 
 ```bash
 # 1. Put the source PDFs into data/raw/ (see data/README.md)
-#    Every script uses configs/hybrid.yaml unless --config is given (DEFAULT_CONFIG).
+#    Every script uses configs/final_strict.yaml unless --config is given (DEFAULT_CONFIG).
+#    Ingesting the 775-page placement guide takes ~9 minutes (table detection on every page).
 # 2. Parse and clean them into data/processed/pages/*.jsonl
 python scripts/ingest.py
-# 3. Split the pages into chunks with citation metadata -> data/processed/chunks/hybrid.jsonl
+# 3. Split the pages into chunks with citation metadata -> data/processed/chunks/<strategy>-<hash>.jsonl
 python scripts/build_chunks.py
-# 4. Embed the chunks and build the vector index -> indexes/chroma (one collection per config;
+# 4. Embed the chunks and build the vector index -> indexes/chroma (collection idx-<hash>;
 #    the BM25 index is built in memory at start-up)
 python scripts/build_index.py
 # 5. Search (retrieval only, no LLM); omit the question for interactive mode
@@ -123,14 +141,41 @@ python scripts/compare_runs.py --name my_comparison     --retrieval results/<ts>
 python scripts/run_matrix.py --matrix configs/matrix/phase8_check.yaml
 # Abstention signal: does the reranker score separate unanswerable questions better than cosine?
 python scripts/compare_gate_signals.py --name my_signals     --runs results/<ts>_rerank_bge_retrieval results/<ts>_rerank_qwen_retrieval
+# Final report: tables and charts from labelled runs of all phases
+python scripts/final_report.py --spec results/final/report_spec.yaml
+# Extending the question set: seeded page sample, LLM drafts, human review, merge (D-026)
+python scripts/sample_pages.py --out data/eval/drafts/page_sample.yaml
+python scripts/accept_drafts.py --drafts data/eval/drafts/batch1.yaml --check-only
 ```
 
 Experiment configs: `baseline` (dense), `bm25_*` (stemming variants), `hybrid`, `hybrid_k*`
 (RRF constant sweep), `rerank_bge` / `rerank_qwen` (hybrid + cross-encoder re-ranking of the top
-20). Each is a copy of `baseline.yaml` that differs only in its `retrieval` (and `reranking`)
+20), `final` / `final_strict` (titled chunks, deduplicated results; default prompt / strict prompt);
+experiment matrices (chunking, document titles, embedding models) in `configs/matrix/`. Each is a copy of `baseline.yaml` that differs only in its `retrieval` (and `reranking`)
 section. Chunks files and indexes are named after the settings they depend on, so configs with
 the same chunking and embedding share them; run `build_chunks.py` and `build_index.py` with
 `--config` before evaluating a config with new settings (`run_matrix.py` does this itself).
+
+## Limitations and future work
+
+Known limitations of the final system:
+- **Near-miss questions** (another year, a related exam, a programme the university does not offer)
+  are refused in 7 of 10 cases; honest "soft refusals" ("2026 scores are not given; in 2025 ...")
+  are counted as answers by the rule-based check.
+- **Similar table rows**: the LLM sometimes reads a neighbouring row (e.g. a programme and its
+  "(M.T.O.K.)" variant).
+- **Multi-hop questions**: programme conditions are numbers ("144") explained ~400 pages later;
+  the explanation is usually not retrieved.
+- **Fee tables** of foundation universities have no grid lines and are extracted as fragmented text.
+- **Evaluation size**: 35 questions (25 answerable); differences of one or two questions are noise,
+  and the LLM judge agrees only moderately with human labels.
+
+Prepared but not yet done (time-consuming):
+- Review and merge the 83 drafted questions in `data/eval/drafts/` and add ~25 free questions,
+  then re-run the experiment matrices on the extended set (D-026).
+- Compare LLMs (`qwen3.5:4b`, `qwen3.5:9b`, `aya-expanse:8b`) end to end, with a second judge or
+  human labels against self-preference.
+- A coordinate-based parser for the fee tables; condition-aware retrieval for multi-hop questions.
 
 ## Development
 
@@ -150,7 +195,7 @@ src/rag_assistant/   # Core library (ingestion, chunking, retrieval, generation,
 tests/               # Unit tests
 data/                # Documents (not committed) and evaluation set, see data/README.md
 results/             # Experiment runs: config, environment, metrics, judge and human labels
-docs/                # Design decisions and experiment log
+docs/                # Architecture, design decisions and experiment log
 ```
 
 ## License
