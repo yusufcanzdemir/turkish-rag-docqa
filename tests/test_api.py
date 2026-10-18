@@ -1,5 +1,6 @@
 """API tests with a fake pipeline (no models, no Ollama)."""
 
+import re
 import threading
 from pathlib import Path
 
@@ -59,18 +60,23 @@ class FakePipeline:
         )
 
 
-def _client(tmp_path: Path, pipeline: FakePipeline | None = None) -> TestClient:
+def _state(tmp_path: Path, pipeline: FakePipeline | None, **extra) -> AppState:
     (tmp_path / PDF_NAME).write_bytes(b"%PDF-1.7 fake")
     (tmp_path / "secret.txt").write_text("do not serve")
-    state = AppState(
-        pipeline=pipeline or FakePipeline(),
+    return AppState(
+        pipeline=pipeline,
         config_name="test",
         raw_dir=tmp_path,
         pdf_files={PDF_NAME},
         llm_host="http://127.0.0.1:9",  # nothing listens here
         llm_model="fake-llm",
         lock=threading.Lock(),
+        **extra,
     )
+
+
+def _client(tmp_path: Path, pipeline: FakePipeline | None = None) -> TestClient:
+    state = _state(tmp_path, pipeline or FakePipeline())
     return TestClient(create_app(lambda: state))
 
 
@@ -123,15 +129,21 @@ def test_health_reports_unreachable_llm(client: TestClient) -> None:
         "config": "test",
         "llm_model": "fake-llm",
         "llm_reachable": False,
+        "detail": None,
     }
 
 
 def test_ui_and_static_files_are_served(client: TestClient) -> None:
     page = client.get("/")
     assert page.status_code == 200 and "text/html" in page.headers["content-type"]
-    assert '<script src="/static/app.js">' in page.text
-    assert client.get("/static/style.css").status_code == 200
+    # Versioned asset URLs and revalidation: a new page never meets an old cached stylesheet.
+    assert re.search(r'<script src="/static/app\.js\?v=\d+">', page.text)
+    assert re.search(r'href="/static/style\.css\?v=\d+"', page.text)
+    assert page.headers["cache-control"] == "no-cache"
+    css = client.get("/static/style.css")
+    assert css.status_code == 200 and css.headers["cache-control"] == "no-cache"
     assert client.get("/static/app.js").status_code == 200
+    assert client.get("/favicon.ico").status_code == 204
 
 
 def test_history_is_passed_to_the_pipeline_and_rewrite_returned(tmp_path: Path) -> None:
@@ -172,3 +184,44 @@ def test_blank_quote_is_ignored_and_long_quote_rejected(tmp_path: Path) -> None:
         long_quote = {"question": "Soru?", "quote": "x" * 1001}
         assert c.post("/api/ask", json=long_quote).status_code == 422
     assert pipeline.quotes == [None]
+
+
+def test_server_answers_while_the_pipeline_loads(tmp_path: Path) -> None:
+    release = threading.Event()
+
+    def slow_loader() -> FakePipeline:
+        release.wait(5)
+        return FakePipeline()
+
+    state = _state(tmp_path, None, loader=slow_loader)
+    with TestClient(create_app(lambda: state)) as c:
+        assert c.get("/api/health").json()["status"] == "loading"
+        assert c.get(f"/pdf/{PDF_NAME}").status_code == 200
+        response = c.post("/api/ask", json={"question": "Soru?"})
+        assert response.status_code == 503
+        assert response.headers["retry-after"] == "5"
+        assert "yükleniyor" in response.json()["detail"]
+
+        release.set()
+        for _ in range(100):
+            if state.pipeline is not None:
+                break
+            threading.Event().wait(0.02)
+        assert c.post("/api/ask", json={"question": "Soru?"}).status_code == 200
+        assert c.get("/api/health").json()["status"] == "degraded"  # LLM host is fake
+
+
+def test_failed_load_is_reported(tmp_path: Path) -> None:
+    def broken_loader() -> FakePipeline:
+        raise OSError("index not found")
+
+    state = _state(tmp_path, None, loader=broken_loader)
+    with TestClient(create_app(lambda: state)) as c:
+        for _ in range(100):
+            if state.load_error:
+                break
+            threading.Event().wait(0.02)
+        health = c.get("/api/health").json()
+        assert health["status"] == "error"
+        assert health["detail"] == "OSError: index not found"
+        assert c.post("/api/ask", json={"question": "Soru?"}).status_code == 500

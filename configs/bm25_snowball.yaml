@@ -52,7 +52,6 @@ generation:
   backend: ollama                  # see rag_assistant.generation.LLMS
   model: qwen3.5:4b
   host: http://127.0.0.1:11434     # not "localhost": on Windows it tries IPv6 first (~2 s delay)
-  auto_start: true                 # start `ollama serve` in the background if it is not running
   temperature: 0.0                 # deterministic answers for reproducible experiments
   seed: 42
   num_ctx: 8192                    # context window: prompt + retrieved chunks + answer

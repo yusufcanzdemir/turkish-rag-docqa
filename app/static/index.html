@@ -4,9 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ÖSYM Doküman Asistanı</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0a0a'/%3E%3Cpath d='M9 23V14M16 23V8M23 23v-6' stroke='%233fb950' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
+  <div class="app">
+  <nav class="rail" aria-label="Görünümler">
+    <button type="button" class="rail-button active" id="view-chat" data-view="chat"
+            title="Sohbet" aria-label="Sohbet" aria-pressed="true">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>
+    </button>
+    <button type="button" class="rail-button" id="view-stats" data-view="stats"
+            title="İstatistikler" aria-label="İstatistikler" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7M3 20h18"/></svg>
+    </button>
+  </nav>
+
   <div class="layout" id="layout">
     <main class="chat">
       <header class="topbar">
@@ -90,6 +103,26 @@
     </aside>
   </div>
 
+  <main class="stats" id="stats" hidden aria-label="İstatistikler">
+    <header class="stats-head">
+      <div>
+        <h1>Deney sonuçları</h1>
+        <p class="stats-sub" id="stats-sub">results/ klasöründen okunuyor…</p>
+      </div>
+      <div class="stats-actions">
+        <span class="stats-updated" id="stats-updated"></span>
+        <button type="button" class="icon-button" id="stats-refresh" title="Yenile">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4"/></svg>
+        </button>
+      </div>
+    </header>
+    <nav class="stats-toc" id="stats-toc" aria-label="Bölümler"></nav>
+    <div class="stats-body" id="stats-body"></div>
+  </main>
+  </div>
+
+  <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+
   <template id="tpl-turn">
     <article class="turn">
       <blockquote class="turn-quote" hidden></blockquote>
@@ -102,5 +135,7 @@
   </template>
 
   <script src="/static/app.js"></script>
+  <script src="/static/charts.js"></script>
+  <script src="/static/stats.js"></script>
 </body>
 </html>

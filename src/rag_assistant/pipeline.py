@@ -23,7 +23,6 @@ from rag_assistant.chunking import build_chunker
 from rag_assistant.chunking.base import Chunk
 from rag_assistant.embedding import Embedder, build_embedder
 from rag_assistant.generation import LLM, RAGPipeline, build_llm
-from rag_assistant.generation.ollama_server import ensure_ollama_running
 from rag_assistant.generation.prompts import SYSTEM_PROMPTS
 from rag_assistant.ingestion.base import PageText
 from rag_assistant.reranking import Reranker, RerankingRetriever, build_reranker
@@ -346,13 +345,13 @@ def _build_first_stage(config: PipelineConfig, models: ModelCache | None) -> Ret
 def build_llm_from_config(config: PipelineConfig) -> LLM:
     """Create the LLM client described in the ``generation`` section.
 
-    With ``auto_start: true`` a local Ollama server is started if it is not running.
+    The Ollama server is not started here: it must already be running (``ollama serve`` or the
+    Ollama desktop app).
     """
     options = dict(config["generation"])
     backend = options.pop("backend")
     options.pop("system_prompt", None)  # used by the pipeline, not by the LLM client
-    if options.pop("auto_start", False) and backend == "ollama":
-        ensure_ollama_running(options["host"])
+    options.pop("auto_start", None)  # removed option (D-014), ignored in old saved configs
     return build_llm(backend, **options)
 
 

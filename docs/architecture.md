@@ -82,6 +82,13 @@ settings share files; a changed setting never reuses stale ones (D-022).
   `GET /api/health`; `GET /pdf/{file}` serves the source PDFs; `/` is the web UI
   (`app/static`) with conversation memory, quoting and a PDF side panel opening the cited page.
   The config is chosen with `RAG_CONFIG` (default `DEFAULT_CONFIG` in `pipeline.py`).
+- Statistics view of the web UI (left rail, `#stats`): `GET /api/stats` returns every finished run
+  under `results/` (including matrix runs), the matrix tables, the abstention-signal reports, the
+  labelled runs of `results/final/report_spec.yaml`, the question set and the drafts, read from
+  the files (`evaluation/dashboard.py`, reused while no input file changes);
+  `GET /api/stats/run?run=<id>` returns the per-question records of one run, only for folders
+  inside `results/`. Charts are hand-written SVG (`app/static/charts.js`) with a categorical
+  palette validated for the dark surface; `app/static/stats.js` builds the sections.
 
 ## Evaluation
 

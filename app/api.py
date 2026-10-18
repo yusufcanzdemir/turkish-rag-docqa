@@ -9,6 +9,7 @@ The config is chosen with the RAG_CONFIG environment variable
 
 import logging
 import os
+import re
 import threading
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
@@ -17,10 +18,11 @@ from pathlib import Path
 
 import httpx
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from rag_assistant.evaluation.dashboard import collect_dashboard, read_per_question
 from rag_assistant.generation import Answer, RAGPipeline, Turn
 from rag_assistant.ingestion.sources import load_sources
 from rag_assistant.pipeline import DEFAULT_CONFIG, PipelineConfig, build_rag_from_config
@@ -93,10 +95,11 @@ class AskResponse(BaseModel):
 class HealthResponse(BaseModel):
     """Status of the components the API depends on."""
 
-    status: str
+    status: str = Field(description="ok, degraded (LLM unreachable), loading or error")
     config: str
     llm_model: str
     llm_reachable: bool
+    detail: str | None = Field(default=None, description="Why the pipeline failed to load")
 
 
 # --- application ---------------------------------------------------------------------------
@@ -104,15 +107,25 @@ class HealthResponse(BaseModel):
 
 @dataclass
 class AppState:
-    """Objects shared by all requests."""
+    """Objects shared by all requests.
 
-    pipeline: RAGPipeline
+    ``pipeline`` is None while ``loader`` builds it in the background (see ``create_app``).
+    """
+
+    pipeline: RAGPipeline | None
     config_name: str
     raw_dir: Path
     pdf_files: set[str]
     llm_host: str
     llm_model: str
     lock: threading.Lock
+    # Statistics view: read from these at request time (paths relative to the project root).
+    config_path: Path = Path(DEFAULT_CONFIG)
+    results_dir: Path = Path("results")
+    eval_set: Path = Path("data/eval/questions.yaml")
+    drafts_dir: Path = Path("data/eval/drafts")
+    loader: Callable[[], RAGPipeline] | None = None
+    load_error: str | None = None
 
 
 def _source_out(number: int, result: SearchResult) -> SourceOut:
@@ -151,18 +164,52 @@ def to_response(answer: Answer) -> AskResponse:
 
 
 def load_state(config_path: str) -> AppState:
-    """Build the pipeline and collect what the endpoints need from the config."""
+    """Collect what the endpoints need from the config; the pipeline is built later.
+
+    Reading the config takes milliseconds, loading the models ~30 s: the server starts without
+    the pipeline and ``loader`` builds it in a background thread.
+    """
     config = PipelineConfig(config_path)
     paths, generation = config["paths"], config["generation"]
     return AppState(
-        pipeline=build_rag_from_config(config),
+        pipeline=None,
+        loader=lambda: build_rag_from_config(config),
         config_name=config.name,
         raw_dir=Path(paths["raw_dir"]),
         pdf_files=set(load_sources(Path(paths["sources_file"]))),
         llm_host=generation["host"],
         llm_model=generation["model"],
         lock=threading.Lock(),
+        config_path=config.path,
     )
+
+
+_ASSET = re.compile(r'(/static/[\w.-]+\.(?:css|js))"')
+
+
+def versioned_assets(html: str) -> str:
+    """Append ``?v=<modification time>`` to the CSS/JS URLs of a page.
+
+    A changed file gets a new URL, so no browser can combine a new page with an old cached
+    stylesheet or script.
+    """
+
+    def version(match: re.Match) -> str:
+        path = STATIC_DIR / match.group(1).removeprefix("/static/")
+        stamp = int(path.stat().st_mtime) if path.is_file() else 0
+        return f'{match.group(1)}?v={stamp}"'
+
+    return _ASSET.sub(version, html)
+
+
+def _load_pipeline(state: AppState) -> None:
+    """Build the pipeline (runs in a background thread)."""
+    try:
+        state.pipeline = state.loader()
+        logger.info("Ready: config '%s'", state.config_name)
+    except Exception as exc:  # shown in /api/health instead of killing the thread silently
+        logger.exception("Could not load the pipeline")
+        state.load_error = f"{type(exc).__name__}: {exc}"
 
 
 def create_app(state_factory: Callable[[], AppState] | None = None) -> FastAPI:
@@ -175,30 +222,40 @@ def create_app(state_factory: Callable[[], AppState] | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        # Load the models once at startup, not on every request.
+        # Load the models once, not on every request, and in the background: the UI, the
+        # statistics view and the PDFs are available at once; /api/ask waits for the models.
         setup_logging()
         factory = state_factory or (
             lambda: load_state(os.environ.get("RAG_CONFIG", DEFAULT_CONFIG))
         )
-        app.state.rag = factory()
-        logger.info("Ready: config '%s'", app.state.rag.config_name)
+        state = app.state.rag = factory()
+        if state.pipeline is None and state.loader is not None:
+            logger.info("Loading config '%s' in the background ...", state.config_name)
+            threading.Thread(target=_load_pipeline, args=(state,), daemon=True).start()
         yield
 
     app = FastAPI(title="Turkish RAG Document Assistant", version="0.1.0", lifespan=lifespan)
 
     @app.get("/api/health")
     def health(request: Request) -> HealthResponse:
-        """Report whether the LLM server is reachable."""
+        """Report whether the pipeline is loaded and the LLM server is reachable."""
         state: AppState = request.app.state.rag
         try:
             reachable = httpx.get(f"{state.llm_host}/api/version", timeout=2).is_success
         except httpx.HTTPError:
             reachable = False
+        if state.load_error:
+            status = "error"
+        elif state.pipeline is None:
+            status = "loading"
+        else:
+            status = "ok" if reachable else "degraded"
         return HealthResponse(
-            status="ok" if reachable else "degraded",
+            status=status,
             config=state.config_name,
             llm_model=state.llm_model,
             llm_reachable=reachable,
+            detail=state.load_error,
         )
 
     @app.post("/api/ask")
@@ -208,6 +265,14 @@ def create_app(state_factory: Callable[[], AppState] | None = None) -> FastAPI:
         question = body.question.strip()
         if not question:
             raise HTTPException(status_code=422, detail="Soru boş olamaz.")
+        if state.load_error:
+            raise HTTPException(status_code=500, detail=f"Model yüklenemedi: {state.load_error}")
+        if state.pipeline is None:
+            raise HTTPException(
+                status_code=503,
+                detail="Modeller yükleniyor, birkaç saniye sonra tekrar deneyin.",
+                headers={"Retry-After": "5"},
+            )
         # One request at a time: the models share a single GPU.
         with state.lock:
             try:
@@ -218,6 +283,23 @@ def create_app(state_factory: Callable[[], AppState] | None = None) -> FastAPI:
                 logger.error("LLM error: %s", exc)
                 raise HTTPException(status_code=503, detail=str(exc)) from exc
         return to_response(answer)
+
+    @app.get("/api/stats")
+    def stats(request: Request) -> dict:
+        """Experiment results for the statistics view, read from results/ now."""
+        state: AppState = request.app.state.rag
+        return collect_dashboard(
+            state.results_dir, state.eval_set, state.drafts_dir, state.config_path
+        )
+
+    @app.get("/api/stats/run")
+    def stats_run(run: str, request: Request) -> list[dict]:
+        """Per-question records of one run (id = its path below results/)."""
+        state: AppState = request.app.state.rag
+        try:
+            return read_per_question(state.results_dir, run)
+        except ValueError as exc:
+            raise HTTPException(status_code=404, detail="Çalıştırma bulunamadı.") from exc
 
     @app.get("/pdf/{filename}", include_in_schema=False)
     def pdf(filename: str, request: Request) -> FileResponse:
@@ -232,12 +314,27 @@ def create_app(state_factory: Callable[[], AppState] | None = None) -> FastAPI:
         )
 
     @app.get("/", include_in_schema=False)
-    def index() -> FileResponse:
-        """Serve the web UI."""
+    def index() -> HTMLResponse:
+        """Serve the web UI with versioned asset URLs (see ``versioned_assets``)."""
         page = STATIC_DIR / "index.html"
         if not page.is_file():
             raise HTTPException(status_code=404, detail="UI not built yet; see /docs.")
-        return FileResponse(page)
+        html = versioned_assets(page.read_text(encoding="utf-8"))
+        return HTMLResponse(html, headers={"Cache-Control": "no-cache"})
+
+    @app.get("/favicon.ico", include_in_schema=False)
+    def favicon() -> Response:
+        """The page declares an inline SVG icon; answer browsers that still ask for this."""
+        return Response(status_code=204)
+
+    @app.middleware("http")
+    async def revalidate_static(request: Request, call_next):
+        # Without Cache-Control browsers reuse old static files by heuristic freshness: a new
+        # index.html was shown with a stale style.css. no-cache = always revalidate (ETag, 304).
+        response = await call_next(request)
+        if request.url.path.startswith("/static/"):
+            response.headers["Cache-Control"] = "no-cache"
+        return response
 
     if STATIC_DIR.is_dir():
         app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")

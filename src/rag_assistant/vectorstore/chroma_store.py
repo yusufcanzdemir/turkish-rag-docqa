@@ -5,9 +5,7 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
-import chromadb
 import numpy as np
-from chromadb.config import Settings
 
 from rag_assistant.chunking.base import Chunk
 from rag_assistant.vectorstore.base import SearchResult
@@ -52,6 +50,10 @@ class ChromaStore:
         self.path = Path(path)
         self.collection_name = collection
         self.hnsw_ef_search = hnsw_ef_search
+        # Imported here: chromadb takes seconds to import and is only needed with an index.
+        import chromadb
+        from chromadb.config import Settings
+
         # Telemetry off: nothing about the local index is sent anywhere.
         self.client = chromadb.PersistentClient(
             path=str(self.path), settings=Settings(anonymized_telemetry=False)

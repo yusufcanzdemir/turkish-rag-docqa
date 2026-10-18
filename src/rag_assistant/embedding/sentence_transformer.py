@@ -4,10 +4,22 @@ import logging
 import re
 
 import numpy as np
-import torch
-from sentence_transformers import SentenceTransformer
 
 logger = logging.getLogger(__name__)
+
+# torch and sentence-transformers take ~15 s to import; they are imported when the first model
+# is loaded, so that importing the package (e.g. the web server) stays fast. Tests replace this.
+SentenceTransformer = None
+
+
+def _model_class():
+    global SentenceTransformer
+    if SentenceTransformer is None:
+        from sentence_transformers import SentenceTransformer as ModelClass
+
+        SentenceTransformer = ModelClass
+    return SentenceTransformer
+
 
 # Model-card requirements that are easy to forget (CLAUDE.md: always check the model card).
 # E5 v1/v2 models need "query: " and "passage: "; instruction-tuned models need a task
@@ -54,16 +66,29 @@ class SentenceTransformerEmbedder:
         if _INSTRUCT.search(model_name) and not query_prefix.startswith("Instruct:"):
             raise ValueError(f"{model_name} requires an 'Instruct: ...' query prefix")
         if device == "auto":
+            import torch
+
             device = "cuda" if torch.cuda.is_available() else "cpu"
 
         self.model_name = model_name
         self.query_prefix = query_prefix
         self.passage_prefix = passage_prefix
         self.batch_size = batch_size
-        self.model = SentenceTransformer(model_name, device=device, revision=revision)
         self.fp16 = fp16 and device == "cuda"
+        # Loading the weights directly in fp16 is faster than loading fp32 and calling .half().
+        model_kwargs = {}
         if self.fp16:
-            self.model.half()
+            import torch
+
+            model_kwargs["dtype"] = torch.float16
+        kwargs = {"device": device, "revision": revision, "model_kwargs": model_kwargs}
+        # Use the local Hugging Face cache without asking the Hub first (E5-large: 8 s instead
+        # of 11 s); download only if the model is not cached yet.
+        try:
+            self.model = _model_class()(model_name, local_files_only=True, **kwargs)
+        except OSError:
+            logger.info("%s is not in the local cache; downloading it", model_name)
+            self.model = _model_class()(model_name, **kwargs)
         logger.info(
             "Loaded %s on %s (dim=%d, fp16=%s)", model_name, device, self.dimension, self.fp16
         )

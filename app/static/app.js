@@ -217,7 +217,9 @@ async function ask(question) {
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
       const detail = typeof data.detail === "string" ? data.detail : "İstek geçersiz.";
-      renderError(turn, response.status === 503 ? `Dil modeline ulaşılamadı. ${detail}` : detail);
+      // 503 + Retry-After: the models are still loading (the detail says so); other 503s: Ollama.
+      const llmDown = response.status === 503 && !response.headers.has("Retry-After");
+      renderError(turn, llmDown ? `Dil modeline ulaşılamadı. ${detail}` : detail);
     } else {
       renderResult(turn, data);
       // Keep the quote in the history so later follow-ups still know what was meant.
@@ -339,19 +341,31 @@ document.querySelectorAll(".example").forEach((button) => {
 
 // --- health indicator ----------------------------------------------------------------------
 
+// The server starts before the models are loaded: poll every 2 s until they are, then every 30 s.
+const HEALTH_TEXT = {
+  loading: () => "model yükleniyor",
+  error: () => "model yüklenemedi",
+  ok: (data) => data.llm_model,
+  degraded: (data) => `${data.llm_model} kapalı`,
+};
+
 async function checkHealth() {
   const status = $("status");
+  let next = 30000;
   try {
     const data = await (await fetch("/api/health")).json();
-    status.className = `status ${data.llm_reachable ? "ok" : "degraded"}`;
-    status.querySelector(".status-text").textContent =
-      data.llm_reachable ? data.llm_model : `${data.llm_model} kapalı`;
+    const state = data.status in HEALTH_TEXT ? data.status : "degraded";
+    status.className = `status ${state}`;
+    status.querySelector(".status-text").textContent = HEALTH_TEXT[state](data);
+    status.title = data.detail || "Sistem durumu";
+    if (state === "loading") next = 2000;
   } catch {
     status.className = "status down";
     status.querySelector(".status-text").textContent = "sunucu yok";
+    next = 5000;
   }
+  setTimeout(checkHealth, next);
 }
 
 checkHealth();
-setInterval(checkHealth, 30000);
 input.focus();
