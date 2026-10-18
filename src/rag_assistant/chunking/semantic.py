@@ -78,6 +78,7 @@ class SemanticChunker:
         overlap: Overlap used only when an oversized sentence has to be cut.
         min_word_ratio: Chunks with a lower share of real words are dropped.
         prepend_section: Put the covering section heading in front of the chunk text.
+        prepend_title: Put the document title in front of the chunk text.
         embedder: Ready embedder (tests); built from ``embedding`` if None.
     """
 
@@ -90,6 +91,7 @@ class SemanticChunker:
         overlap: int = 100,
         min_word_ratio: float = 0.3,
         prepend_section: bool = False,
+        prepend_title: bool = False,
         embedder: Embedder | None = None,
     ) -> None:
         """Validate options; the embedder is loaded on first use."""
@@ -104,6 +106,7 @@ class SemanticChunker:
         self.overlap = overlap
         self.min_word_ratio = min_word_ratio
         self.prepend_section = prepend_section
+        self.prepend_title = prepend_title
         self._embedder = embedder
 
     @property
@@ -174,4 +177,6 @@ class SemanticChunker:
         def split_page(page: PageText, headings: list[Heading]) -> list[Piece]:
             return pieces_by_page[page.page]
 
-        return assemble_chunks(pages, split_page, self.min_word_ratio, self.prepend_section)
+        return assemble_chunks(
+            pages, split_page, self.min_word_ratio, self.prepend_section, self.prepend_title
+        )

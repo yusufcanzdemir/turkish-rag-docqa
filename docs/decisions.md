@@ -526,3 +526,46 @@ other exam); the exam name is in the document title, not in the chunk. The new c
 on inspection (no cut sentences or table rows, table headers repeated), which is not what the
 retrieval metric rewards here. The differences are 2–4 questions, within the noise of this set;
 they will be re-checked on the larger set with the 770-page guide (Phase 9.4–9.5).
+
+**D-023 addendum (2026-10-18): document title in front of the chunk.** Option `prepend_title`
+puts the document title (e.g. "2026 Yabancı Dil Bilgisi Seviye Tespit Sınavı (YDS/2) Kılavuzu")
+before the section heading and the text. Results (`results/matrix/20261018-153922_chunking_title`):
+- It mainly helps dense retrieval: Hit@1 structure + heading 0.40 → 0.64, fixed 0.60 → 0.64;
+  BM25 is unchanged (the exam name occurs in every chunk of a guide, as in Phase 7).
+- Fixed-size + title + hybrid is the best retrieval configuration so far: Hit@1 0.76, Hit@5
+  0.96, MRR 0.82 (fixed + hybrid: 0.72 / 0.88 / 0.78). Better on q002, q009, q010, q014, q023,
+  worse on q013, q019, q026. q014 (Kozan address) rises from rank 9 to 2: the title "ÖSYM
+  Başvuru Merkezleri" matches the question; the guide confusions q017, q019, q021 are resolved
+  in the structure variant.
+- It is not the default yet: it is a finalist for the end-to-end evaluation (stage B), and the
+  layer-1 threshold has to be re-checked first: with titles one answerable question scores
+  0.799, just below `min_score` 0.80 (AUC of the gate score 0.72 → 0.74).
+
+---
+
+## D-024: Embedding models compared; no clear winner on 25 questions, three finalists
+
+**Date:** 2026-10-18
+
+**Decision:** The embedder accepts a pinned `revision` (part of the index signature when set) and
+checks the model-card prefix rules: `query: ` / `passage: ` for E5 v1/v2
+(`multilingual-e5-small|base|large`), an `Instruct: ...` query prefix and no passage prefix for
+instruction-tuned models (`multilingual-e5-large-instruct`, `ytu-ce-cosmos/turkish-e5-large`,
+`Qwen3-Embedding`). Four models were compared (`configs/matrix/embedding.yaml`); the default stays
+`intfloat/multilingual-e5-large`. Finalists for the end-to-end evaluation on the larger set, all
+with fixed-size chunks, document titles and hybrid retrieval: E5-large, Turkish-E5-large and
+Qwen3-Embedding-0.6B.
+
+**Why:**
+- Hybrid + titles, 25 answerable questions: Hit@1 / Hit@5 / Hit@10 / MRR — E5-large 0.76 / 0.96 /
+  0.96 / 0.82; Turkish-E5-large 0.80 / 0.92 / 0.96 / 0.85; BGE-M3 0.76 / 0.92 / 0.96 / 0.83;
+  Qwen3-Embedding 0.76 / 0.96 / 1.00 / 0.85.
+- Against E5-large per question: Turkish-E5 better on 2, worse on 2; BGE-M3 3 / 4; Qwen3 5 / 2
+  (it is the first configuration to find q025 in the top 10). These are one or two questions.
+- The document title matters more than the model: it improved hybrid retrieval with every model.
+- Costs: Qwen3 doubles query latency (96 vs 42 ms) and needs 5.2 GB GPU memory while indexing
+  (E5 / BGE-M3 / Turkish-E5: 2.7 GB) and is 4× slower at indexing; the others are equal.
+- Score scales differ: E5-large gives unrelated passages ~0.75 cosine, the other models 0.2–0.4.
+  The layer-1 threshold 0.80 is E5-specific and must be recalibrated for any other embedder.
+- `Alibaba-NLP/gte-multilingual-base` was not tested: it uses the same remote code as the gte
+  reranker, which does not run with transformers 5 (D-019).

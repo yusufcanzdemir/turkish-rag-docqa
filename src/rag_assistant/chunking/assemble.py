@@ -60,6 +60,7 @@ def assemble_chunks(
     split_page: PageSplitter,
     min_word_ratio: float = 0.3,
     prepend_section: bool = False,
+    prepend_title: bool = False,
 ) -> list[Chunk]:
     """Split the pages of one document with ``split_page`` and build chunks.
 
@@ -70,6 +71,9 @@ def assemble_chunks(
             e.g. sample answer sheets, are dropped.
         prepend_section: Put the covering section heading in front of the chunk text, so that
             embeddings and BM25 also see what the chunk is about.
+        prepend_title: Put the document title (e.g. "2026 ... (YDS/2) Kılavuzu") in front of
+            the chunk text, before the section heading: guides of different exams share
+            nearly identical sections, and the exam name is often only in the title.
 
     Returns:
         Chunks in document order; ids are ``<file stem>-p<page>-c<index>``.
@@ -96,6 +100,8 @@ def assemble_chunks(
             contains_heading = current in headings and current.offset >= piece.start
             if prepend_section and current and not contains_heading:
                 text = f"{section_header(current)}\n{text}"
+            if prepend_title:
+                text = f"{page.title}\n{text}"
             chunks.append(
                 Chunk(
                     chunk_id=f"{Path(page.source).stem}-p{page.page:03d}-c{index:02d}",

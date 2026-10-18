@@ -199,3 +199,14 @@ def test_prepend_section_skips_chunks_starting_with_their_heading() -> None:
 
     second = [c for c in chunks if c.page == 2][1]
     assert second.text.startswith("2. BAŞVURU\n\n2.1. ÜCRET")  # heading not repeated
+
+
+def test_prepend_title_comes_before_section_heading() -> None:
+    next_page = "Ücret iade edilmez ve başka bir sınava aktarılamaz. " * 4
+    pages = [_page(TOC_PAGE, 1), _page(BODY, 2), _page(next_page, 3)]
+
+    chunks = StructureChunker(min_chars=100, prepend_section=True, prepend_title=True).chunk(pages)
+
+    assert [c for c in chunks if c.page == 3][0].text.startswith("Doc\n2.1 ÜCRET\nÜcret iade")
+    plain = FixedSizeChunker(prepend_title=True).chunk(pages)
+    assert all(c.text.startswith("Doc\n") for c in plain)

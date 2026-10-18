@@ -186,7 +186,7 @@ def build_store_from_config(config: PipelineConfig) -> VectorStore:
 def index_signature(config: PipelineConfig) -> dict[str, str]:
     """Settings an index depends on; stored with the index and checked when searching."""
     embedding = config["embedding"]
-    return {
+    signature = {
         "embedding_model": embedding["model_name"],
         "passage_prefix": embedding.get("passage_prefix", ""),
         "fp16": str(bool(embedding.get("fp16", False))),
@@ -194,6 +194,9 @@ def index_signature(config: PipelineConfig) -> dict[str, str]:
         # Fixed at index creation (Chroma ignores a new value for an existing collection).
         "hnsw_ef_search": str(config["vectorstore"].get("hnsw_ef_search", 100)),
     }
+    if embedding.get("revision"):  # only when pinned, so existing indexes keep their names
+        signature["embedding_revision"] = embedding["revision"]
+    return signature
 
 
 def index_is_current(config: PipelineConfig) -> bool:

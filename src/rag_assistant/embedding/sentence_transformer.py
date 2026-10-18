@@ -1,6 +1,7 @@
 """Embedding models loaded with sentence-transformers."""
 
 import logging
+import re
 
 import numpy as np
 import torch
@@ -8,16 +9,24 @@ from sentence_transformers import SentenceTransformer
 
 logger = logging.getLogger(__name__)
 
+# Model-card requirements that are easy to forget (CLAUDE.md: always check the model card).
+# E5 v1/v2 models need "query: " and "passage: "; instruction-tuned models need a task
+# description in front of every query and nothing in front of passages.
+_E5_WITH_PREFIXES = re.compile(r"multilingual-e5-(small|base|large)$")
+_INSTRUCT = re.compile(r"e5-large-instruct|turkish-e5-large|Qwen3-Embedding", re.IGNORECASE)
+
 
 class SentenceTransformerEmbedder:
     """Wrap a sentence-transformers model with model-specific text prefixes.
 
     Some models require prefixes, e.g. the E5 family: "query: " for questions and
-    "passage: " for documents (see the model card). They are added here so that
-    callers cannot forget them.
+    "passage: " for documents, or an "Instruct: <task>" line before "Query: " for
+    instruction-tuned models (see the model card). They are added here so that callers
+    cannot forget them.
 
     Args:
         model_name: Hugging Face model id.
+        revision: Commit hash of the model repository (pinned for reproducibility).
         query_prefix: Text prepended to every query.
         passage_prefix: Text prepended to every passage.
         device: "cuda", "cpu" or "auto" (CUDA if available).
@@ -26,12 +35,13 @@ class SentenceTransformerEmbedder:
             3.3x faster, cosine similarity to fp32 vectors >= 0.9997.
 
     Raises:
-        ValueError: If an E5 model is configured without its prefixes.
+        ValueError: If a model is configured without the prefixes its model card requires.
     """
 
     def __init__(
         self,
         model_name: str,
+        revision: str | None = None,
         query_prefix: str = "",
         passage_prefix: str = "",
         device: str = "auto",
@@ -39,8 +49,10 @@ class SentenceTransformerEmbedder:
         fp16: bool = False,
     ) -> None:
         """Load the model."""
-        if "e5" in model_name.lower() and not (query_prefix and passage_prefix):
+        if _E5_WITH_PREFIXES.search(model_name) and not (query_prefix and passage_prefix):
             raise ValueError(f"{model_name} requires 'query: ' / 'passage: ' prefixes")
+        if _INSTRUCT.search(model_name) and not query_prefix.startswith("Instruct:"):
+            raise ValueError(f"{model_name} requires an 'Instruct: ...' query prefix")
         if device == "auto":
             device = "cuda" if torch.cuda.is_available() else "cpu"
 
@@ -48,7 +60,7 @@ class SentenceTransformerEmbedder:
         self.query_prefix = query_prefix
         self.passage_prefix = passage_prefix
         self.batch_size = batch_size
-        self.model = SentenceTransformer(model_name, device=device)
+        self.model = SentenceTransformer(model_name, device=device, revision=revision)
         self.fp16 = fp16 and device == "cuda"
         if self.fp16:
             self.model.half()

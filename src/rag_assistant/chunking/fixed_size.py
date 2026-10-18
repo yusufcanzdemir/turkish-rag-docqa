@@ -64,6 +64,7 @@ class FixedSizeChunker:
         min_word_ratio: Chunks with a lower share of real words (see ``word_ratio``),
             e.g. sample answer sheets, are dropped.
         prepend_section: Put the covering section heading in front of the chunk text.
+        prepend_title: Put the document title in front of the chunk text.
     """
 
     def __init__(
@@ -72,12 +73,14 @@ class FixedSizeChunker:
         overlap: int = 200,
         min_word_ratio: float = 0.3,
         prepend_section: bool = False,
+        prepend_title: bool = False,
     ) -> None:
         """Store chunking options."""
         self.chunk_size = chunk_size
         self.overlap = overlap
         self.min_word_ratio = min_word_ratio
         self.prepend_section = prepend_section
+        self.prepend_title = prepend_title
 
     def _split_page(self, page: PageText, headings: list[Heading]) -> list[Piece]:
         return [
@@ -87,4 +90,6 @@ class FixedSizeChunker:
 
     def chunk(self, pages: list[PageText]) -> list[Chunk]:
         """Split the pages of one document into chunks, in document order."""
-        return assemble_chunks(pages, self._split_page, self.min_word_ratio, self.prepend_section)
+        return assemble_chunks(
+            pages, self._split_page, self.min_word_ratio, self.prepend_section, self.prepend_title
+        )

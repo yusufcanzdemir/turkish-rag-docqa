@@ -62,3 +62,33 @@ def test_models_without_prefix_requirement_are_allowed() -> None:
     embedder = SentenceTransformerEmbedder("BAAI/bge-m3", device="cpu")
     embedder.embed_queries(["soru"])
     assert embedder.model.seen == ["soru"]
+
+
+@pytest.mark.parametrize(
+    "model_name",
+    [
+        "intfloat/multilingual-e5-large-instruct",
+        "ytu-ce-cosmos/turkish-e5-large",
+        "Qwen/Qwen3-Embedding-0.6B",
+    ],
+)
+def test_instruct_models_need_an_instruct_query_prefix(model_name: str) -> None:
+    with pytest.raises(ValueError, match="Instruct"):
+        SentenceTransformerEmbedder(model_name, query_prefix="query: ", device="cpu")
+
+
+def test_instruct_model_without_passage_prefix_is_accepted() -> None:
+    embedder = SentenceTransformerEmbedder(
+        "ytu-ce-cosmos/turkish-e5-large",
+        query_prefix="Instruct: Given a Turkish search query, retrieve passages\nQuery: ",
+        device="cpu",
+    )
+    embedder.embed_queries(["ALES ücreti nedir?"])
+    embedder.embed_passages(["Sınav ücreti 1000 TL'dir."])
+
+    assert embedder.model.seen[0].endswith("\nQuery: ALES ücreti nedir?")
+    assert embedder.model.seen[1] == "Sınav ücreti 1000 TL'dir."
+
+
+def test_models_without_card_prefixes_need_none() -> None:
+    SentenceTransformerEmbedder("BAAI/bge-m3", device="cpu")

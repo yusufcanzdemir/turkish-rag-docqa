@@ -431,3 +431,47 @@ Inspection (ALES guide p.6, application centres p.1):
 Per question (hybrid): structure-based chunking gains q002, q009, q010, q023 (first relevant
 chunk moves up) and loses q016, q017, q019, q020, q021, q026. q017, q019 and q021 are guide
 confusions: the same section exists in the YDS, ALES and YKS guides with nearly the same text.
+
+#### Document title in front of the chunk (`prepend_title`)
+
+`results/matrix/20261018-153922_chunking_title/matrix.md`:
+
+| chunking | dense Hit@1 / MRR | BM25 Hit@1 / MRR | hybrid Hit@1 / Hit@5 / MRR |
+|---|---|---|---|
+| fixed | 0.60 / 0.70 | 0.52 / 0.65 | 0.72 / 0.88 / 0.78 |
+| fixed + title | 0.64 / 0.74 | 0.52 / 0.64 | **0.76 / 0.96 / 0.82** |
+| structure + heading | 0.40 / 0.57 | 0.52 / 0.64 | 0.64 / 0.84 / 0.75 |
+| structure + heading + title | 0.64 / 0.73 | 0.56 / 0.66 | 0.64 / 0.92 / 0.76 |
+
+The title helps dense retrieval tell the exam guides apart and lets q014 (Kozan) match the
+"ÖSYM Başvuru Merkezleri" document (rank 9 → 2). Gate scores barely move (answerable minimum
+0.807 → 0.799), but one answerable question would now be refused by layer 1 at 0.80 (D-023
+addendum).
+
+### 9.3 Embedding models
+
+`results/matrix/20261018-155643_embedding/matrix.md` (D-024). Model check on the GPU (fp16):
+
+| model | max tokens | longest chunk (tokens) | indexing speed | GPU peak | cosine: relevant / unrelated |
+|---|---|---|---|---|---|
+| intfloat/multilingual-e5-large | 512 | 320 | 112 chunks/s | 2.6 GB | 0.86 / 0.75–0.76 |
+| ytu-ce-cosmos/turkish-e5-large | 512 | 318 | 115 chunks/s | 2.7 GB | 0.77 / 0.27–0.32 |
+| BAAI/bge-m3 | 8192 | 318 | 118 chunks/s | 2.7 GB | 0.76 / 0.38–0.39 |
+| Qwen/Qwen3-Embedding-0.6B | 32768 | 455 | 29 chunks/s | 5.2 GB | 0.83 / 0.23–0.28 |
+
+Retrieval (25 answerable questions):
+
+| embedding | chunks | dense Hit@1 / Hit@5 / MRR | hybrid Hit@1 / Hit@3 / Hit@5 / Hit@10 / MRR | hybrid ms |
+|---|---|---|---|---|
+| E5-large | fixed | 0.60 / 0.84 / 0.70 | 0.72 / 0.80 / 0.88 / 0.96 / 0.78 | 41 |
+| E5-large | fixed + title | 0.64 / 0.88 / 0.74 | 0.76 / 0.84 / **0.96** / 0.96 / 0.82 | 42 |
+| Turkish-E5-large | fixed | 0.44 / 0.92 / 0.62 | 0.72 / 0.80 / 0.88 / 0.92 / 0.78 | 49 |
+| Turkish-E5-large | fixed + title | 0.60 / 0.80 / 0.69 | **0.80** / 0.88 / 0.92 / 0.96 / **0.85** | 46 |
+| BGE-M3 | fixed | 0.68 / 0.84 / 0.74 | 0.64 / 0.80 / 0.88 / 0.96 / 0.74 | 43 |
+| BGE-M3 | fixed + title | 0.52 / 0.92 / 0.68 | 0.76 / 0.88 / 0.92 / 0.96 / 0.83 | 42 |
+| Qwen3-Embedding-0.6B | fixed | 0.52 / 0.76 / 0.64 | 0.56 / 0.76 / 0.84 / 0.92 / 0.68 | 90 |
+| Qwen3-Embedding-0.6B | fixed + title | 0.68 / **0.96** / 0.77 | 0.76 / **0.92** / **0.96** / **1.00** / **0.85** | 96 |
+
+- Per question against E5-large + title + hybrid: Turkish-E5 better on q014, q019, worse on q008,
+  q013; Qwen3 better on q013, q014, q019, q025, q026, worse on q002, q024.
+- Dense-only results swing more between models than hybrid ones: BM25 evens out the dense errors.

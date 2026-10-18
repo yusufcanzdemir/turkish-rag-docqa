@@ -28,6 +28,7 @@ class StructureChunker:
         overlap: Overlap used only when an oversized text unit has to be cut.
         min_word_ratio: Chunks with a lower share of real words are dropped.
         prepend_section: Put the covering section heading in front of the chunk text.
+        prepend_title: Put the document title in front of the chunk text.
     """
 
     def __init__(
@@ -37,6 +38,7 @@ class StructureChunker:
         overlap: int = 100,
         min_word_ratio: float = 0.3,
         prepend_section: bool = False,
+        prepend_title: bool = False,
     ) -> None:
         """Validate and store chunking options."""
         if not 0 <= min_chars < max_chars or not 0 <= overlap < max_chars:
@@ -46,6 +48,7 @@ class StructureChunker:
         self.overlap = overlap
         self.min_word_ratio = min_word_ratio
         self.prepend_section = prepend_section
+        self.prepend_title = prepend_title
 
     def _sections(self, text: str, headings: list[Heading]) -> list[list[Unit]]:
         """Units of the page grouped by section; short sections are joined with the next."""
@@ -85,4 +88,6 @@ class StructureChunker:
 
     def chunk(self, pages: list[PageText]) -> list[Chunk]:
         """Split the pages of one document into chunks, in document order."""
-        return assemble_chunks(pages, self._split_page, self.min_word_ratio, self.prepend_section)
+        return assemble_chunks(
+            pages, self._split_page, self.min_word_ratio, self.prepend_section, self.prepend_title
+        )
