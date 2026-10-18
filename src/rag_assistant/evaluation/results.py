@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any
 
 # Libraries whose version can change results.
-_TRACKED_PACKAGES = ("torch", "sentence-transformers", "chromadb", "pymupdf")
+_TRACKED_PACKAGES = ("torch", "transformers", "sentence-transformers", "chromadb", "pymupdf")
 
 
 def _git(*args: str) -> str | None:
@@ -53,6 +53,29 @@ def environment_info() -> dict[str, Any]:
         "packages": packages,
         "gpu": gpu,
     }
+
+
+def gpu_memory_mib() -> dict[str, float] | None:
+    """GPU memory held by PyTorch tensors in this process (None without CUDA).
+
+    Returns:
+        ``allocated``: memory in use now; ``peak``: maximum since the last
+        :func:`reset_gpu_peak` (or since start-up).
+    """
+    torch = sys.modules.get("torch")
+    if torch is None or not torch.cuda.is_available():
+        return None
+    return {
+        "allocated": round(torch.cuda.memory_allocated() / 2**20, 1),
+        "peak": round(torch.cuda.max_memory_allocated() / 2**20, 1),
+    }
+
+
+def reset_gpu_peak() -> None:
+    """Start a new peak for :func:`gpu_memory_mib` (no-op without CUDA)."""
+    torch = sys.modules.get("torch")
+    if torch is not None and torch.cuda.is_available():
+        torch.cuda.reset_peak_memory_stats()
 
 
 def create_run_dir(base: str | Path, name: str) -> Path:

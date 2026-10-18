@@ -1,0 +1,50 @@
+{
+  "answers_judged": 24,
+  "sentence_labels": {
+    "supported": 69,
+    "no_claim": 2,
+    "unsupported": 9,
+    "contradicted": 8
+  },
+  "hallucination_rate": 0.1977,
+  "contradiction_rate": 0.093,
+  "answers_with_hallucination": 0.5417,
+  "citation_faithfulness": 0.8028,
+  "cited_but_unsupported": 12,
+  "correctness": {
+    "correct": 13,
+    "partial": 7,
+    "incorrect": 3
+  },
+  "semantic_accuracy_answered": 0.5652,
+  "semantic_accuracy_all": 0.52,
+  "judge": {
+    "errors": [],
+    "near_context_limit": [],
+    "seconds_mean": 4.33,
+    "name": "qwen3.5:9b",
+    "options": {
+      "host": "http://127.0.0.1:11434",
+      "temperature": 0.0,
+      "seed": 42,
+      "num_ctx": 4096,
+      "num_predict": 768,
+      "think": false,
+      "keep_alive": "5m",
+      "model": "qwen3.5:9b"
+    },
+    "gpu_share": 1.0,
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "git_commit": "f706c5c1c371dad6f415d2358ea9100494aa3b09",
+    "git_dirty": true,
+    "packages": {
+      "torch": "2.14.1+cu130",
+      "transformers": "5.19.0",
+      "sentence-transformers": "6.1.0",
+      "chromadb": "1.5.9",
+      "pymupdf": "1.28.2"
+    },
+    "gpu": "NVIDIA GeForce RTX 5050 Laptop GPU"
+  }
+}

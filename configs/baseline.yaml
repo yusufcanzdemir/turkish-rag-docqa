@@ -32,6 +32,7 @@ embedding:
 vectorstore:
   backend: chroma                  # see rag_assistant.vectorstore.VECTOR_STORES
   path: indexes/chroma             # one collection per config name (git-ignored)
+  hnsw_ef_search: 500              # HNSW search breadth; default 100 missed a top-1 chunk (D-021)
 
 retrieval:
   strategy: dense                  # dense | bm25 | hybrid

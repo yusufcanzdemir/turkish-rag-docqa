@@ -306,3 +306,72 @@ of 25 questions and a judge with kappa ≈ 0.3. With the right pages retrieved m
 bottleneck moves to the generator reading the context, tables in particular (Phase 8–9: re-ranking,
 structure-aware chunking, larger LLMs). A blind human review of the hybrid answers is prepared
 (`results/20261018-131115_hybrid_answers/review.yaml`) and will be added here.
+
+## Phase 8: Re-ranking (2026-10-18)
+
+Hybrid retrieval (D-018) with its top 20 candidates re-scored by a cross-encoder (D-019), same
+35-question set and chunks. Full report:
+`results/comparisons/20261018-143934_phase8_reranking/comparison.md`.
+
+### Retrieval (25 answerable questions, no rewriting)
+
+| Config | Hit@1 | Hit@3 | Hit@5 | Hit@10 | MRR@10 | ms | GPU memory (loaded / query peak) |
+|---|---|---|---|---|---|---|---|
+| hybrid | 0.72 | 0.80 | 0.88 | **0.96** | 0.78 | **48** | **1.1 / 1.1 GB** |
+| + bge-reranker-v2-m3 | 0.72 | 0.80 | 0.84 | 0.92 | 0.78 | 277 | 2.2 / 2.4 GB |
+| + Qwen3-Reranker-0.6B | 0.72 | **0.88** | 0.88 | 0.92 | **0.79** | 873 | 2.2 / 3.7 GB |
+
+- Hybrid Hit@20 is 0.96: the ceiling for re-ranking 20 candidates. Only the order can change, so
+  Hit@10 can drop (a relevant chunk moves from rank 9 to rank 15) while Hit@20 cannot.
+- Qwen moved q009 from rank 5 to 1 and q023, q026 from 3 to 1; bge changed little.
+- Both rerankers pushed q014 (Kozan address, one row of a Markdown table, hybrid rank 9) out of the
+  top 10. They preferred guide pages that discuss "başvuru merkezi" in prose (bge top score 0.57
+  for an unrelated table, Qwen ≥ 0.99 for six prose chunks).
+- GPU memory is PyTorch memory in the evaluation process (embedder + reranker), measured after
+  loading and as the peak during queries; the LLM runs in Ollama (qwen3.5:4b: 3.3 GB, fully on the
+  GPU, ~4.2 GB used in total). Qwen's peak comes from full-vocabulary logits for 16 pairs per batch.
+
+### Answers (full pipeline, `qwen3.5:4b`, judge `qwen3.5:9b`)
+
+| Config | Strict acc. (rules) | Correct / partial / wrong (judge) | Halluc. (judge) | Unanswerable refused | Mean s |
+|---|---|---|---|---|---|
+| **hybrid** | 0.64 | **13** / 7 / 3 | **0.20** | **9/10** | **3.1** |
+| + bge | 0.72 | 12 / 11 / 1 | 0.27 | 7/10 | 3.9 |
+| + Qwen3 | 0.52 | 11 / 11 / 1 | 0.20 | 6/10 | 4.7 |
+
+![Correctness vs. answer time](../results/comparisons/20261018-143934_phase8_reranking/accuracy_vs_latency.png)
+
+- The hybrid run was repeated under the same conditions as the reranker runs: all 35 answers were
+  identical to the earlier run (temperature 0, seed 42), so the differences come from the context,
+  not from sampling. With 25 questions, one or two labels are still within noise.
+- Unanswerable questions answered with re-ranking: q027 (2025 TYT duration), q029 (e-YDS fee),
+  q028 (KPSS 2026), q030 (ALES universities). These are near-miss questions; re-ranking puts
+  topically matching chunks first and the LLM answers. Example (q028, Qwen): "the documents are
+  about YKS and YDS, not KPSS; 2026-YKS applications are 6 February – 2 March …". This "soft refusal"
+  is honest, but the rule-based detector counts it as an answer; it follows rule 4 of the system
+  prompt ("say whom the information belongs to"). Left for Phase 9 as a prompt variant.
+- Extra time: retrieval +0.3 s (bge) / +1.0 s (Qwen), generation +0.5 s because answers on
+  re-ranked context are ~25 tokens longer (121 → 147 tokens on answerable questions).
+
+Conclusion: re-ranking is not worth it on this set; hybrid stays the default (D-020).
+
+### Abstention signal: dense cosine vs. reranker score
+
+`scripts/compare_gate_signals.py`, report `results/comparisons/20261018-142245_phase8_gate_signals/`.
+
+| Run | Signal | ROC-AUC | Unanswerable caught without losing an answerable |
+|---|---|---|---|
+| rerank_bge | dense cosine | 0.72 | 2/10 |
+| rerank_bge | reranker | 0.82 | 5/10 |
+| rerank_qwen | dense cosine | 0.72 | 3/10 |
+| rerank_qwen | reranker | 0.83 | 2/10 |
+
+![Qwen3 reranker scores](../results/comparisons/20261018-142245_phase8_gate_signals/rerank_qwen_reranker.png)
+
+- Reranker scores are bimodal (near 0 or near 1), cosine scores sit in a narrow 0.78–0.91 band.
+- The low answerable scores are q014 (relevant chunk not retrieved) and q026, a multi-turn
+  follow-up evaluated without rewriting, so it is a measurement artefact.
+- The near-miss unanswerable questions (q027–q030, q004, q034) score 0.85–1.0: no threshold on
+  the reranker score catches them. The gate stays on the dense cosine (D-020).
+- The dense cosine rows differ (2/10 vs 3/10) although both runs use the same embedder and chunks:
+  HNSW missed the best chunk of q035 in one index. Fixed with `ef_search` = 500 (D-021).

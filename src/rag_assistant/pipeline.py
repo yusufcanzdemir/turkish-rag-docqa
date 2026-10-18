@@ -12,6 +12,7 @@ from rag_assistant.chunking.base import Chunk
 from rag_assistant.embedding import Embedder, build_embedder
 from rag_assistant.generation import LLM, RAGPipeline, build_llm
 from rag_assistant.generation.ollama_server import ensure_ollama_running
+from rag_assistant.reranking import RerankingRetriever, build_reranker
 from rag_assistant.retrieval import (
     BM25Retriever,
     DenseRetriever,
@@ -75,6 +76,8 @@ def index_signature(config: PipelineConfig) -> dict[str, str]:
         "embedding_model": embedding["model_name"],
         "passage_prefix": embedding.get("passage_prefix", ""),
         "chunks_file": config.chunks_path.as_posix(),
+        # Fixed at index creation (Chroma ignores a new value for an existing collection).
+        "hnsw_ef_search": str(config["vectorstore"].get("hnsw_ef_search", 100)),
     }
 
 
@@ -109,6 +112,17 @@ def build_bm25_from_config(config: PipelineConfig) -> BM25Retriever:
 
 
 def build_retriever_from_config(config: PipelineConfig) -> Retriever:
+    """Create the retriever of the ``retrieval`` section, re-ranked if ``reranking`` enables it."""
+    retriever = _build_first_stage(config)
+    options = dict(config.data.get("reranking") or {})
+    if not options.pop("enabled", False):
+        return retriever
+    candidates = options.pop("candidates", 20)
+    reranker = build_reranker(options.pop("backend"), **options)
+    return RerankingRetriever(retriever, reranker, candidates=candidates)
+
+
+def _build_first_stage(config: PipelineConfig) -> Retriever:
     """Create the retriever described in the ``retrieval`` section."""
     strategy = config["retrieval"]["strategy"]
     if strategy == "dense":

@@ -231,3 +231,59 @@ def plot_hit_by_type(runs: list[Run], k: int, path: Path, title: str) -> None:
     fig.tight_layout()
     fig.savefig(path, facecolor=_SURFACE)
     plt.close(fig)
+
+
+def plot_accuracy_vs_latency(runs: list[Run], judge: str, path: Path, title: str) -> None:
+    """Scatter: mean answer time (x) against judge correctness (y), one labelled dot per run.
+
+    Up and to the left is better; the chart shows whether a gain is worth the extra seconds.
+
+    Args:
+        runs: Answers runs judged by ``judge``, at most 4 (one colour each, fixed order).
+        judge: Judge file name part, e.g. "qwen3.5-9b".
+        path: Output PNG path.
+        title: Figure title.
+
+    Raises:
+        ValueError: If there are too many runs or a run has no ``judge`` summary.
+    """
+    if len(runs) > len(_SERIES):
+        raise ValueError(f"at most {len(_SERIES)} runs per chart")
+    missing = [run.config for run in runs if judge not in run.judges]
+    if missing:
+        raise ValueError(f"no {judge} judgments for: {', '.join(missing)}")
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    fig, ax = plt.subplots(figsize=(6, 3.6), dpi=200)
+    fig.patch.set_facecolor(_SURFACE)
+    ax.set_facecolor(_SURFACE)
+    for i, run in enumerate(runs):
+        x = run.summary["latency_s"]["total_mean"]
+        y = run.judges[judge]["semantic_accuracy_all"]
+        ax.scatter(x, y, s=60, color=_SERIES[i], edgecolors=_SURFACE, linewidths=1.2, zorder=3)
+        # Direct labels instead of a legend: name and values next to each dot.
+        ax.annotate(
+            f"{run.config}\n{y:.2f} @ {x:.1f} s",
+            xy=(x, y),
+            xytext=(6, 4),
+            textcoords="offset points",
+            fontsize=7.5,
+            color=_TEXT,
+        )
+
+    ax.set_xlim(left=0)
+    ax.set_ylim(0, 1.05)
+    ax.margins(x=0.25)
+    ax.set_xlabel("Mean answer time per question (s)", fontsize=9, color=_TEXT_MUTED)
+    ax.set_ylabel(f"Correct ({judge}, all answerable)", fontsize=9, color=_TEXT_MUTED)
+    ax.set_title(title, fontsize=10, color=_TEXT, loc="left")
+    ax.tick_params(colors=_TEXT_MUTED, labelsize=8, length=0)
+    ax.grid(color=_GRID, linewidth=0.8, zorder=0)
+    for spine in ax.spines.values():
+        spine.set_visible(False)
+    fig.tight_layout()
+    fig.savefig(path, facecolor=_SURFACE)
+    plt.close(fig)

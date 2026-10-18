@@ -373,3 +373,89 @@ cosine score of the query (`SearchResult.gate_score`, `abstention_score()`), not
 **Known weakness:** a chunk found by only one list gets at most 1/61, less than a chunk ranked
 fifth by both (2/65). The Kozan row, ranked first by BM25 and missing from the dense list, drops to
 rank 9. Re-ranking (Phase 8) is expected to address this.
+
+---
+
+## D-019: Rerankers compared: bge-reranker-v2-m3 and Qwen3-Reranker-0.6B (gte dropped)
+
+**Date:** 2026-10-18
+
+**Decision:** Re-ranking is a wrapper around any retriever (`RerankingRetriever`): it takes the
+first 20 candidates, scores each (query, chunk text) pair with a cross-encoder
+(`CrossEncoderReranker`, sentence-transformers) and returns the best k. Two Apache-2.0 models were
+compared, both pinned to a commit hash: `BAAI/bge-reranker-v2-m3` (568M, XLM-RoBERTa encoder) and
+`Qwen/Qwen3-Reranker-0.6B` (LLM reranker: logit of "yes" minus logit of "no"). Scores go through a
+sigmoid so both are on a 0..1 scale. `max_length` is 1024 tokens: the longest chunk is ~540 tokens
+for bge and ~630 for Qwen, so no pair is truncated.
+
+**Why:**
+- `Alibaba-NLP/gte-multilingual-reranker-base`, the planned second model, does not run with
+  transformers 5.19. Its remote code (written for transformers 4) fails twice: buffers registered
+  with `persistent=False` (`position_ids`, RoPE caches) stay uninitialised because transformers 5
+  builds models on the meta device and only fills tensors found in the checkpoint, and the code
+  calls `get_extended_attention_mask`, which transformers 5 removed. Patching both was judged too
+  fragile.
+- Lesson on `trust_remote_code`: the gte repository loads its code from another repository
+  (`Alibaba-NLP/new-impl`). Pinning `revision` pins only the model repository; the code is taken
+  from `main` of the other one unless `code_revision` is also given.
+- Qwen3-Reranker loads natively (no remote code) and adds a different reranker family to the
+  comparison. Its model card claims 100+ languages but does not list Turkish explicitly.
+- Truncation matters more for an LLM reranker: cutting the end of the prompt removes the position
+  where the "yes"/"no" logits are read.
+
+---
+
+## D-020: Re-ranking off by default; abstention gate stays on the dense score
+
+**Date:** 2026-10-18
+
+**Decision:** `configs/hybrid.yaml` (no re-ranking) remains `DEFAULT_CONFIG`. The re-ranking code
+and the `rerank_bge` / `rerank_qwen` configs stay for the Phase 9 experiment matrix. Layer 1 of the
+abstention mechanism keeps comparing the best dense cosine score with `min_score` (D-018); a
+re-ranked result list carries that score as `gate_score`.
+
+**Why** (35-question set, `qwen3.5:4b`, judge `qwen3.5:9b`, details in docs/experiments.md):
+- Answers got worse, not better: correct 13 → 12 (bge) / 11 (Qwen) of 25; unanswerable questions
+  refused 9/10 → 7/10 / 6/10; hallucinated sentences 0.20 → 0.27 / 0.20. Fully wrong answers fell
+  from 3 to 1, but answers moved from "correct" to "partial".
+- Re-ranking cannot add what the first stage missed, and the LLM sees the top 5: Hit@5 was 0.84–0.88
+  for all three configs. Qwen improved Hit@3 (0.80 → 0.88) and MRR (0.78 → 0.79), bge did not.
+- Both rerankers pushed the Kozan row (a line in a large Markdown table) out of the top 10 in
+  favour of prose that mentions "başvuru merkezi".
+- Rerankers score topical relevance, so near-miss questions (another year, another exam) get
+  chunks that look very relevant, and the LLM answers instead of refusing. Several of these answers
+  are "soft refusals" ("the documents are about YKS, not KPSS; YKS applications are …"), allowed by
+  rule 4 of the system prompt.
+- Cost: +0.3 s (bge) and +1.0 s (Qwen) retrieval per question, +0.5 s generation (answers ~25
+  tokens longer), +1.1 GB GPU memory (Qwen peaks at 3.7 GB during queries, mostly full-vocabulary
+  logits).
+- As an abstention signal the top reranker score separates answerable from unanswerable questions
+  better than the dense cosine (ROC-AUC 0.82–0.83 vs 0.72), but the near-miss questions score
+  ~1.0, so a reranker threshold would not catch the questions that layer 1 currently misses.
+
+**Revisit when:** the large table-heavy guide is added (Phase 9), where the first stage returns more
+near-duplicates, or with a stricter prompt for near-miss questions.
+
+---
+
+## D-021: HNSW search breadth `ef_search` = 500
+
+**Date:** 2026-10-18
+
+**Decision:** Chroma collections are created with `hnsw_ef_search: 500` (`vectorstore` section of
+every config) instead of Chroma's default 100. The value is part of `index_signature`, so an index
+built with another value is rejected until it is rebuilt.
+
+**Why:**
+- HNSW is approximate. With the default, the best chunk for q035 was missed in 2 of 3 identically
+  built indexes (cosine 0.8061 instead of the exact 0.8102). The gate compares this score with
+  0.80, so for a borderline question the abstention decision could depend on how the graph was
+  built. With 500, all 35 evaluation queries matched exact search.
+- 1640 vectors: the extra search cost is negligible next to embedding the query.
+- Chroma fixes `ef_search` at creation and silently ignores a new value when an existing
+  collection is opened (`collection.modify` changes it only for clients opened afterwards); hence
+  the signature check.
+
+**Side finding:** 74 of the 1640 chunks are exact duplicates (the same pages appear in several
+application guides). They can fill several of the 5 context slots with one passage; deduplication
+is a Phase 9 candidate.

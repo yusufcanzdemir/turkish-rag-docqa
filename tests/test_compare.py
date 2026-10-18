@@ -1,9 +1,12 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from rag_assistant.evaluation.compare import (
     correctness_changes,
     load_run,
+    plot_accuracy_vs_latency,
     plot_hit_by_type,
     rank_changes,
     retrieval_table,
@@ -100,3 +103,31 @@ def test_correctness_changes_treat_abstention_on_unanswerable_as_correct(tmp_pat
 
     assert changes["better"] == ["q1 (partial → correct)", "q2 (incorrect → correct)"]
     assert changes["worse"] == ["q3 (correct → abstained)"]
+
+
+def _judged_answers_run(root: Path, name: str, seconds: float, accuracy: float | None) -> Path:
+    path = _write_run(root, name, {"latency_s": {"total_mean": seconds}}, [])
+    if accuracy is not None:
+        summary = {"semantic_accuracy_all": accuracy}
+        (path / "judge_qwen3.5-9b_summary.json").write_text(json.dumps(summary), encoding="utf-8")
+    return path
+
+
+def test_accuracy_vs_latency_plot(tmp_path: Path) -> None:
+    runs = [
+        load_run(_judged_answers_run(tmp_path, "20261018-120000_hybrid_answers", 3.1, 0.52)),
+        load_run(_judged_answers_run(tmp_path, "20261018-130000_rerank_answers", 3.9, 0.60)),
+    ]
+    path = tmp_path / "acc.png"
+
+    plot_accuracy_vs_latency(runs, "qwen3.5-9b", path, "test")
+
+    assert runs[1].judges["qwen3.5-9b"]["semantic_accuracy_all"] == 0.60
+    assert path.stat().st_size > 0
+
+
+def test_accuracy_vs_latency_needs_judge(tmp_path: Path) -> None:
+    run = load_run(_judged_answers_run(tmp_path, "20261018-120000_hybrid_answers", 3.1, None))
+
+    with pytest.raises(ValueError, match="no qwen3.5-9b judgments for: hybrid"):
+        plot_accuracy_vs_latency([run], "qwen3.5-9b", tmp_path / "acc.png", "test")

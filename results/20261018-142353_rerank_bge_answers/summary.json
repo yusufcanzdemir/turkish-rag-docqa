@@ -1,0 +1,99 @@
+{
+  "answerable": {
+    "n": 25,
+    "strict_accuracy": 0.72,
+    "key_fact_recall": 0.7867,
+    "false_abstention_rate": 0.04,
+    "cited_gold_rate": 0.9167,
+    "citation_precision": 0.6417,
+    "no_citation_rate": 0.0
+  },
+  "by_type": {
+    "ambiguous": {
+      "n": 3,
+      "strict_accuracy": 0.3333,
+      "key_fact_recall": 0.5556,
+      "false_abstention_rate": 0.0,
+      "cited_gold_rate": 1.0,
+      "citation_precision": 0.8,
+      "no_citation_rate": 0.0
+    },
+    "factual": {
+      "n": 9,
+      "strict_accuracy": 0.6667,
+      "key_fact_recall": 0.7778,
+      "false_abstention_rate": 0.0,
+      "cited_gold_rate": 0.8889,
+      "citation_precision": 0.6852,
+      "no_citation_rate": 0.0
+    },
+    "list": {
+      "n": 5,
+      "strict_accuracy": 0.8,
+      "key_fact_recall": 0.8,
+      "false_abstention_rate": 0.0,
+      "cited_gold_rate": 0.8,
+      "citation_precision": 0.3,
+      "no_citation_rate": 0.0
+    },
+    "multi_turn": {
+      "n": 3,
+      "strict_accuracy": 1.0,
+      "key_fact_recall": 1.0,
+      "false_abstention_rate": 0.0,
+      "cited_gold_rate": 1.0,
+      "citation_precision": 0.8333,
+      "no_citation_rate": 0.0
+    },
+    "table": {
+      "n": 5,
+      "strict_accuracy": 0.8,
+      "key_fact_recall": 0.8,
+      "false_abstention_rate": 0.2,
+      "cited_gold_rate": 1.0,
+      "citation_precision": 0.7083,
+      "no_citation_rate": 0.0
+    }
+  },
+  "unanswerable": {
+    "n": 10,
+    "correct_abstention_rate": 0.7,
+    "abstained_by_layer": {
+      "low_score": 2,
+      "llm": 5
+    },
+    "answered": [
+      "q027",
+      "q029",
+      "q034"
+    ]
+  },
+  "answers": {
+    "invalid_citation_rate": 0.037,
+    "truncated": []
+  },
+  "latency_s": {
+    "total_mean": 3.8852,
+    "total_p50": 3.804,
+    "total_p95": 6.211,
+    "generation_mean": 3.606,
+    "rewrite_mean": 1.269
+  },
+  "failures": {
+    "false_abstentions": [
+      "q014"
+    ],
+    "missing_key_facts": [
+      "q002",
+      "q010",
+      "q012",
+      "q013",
+      "q022",
+      "q023"
+    ],
+    "no_gold_citation": [
+      "q002",
+      "q010"
+    ]
+  }
+}

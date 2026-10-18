@@ -18,6 +18,7 @@ from rag_assistant.evaluation.compare import (
     answers_table,
     correctness_changes,
     load_run,
+    plot_accuracy_vs_latency,
     plot_hit_by_type,
     rank_changes,
     retrieval_table,
@@ -73,6 +74,15 @@ def main() -> int:
                 f"worse {', '.join(changes['worse']) or '–'}"
             )
         sections.append("")
+        judged = [r for r in answers if args.judge in r.judges]
+        if len(judged) > 1:
+            plot_accuracy_vs_latency(
+                judged,
+                args.judge,
+                out_dir / "accuracy_vs_latency.png",
+                "Correctness vs. answer time",
+            )
+            sections += ["![Correctness vs. answer time](accuracy_vs_latency.png)", ""]
 
     sections.append("Runs: " + ", ".join(f"`{r.path.as_posix()}`" for r in [*retrieval, *answers]))
     report = "\n".join(sections) + "\n"

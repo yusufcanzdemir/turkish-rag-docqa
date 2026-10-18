@@ -1,0 +1,104 @@
+{
+  "answerable": {
+    "n": 25,
+    "strict_accuracy": 0.52,
+    "key_fact_recall": 0.6453,
+    "false_abstention_rate": 0.08,
+    "cited_gold_rate": 0.9565,
+    "citation_precision": 0.6406,
+    "no_citation_rate": 0.0
+  },
+  "by_type": {
+    "ambiguous": {
+      "n": 3,
+      "strict_accuracy": 0.0,
+      "key_fact_recall": 0.2778,
+      "false_abstention_rate": 0.3333,
+      "cited_gold_rate": 1.0,
+      "citation_precision": 0.45,
+      "no_citation_rate": 0.0
+    },
+    "factual": {
+      "n": 9,
+      "strict_accuracy": 0.6667,
+      "key_fact_recall": 0.7778,
+      "false_abstention_rate": 0.0,
+      "cited_gold_rate": 0.8889,
+      "citation_precision": 0.5833,
+      "no_citation_rate": 0.0
+    },
+    "list": {
+      "n": 5,
+      "strict_accuracy": 0.6,
+      "key_fact_recall": 0.76,
+      "false_abstention_rate": 0.0,
+      "cited_gold_rate": 1.0,
+      "citation_precision": 0.5167,
+      "no_citation_rate": 0.0
+    },
+    "multi_turn": {
+      "n": 3,
+      "strict_accuracy": 0.6667,
+      "key_fact_recall": 0.6667,
+      "false_abstention_rate": 0.0,
+      "cited_gold_rate": 1.0,
+      "citation_precision": 0.6667,
+      "no_citation_rate": 0.0
+    },
+    "table": {
+      "n": 5,
+      "strict_accuracy": 0.4,
+      "key_fact_recall": 0.5,
+      "false_abstention_rate": 0.2,
+      "cited_gold_rate": 1.0,
+      "citation_precision": 1.0,
+      "no_citation_rate": 0.0
+    }
+  },
+  "unanswerable": {
+    "n": 10,
+    "correct_abstention_rate": 0.6,
+    "abstained_by_layer": {
+      "low_score": 2,
+      "llm": 4
+    },
+    "answered": [
+      "q027",
+      "q028",
+      "q029",
+      "q030"
+    ]
+  },
+  "answers": {
+    "invalid_citation_rate": 0.0,
+    "truncated": []
+  },
+  "latency_s": {
+    "total_mean": 4.6847,
+    "total_p50": 4.583,
+    "total_p95": 7.414,
+    "generation_mean": 3.7412,
+    "rewrite_mean": 1.2927
+  },
+  "failures": {
+    "false_abstentions": [
+      "q014",
+      "q022"
+    ],
+    "missing_key_facts": [
+      "q001",
+      "q002",
+      "q003",
+      "q010",
+      "q012",
+      "q013",
+      "q015",
+      "q019",
+      "q023",
+      "q024"
+    ],
+    "no_gold_citation": [
+      "q010"
+    ]
+  }
+}
