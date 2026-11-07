@@ -97,6 +97,7 @@ QUESTIONS = parse_eval_set(
                 "reference_answer": "x",
                 "key_facts": ["x"],
                 "gold_sources": [{"file": "b.pdf", "page": 1}],
+                "tags": ["big_guide"],
             },
             {"id": "q3", "question": "off topic", "type": "unanswerable", "answerable": False},
         ]
@@ -126,6 +127,20 @@ def test_summarize_retrieval() -> None:
     assert summary["by_type"]["table"]["hit@3"] == 0.0
     assert summary["top_score"]["unanswerable"]["max"] == pytest.approx(0.9)
     assert summary["misses"] == ["q2"]
+    assert summary["by_tag"] == {}
+
+
+def test_summarize_retrieval_slices_by_tag() -> None:
+    records = evaluate_retrieval(QUESTIONS, RETRIEVER, ks=(1, 3))
+    summary = summarize_retrieval(records, ks=(1, 3), slice_tags=["big_guide", "absent"])
+
+    assert records[1].tags == ["big_guide"]
+    big = summary["by_tag"]["big_guide"]
+    assert big["with"]["n"] == 1 and big["with"]["hit@3"] == 0.0
+    assert big["without"]["n"] == 1 and big["without"]["hit@3"] == 1.0
+    # Unanswerable q3 is never counted; a tag no question has gives an empty side.
+    assert summary["by_tag"]["absent"]["with"] is None
+    assert summary["by_tag"]["absent"]["without"]["n"] == 2
 
 
 def test_save_run_writes_all_files(tmp_path: Path) -> None:

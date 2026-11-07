@@ -34,6 +34,7 @@ class RetrievalRecord:
         rank: Rank of the first relevant chunk (None if not found or not answerable).
         hit: Hit@k for each k (answerable questions only).
         recall: Recall@k for each k (answerable questions only).
+        tags: Free labels of the question, used to slice the summary.
     """
 
     id: str
@@ -47,6 +48,7 @@ class RetrievalRecord:
     rank: int | None = None
     hit: dict[int, float] = field(default_factory=dict)
     recall: dict[int, float] = field(default_factory=dict)
+    tags: list[str] = field(default_factory=list)
 
 
 def evaluate_retrieval(
@@ -85,6 +87,7 @@ def evaluate_retrieval(
             scores=[round(r.score, 4) for r in results],
             top_score=round(abstention_score(results), 4),
             latency_ms=round(latency_ms, 1),
+            tags=list(q.tags),
         )
         if q.answerable:
             record.rank = first_hit_rank(pages, q.gold_sources)
@@ -116,18 +119,35 @@ def _score_stats(scores: list[float]) -> dict[str, float] | None:
     }
 
 
+def _tag_slices(
+    records: Sequence[RetrievalRecord], tag: str, ks: Sequence[int]
+) -> dict[str, dict[str, Any] | None]:
+    """Metric blocks of the records with and without ``tag`` (None for an empty side)."""
+    with_tag = [r for r in records if tag in r.tags]
+    without = [r for r in records if tag not in r.tags]
+    return {
+        "with": _metric_block(with_tag, ks) if with_tag else None,
+        "without": _metric_block(without, ks) if without else None,
+    }
+
+
 def summarize_retrieval(
-    records: Sequence[RetrievalRecord], ks: Sequence[int] = (1, 3, 5, 10)
+    records: Sequence[RetrievalRecord],
+    ks: Sequence[int] = (1, 3, 5, 10),
+    slice_tags: Sequence[str] = (),
 ) -> dict[str, Any]:
     """Aggregate per-question records into overall and per-type metrics.
 
     Args:
         records: Output of :func:`evaluate_retrieval` (same ``ks``).
         ks: Cut-offs used for the records.
+        slice_tags: Tags to slice by; for each one the metrics of the answerable questions
+            with and without the tag are added under ``by_tag`` (``None`` for an empty side).
 
     Returns:
-        A JSON-serialisable summary: metrics overall and by type (answerable questions only),
-        top-1 score statistics for answerable vs. unanswerable questions, and mean latency.
+        A JSON-serialisable summary: metrics overall, by type and by tag (answerable questions
+        only), top-1 score statistics for answerable vs. unanswerable questions, and mean
+        latency.
     """
     answerable = [r for r in records if r.answerable]
     by_type: dict[str, list[RetrievalRecord]] = {}
@@ -137,6 +157,7 @@ def summarize_retrieval(
     return {
         "overall": _metric_block(answerable, ks) if answerable else None,
         "by_type": {t: _metric_block(rs, ks) for t, rs in sorted(by_type.items())},
+        "by_tag": {tag: _tag_slices(answerable, tag, ks) for tag in slice_tags},
         "top_score": {
             "answerable": _score_stats([r.top_score for r in answerable]),
             "unanswerable": _score_stats([r.top_score for r in records if not r.answerable]),
