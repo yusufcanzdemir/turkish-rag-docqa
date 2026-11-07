@@ -25,7 +25,7 @@ questions:
     tags: [big_guide, fee_table]
     notes: "Fee table without grid lines; check in the PDF that the amount belongs to Tıp."
     evidence: "İSTANBUL BEYKENT ÜNİVERSİTESİ Lisans Tıp 3.592.157,00"
-    review: pending
+    review: accepted
 
   - id: d032
     question: "İstanbul Bilgi Üniversitesi hukuk fakültesi ücreti kaç TL?"
@@ -39,7 +39,7 @@ questions:
     tags: [big_guide, fee_table]
     notes: "Fee table without grid lines; check the pairing in the PDF."
     evidence: "İSTANBUL BİLGİ ÜNİVERSİTESİ Lisans Hukuk Fakültesi 2.092.500,00"
-    review: pending
+    review: accepted
 
   - id: d033
     question: "Nişantaşı Üniversitesi pilotaj okursam öğrenim ücretinin dışında ek bir ücret ödeyecek miyim?"
@@ -55,7 +55,7 @@ questions:
     origin: drafted
     tags: [big_guide, fee_table]
     evidence: "Lisans Pilotaj 1.408.000,00 Pilotaj öğrenimi gören öğrenciler ayrıca Uçuş Okulu ücreti olarak 81.000,00 EURO + KDV öderler."
-    review: pending
+    review: accepted
 
   - id: d034
     question: "Lefke Avrupa Üniversitesi'nde öğrenim ücretine ek olarak ödenen bir fon var mı?"
@@ -70,7 +70,7 @@ questions:
     origin: drafted
     tags: [big_guide, fee_table]
     evidence: "Öğrenim ücretlerine, tüm burs ve indirimlerden bağımsız olarak, 35,000.00 (otuzbeşbin) TL (dönemlik) Öğrenci Etkinlikleri/Hizmetleri Fonu eklenecektir."
-    review: pending
+    review: accepted
 
   - id: d035
     question: "Doğuş Üniversitesi yazılım mühendisliğinin ücreti ne kadar?"
@@ -84,7 +84,7 @@ questions:
     tags: [big_guide, fee_table]
     notes: "Fee table without grid lines; check the pairing in the PDF."
     evidence: "DOĞUŞ ÜNİVERSİTESİ Lisans Yazılım Mühendisliği 1.224.314,00"
-    review: pending
+    review: accepted
 
   # --- Prose of the placement guide (big_guide/prose) ---
 
@@ -101,7 +101,7 @@ questions:
     origin: drafted
     tags: [big_guide]
     evidence: "Tercih alanlarının tamamının doldurulması zorunlu değildir."
-    review: pending
+    review: accepted
 
   - id: d037
     question: "Gazi çocuğuyum, yerleştirmede hangi kontenjanlar dikkate alınıyor?"
@@ -117,7 +117,7 @@ questions:
     origin: drafted
     tags: [big_guide]
     evidence: "... gazi olan adaylar, genel kontenjan (öncelikle) ve ... burslu öğrenci kontenjanı göz önünde tutularak ..."
-    review: pending
+    review: accepted
 
   - id: d038
     question: "ASBÜ'nün KKTC kampüsünde yıllık ücret ve kayıt ücreti ne kadar?"
@@ -133,7 +133,7 @@ questions:
     origin: drafted
     tags: [big_guide]
     evidence: "Bk. 20 ASBÜ–KKTC (Lefkoşa) 2026–2027 yıllık öğrenim ücreti: Hukuk 300.000 TL, diğer lisans/önlisans 250.000 TL. ... kayıt ücreti 39.000 TL"
-    review: pending
+    review: accepted
 
   - id: d039
     question: "İTÜ'nün Binghamton ile ortak programında hangi yıllar Amerika'da okunuyor?"
@@ -146,7 +146,7 @@ questions:
     origin: drafted
     tags: [big_guide]
     evidence: "Bk. 61 ... öğrenciler 1. ve 3. yılları İstanbul Teknik Üniversitesi'nde, 2. ve 4. yılları Binghamton University’de eğitim alacaklardır."
-    review: pending
+    review: accepted
 
   - id: d040
     question: "İstanbul Üniversitesi'nin Hamburg ile çift diplomalı hukuk programı için hangi seviyede Almanca gerekiyor?"
@@ -162,7 +162,7 @@ questions:
     origin: drafted
     tags: [big_guide]
     evidence: "... Almanca dil seviyesine (Dil seviyesi C1) sahip olduğunu ispatlaması gereklidir. ... Goethe Zertifikat C1 ... Yabancı Dil Bilgisi Seviye Tespit Sınavı (en az “80”)"
-    review: pending
+    review: accepted
 
   - id: d041
     question: "HKMO bursu ayda ne kadar ve yılın kaç ayı ödeniyor?"
@@ -175,7 +175,7 @@ questions:
     origin: drafted
     tags: [big_guide]
     evidence: "d. HKMO tarafından ... net burs miktarı aylık 25.000 TL’dir. e. Burslar her eğitim ve öğretim yılında 9 (Dokuz) ay süresince öğrencilere ödenir."
-    review: pending
+    review: accepted
 
   - id: d042
     question: "İTÜ moda tasarımı FIT programında özel yetenek puanı kaç olanlar sıralamaya giriyor?"
@@ -188,7 +188,7 @@ questions:
     origin: drafted
     tags: [big_guide]
     evidence: "ÖSYP sınav puanı 65 ve üzeri olan adaylar sıralamaya dahil edilir."
-    review: pending
+    review: accepted
 
   - id: d043
     question: "Abdullah Gül Üniversitesi'nin internet sitesi ne?"
@@ -201,7 +201,7 @@ questions:
     origin: drafted
     tags: [big_guide]
     evidence: "ÜNİVERSİTELERİN İNTERNET ADRESLERİ ABDULLAH GÜL ÜNİVERSİTESİ http://www.agu.edu.tr"
-    review: pending
+    review: accepted
 
   # --- Prose of the other guides (other/prose) ---
 
@@ -217,7 +217,7 @@ questions:
       - {file: basvuru-kilavuzu-7oeck0-08135106.pdf, page: 13}
     origin: drafted
     evidence: "DİKKAT: Adaylar, sınav günü saat 13.30’dan sonra sınav binalarına ... alınmayacaklardır."
-    review: pending
+    review: accepted
 
   - id: d045
     question: "YDS/2'ye geç başvuru gününde başvurursam ücreti bankadan yatırabilir miyim, ücret aynı mı?"
@@ -231,7 +231,7 @@ questions:
       - {file: basvuru-kilavuzu-8g5h1l-29160339.pdf, page: 15}
     origin: drafted
     evidence: "Geç başvuru gününde yapılan başvurularda sınav ücreti %50 artırımlı olarak ... Geç başvuru gününde yapılan başvurularda bankalardan ücret ödemesi yapılmamalıdır."
-    review: pending
+    review: accepted
 
   - id: d046
     question: "19 yaşındayım ve elimde ÇÖZGER raporu var. YDS'de engelli başvurusu için bu rapor geçer mi?"
@@ -245,7 +245,7 @@ questions:
       - {file: basvuru-kilavuzu-8g5h1l-29160339.pdf, page: 25}
     origin: drafted
     evidence: "ÇÖZGER sadece 18 yaş altı bireyler için geçerlidir; ... en fazla 3 ay öncesine kadar 18 yaşını dolduran kişilerin ... ÇÖZGER’i geçerli sayılır."
-    review: pending
+    review: accepted
 
   - id: d047
     question: "ALES başvurusunu başvuru merkezinde benim yerime kardeşim yapabilir mi?"
@@ -257,7 +257,7 @@ questions:
       - {file: basvuru-kilavuzu-pijez5-06105839.pdf, page: 14}
     origin: drafted
     evidence: "... adayın başvuru merkezine şahsen gitmesi zorunludur. Başvuru merkezlerinden şahsın bizzat kendisi dışında başvuru yapılamayacaktır."
-    review: pending
+    review: accepted
 
   - id: d048
     question: "ALES başvurusunda ekrana gelen mezuniyet bilgim yanlış, başvuru merkezinde düzelttirebilir miyim?"
@@ -271,7 +271,7 @@ questions:
       - {file: basvuru-kilavuzu-pijez5-06105839.pdf, page: 15}
     origin: drafted
     evidence: "YÖKSİS kaynaklı eğitim bilgileri, ÖSYM başvuru merkezlerinde değiştirilemez. ... kendi üniversitelerine başvurarak bu bilgilerinin düzeltilmesini sağlamaları gerekmektedir."
-    review: pending
+    review: accepted
 
   - id: d049
     question: "Kolum alçıda, ALES'e bu şekilde girebilir miyim?"
@@ -286,7 +286,7 @@ questions:
       - {file: basvuru-kilavuzu-pijez5-06105839.pdf, page: 28}
     origin: drafted
     evidence: "... güvenlik görevlileri tarafından elle ve/veya dedektörle dikkatlice kontrol edilmek kaydıyla ... atel, ... alçı, bandaj ..."
-    review: pending
+    review: accepted
 
   - id: d050
     question: "ÖSYM'ye imzasız dilekçe gönderirsem işleme alınır mı?"
@@ -298,7 +298,7 @@ questions:
       - {file: basvuru-kilavuzu-pijez5-06105839.pdf, page: 37}
     origin: drafted
     evidence: "DİKKAT: Bilgilerde eksiklik ya da hata bulunan dilekçeler ile imzasız dilekçeler işleme konulmayacaktır."
-    review: pending
+    review: accepted
 
   - id: d051
     question: "YKS'de Bodrum sınav merkezinin kodu kaç?"
@@ -310,7 +310,7 @@ questions:
       - {file: basvuru_kilavuz06022026.pdf, page: 16}
     origin: drafted
     evidence: "Liste 1. Sınav Merkezleri ... 483 Muğla - Bodrum"
-    review: pending
+    review: accepted
 
   - id: d052
     question: "YKS'de soru kitapçığının bir sayfası eksik çıkarsa ne olur?"
@@ -322,7 +322,7 @@ questions:
       - {file: basvuru_kilavuz06022026.pdf, page: 31}
     origin: drafted
     evidence: "Soru kitapçığının bir sayfası bile eksik çıkan veya Sınava Giriş Belgesini teslim etmeyen adayların sınavı geçersiz sayılacaktır."
-    review: pending
+    review: accepted
 
   - id: d053
     question: "Diplomamda not yazmıyor, sadece derecem 'iyi'. YKS başvurusunda diploma notu olarak ne yazmalıyım?"
@@ -334,7 +334,7 @@ questions:
       - {file: basvuru_kilavuz06022026.pdf, page: 43}
     origin: drafted
     evidence: "... diploma dereceleri “orta” ise 5,50; “iyi” ise 7,00; “pekiyi” ise 8,50 yazacaklardır"
-    review: pending
+    review: accepted
 
   - id: d054
     question: "1993 doğumlu bir kadınım. 34 yaş üstü kadın kontenjanından yararlanabilir miyim?"
@@ -348,7 +348,7 @@ questions:
       - {file: basvuru_kilavuz06022026.pdf, page: 43}
     origin: drafted
     evidence: "1 Ocak 2026 tarihi itibarıyla 34 yaşını tamamlamış kadınlar için (1 Ocak 1992 tarihi ve öncesi doğumlu adaylar)"
-    review: pending
+    review: accepted
 
   - id: d055
     question: "Diş hekimliğini tercih etmek için en düşük başarı sırası kaç olmalı?"
@@ -360,7 +360,7 @@ questions:
       - {file: basvuru_kilavuz06022026.pdf, page: 53}
     origin: drafted
     evidence: "Diş Hekimliği programlarına yerleştirme işlemlerinde SAY En düşük 80 bininci (80.000)"
-    review: pending
+    review: accepted
 
   - id: d056
     question: "Resim-iş öğretmenliğine özel yetenek sınavıyla başvurmak için TYT sıralaması şartı var mı?"
@@ -375,7 +375,7 @@ questions:
       - {file: basvuru_kilavuz06022026.pdf, page: 53}
     origin: drafted
     evidence: "p.123: ... öğretmenlik programlarına başvuru yapabilmeleri için Y-TYT'de en düşük 800.000 inci başarı sırasına ... / p.53: TYT En düşük 800 bininci (800.000)"
-    review: pending
+    review: accepted
 
   - id: d057
     question: "Örgün lisans öğrencisiyim. Sınava girmeden Anadolu Üniversitesi açıköğretimde ikinci bir bölüme kaydolabilir miyim?"
@@ -390,7 +390,7 @@ questions:
       - {file: basvuru_kilavuz06022026.pdf, page: 142}
     origin: drafted
     evidence: "Kayıtlı oldukları veya mezun oldukları alanlarda olmamak koşuluyla, sınava girmeden ve örgün/uzaktan öğretimdeki kayıtlarını sildirmeden doğrudan Anadolu Üniversitesine başvurmak suretiyle kayıt yaptırabilir."
-    review: pending
+    review: accepted
 
   # --- Tables of the other guides (other/table) ---
 
@@ -404,7 +404,7 @@ questions:
       - {file: basvuru_kilavuz06022026.pdf, page: 86}
     origin: drafted
     evidence: "| 6023 | HASTA VE YAŞLI HİZMETLERİ | - | ALANI VE TÜM DALLARI | Fizyoterapi | TYT |"
-    review: pending
+    review: accepted
 
   - id: d059
     question: "Veteriner sağlık dalından mezunum, hangi önlisans programlarına ek puanla girebilirim?"
@@ -416,7 +416,7 @@ questions:
       - {file: basvuru_kilavuz06022026.pdf, page: 87}
     origin: drafted
     evidence: "| 6058 | ... | 2 | VETERİNER SAĞLIK | Et ve Ürünleri Teknolojisi | ... Laborant ve Veteriner Sağlık | ... Patoloji Laboratuvar Teknikleri |"
-    review: pending
+    review: accepted
 
   - id: d060
     question: "Engelliler Entegre Yüksekokulundaki Yapı Ressamlığı programını kimler tercih edebilir?"
@@ -431,7 +431,7 @@ questions:
       - {file: basvuru_kilavuz06022026.pdf, page: 115}
     origin: drafted
     evidence: "** Bu programı, 2026-YKS'ye işitme engelli olarak başvuran adaylardan ... iyi işiten kulakta en az 50 desibel işitme kaybı olduğuna dair Sağlık Kurulu Raporu ..."
-    review: pending
+    review: accepted
 
   - id: d061
     question: "Rus Dili ve Edebiyatı hangi puan türüyle öğrenci alıyor?"
@@ -443,7 +443,7 @@ questions:
       - {file: basvuru_kilavuz06022026.pdf, page: 119}
     origin: drafted
     evidence: "| Rus Dili ve Edebiyatı | 4 | DİL |"
-    review: pending
+    review: accepted
 
   - id: d062
     question: "Hatay Reyhanlı sınav koordinatörlüğünün adresi nedir?"
@@ -455,7 +455,7 @@ questions:
       - {file: bm_yk26d06022026.pdf, page: 34}
     origin: drafted
     evidence: "| HATAY | HATAY/REYHANLI SINAV KOORDİNATÖRLÜĞÜ | YENİŞEHİR MAH.120.SOK. NO:8 |"
-    review: pending
+    review: accepted
 
   - id: d063
     question: "Manisa Salihli'deki ÖSYM sınav koordinatörlüğü nerede?"
@@ -467,19 +467,19 @@ questions:
       - {file: bm_yk26d06022026.pdf, page: 55}
     origin: drafted
     evidence: "| MANİSA | MANİSA/SALİHLİ SINAV KOORDİNATÖRLÜĞÜ | MANİSA CELAL BAYAR ÜNİVERSİTESİ SALİHLİ MYO SARIPINAR MAH.1079 SK. NO:169/1 ... |"
-    review: pending
+    review: accepted
 
   - id: d064
     question: "Osmaniye'de ÖSYM'nin merkez sınav koordinatörlüğü hangi binada?"
     type: table
     answerable: true
     reference_answer: "Osmaniye/Merkez Sınav Koordinatörlüğü, Osmaniye Korkut Ata Üniversitesi Karacaoğlan Yerleşkesi A Blok 3. Kat No:A304'tedir."
-    key_facts: ["KARACAOĞLAN YERLEŞKESİ"]
+    key_facts: ["OSMANİYE KORKUT ATA ÜNİVERSİTESİ", "A304"]
     gold_sources:
       - {file: bm_yk26d06022026.pdf, page: 61}
     origin: drafted
     evidence: "| OSMANİYE | OSMANİYE/MERKEZ SINAV KOORDİNATÖRLÜĞÜ | OSMANİYE KORKUT ATA ÜNİVERSİTESİ KARACAOĞLAN YERLEŞKESİ A BLOK 3.KAT NO:A304 |"
-    review: pending
+    review: edited
 
   - id: d065
     question: "Şanlıurfa Siverek sınav koordinatörlüğünün adresi?"
@@ -491,4 +491,4 @@ questions:
       - {file: bm_yk26d06022026.pdf, page: 67}
     origin: drafted
     evidence: "| ŞANLIURFA | ŞANLIURFA/SİVEREK SINAV KOORDİNATÖRLÜĞÜ | HARRAN ÜNİVERSİTESİ SİVEREK MYO EDİZ MAHALLESİ ŞANLIURFA YOLU 10. KM |"
-    review: pending
+    review: accepted
