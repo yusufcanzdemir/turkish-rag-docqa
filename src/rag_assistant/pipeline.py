@@ -37,10 +37,11 @@ from rag_assistant.retrieval import (
 from rag_assistant.utils.config import load_config
 from rag_assistant.vectorstore import VectorStore, build_vector_store
 
-# Config used by the UI and the scripts when none is given: the final configuration (hybrid
-# retrieval over chunks with document titles, deduplicated results, strict prompt; Phase 10,
-# docs/decisions.md D-027). Experiments pass --config explicitly.
-DEFAULT_CONFIG = "configs/final_strict.yaml"
+# Config used by the UI and the scripts when none is given: the final configuration
+# (structure-aware chunks with document titles, hybrid retrieval, bge re-ranking, deduplicated
+# results, strict prompt; chosen on the 148-question set, docs/decisions.md D-029).
+# Experiments pass --config explicitly.
+DEFAULT_CONFIG = "configs/final_struct_rerank.yaml"
 
 logger = logging.getLogger(__name__)
 
