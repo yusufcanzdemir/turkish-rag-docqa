@@ -1,0 +1,171 @@
+{
+  "answerable": {
+    "n": 123,
+    "strict_accuracy": 0.4228,
+    "key_fact_recall": 0.5095,
+    "false_abstention_rate": 0.1951,
+    "cited_gold_rate": 0.8586,
+    "citation_precision": 0.5961,
+    "no_citation_rate": 0.0
+  },
+  "by_type": {
+    "ambiguous": {
+      "n": 8,
+      "strict_accuracy": 0.25,
+      "key_fact_recall": 0.4167,
+      "false_abstention_rate": 0.375,
+      "cited_gold_rate": 0.8,
+      "citation_precision": 0.67,
+      "no_citation_rate": 0.0
+    },
+    "factual": {
+      "n": 48,
+      "strict_accuracy": 0.4583,
+      "key_fact_recall": 0.5069,
+      "false_abstention_rate": 0.2292,
+      "cited_gold_rate": 0.9189,
+      "citation_precision": 0.5721,
+      "no_citation_rate": 0.0
+    },
+    "list": {
+      "n": 9,
+      "strict_accuracy": 0.6667,
+      "key_fact_recall": 0.7778,
+      "false_abstention_rate": 0.1111,
+      "cited_gold_rate": 0.875,
+      "citation_precision": 0.3854,
+      "no_citation_rate": 0.0
+    },
+    "multi_turn": {
+      "n": 7,
+      "strict_accuracy": 0.7143,
+      "key_fact_recall": 0.7143,
+      "false_abstention_rate": 0.2857,
+      "cited_gold_rate": 1.0,
+      "citation_precision": 0.5167,
+      "no_citation_rate": 0.0
+    },
+    "table": {
+      "n": 51,
+      "strict_accuracy": 0.3333,
+      "key_fact_recall": 0.451,
+      "false_abstention_rate": 0.1373,
+      "cited_gold_rate": 0.7955,
+      "citation_precision": 0.6553,
+      "no_citation_rate": 0.0
+    }
+  },
+  "unanswerable": {
+    "n": 25,
+    "correct_abstention_rate": 0.8,
+    "abstained_by_layer": {
+      "low_score": 5,
+      "llm": 15
+    },
+    "answered": [
+      "q029",
+      "q031",
+      "q062",
+      "q138",
+      "q140"
+    ]
+  },
+  "answers": {
+    "invalid_citation_rate": 0.0096,
+    "truncated": []
+  },
+  "latency_s": {
+    "total_mean": 3.4595,
+    "total_p50": 3.382,
+    "total_p95": 5.843,
+    "generation_mean": 3.375,
+    "rewrite_mean": 1.2467
+  },
+  "failures": {
+    "false_abstentions": [
+      "q022",
+      "q037",
+      "q038",
+      "q039",
+      "q041",
+      "q045",
+      "q049",
+      "q050",
+      "q052",
+      "q054",
+      "q058",
+      "q060",
+      "q061",
+      "q077",
+      "q080",
+      "q088",
+      "q089",
+      "q093",
+      "q096",
+      "q097",
+      "q108",
+      "q124",
+      "q145",
+      "q146"
+    ],
+    "missing_key_facts": [
+      "q013",
+      "q015",
+      "q016",
+      "q023",
+      "q036",
+      "q040",
+      "q042",
+      "q046",
+      "q047",
+      "q048",
+      "q051",
+      "q053",
+      "q055",
+      "q056",
+      "q067",
+      "q068",
+      "q070",
+      "q072",
+      "q074",
+      "q075",
+      "q078",
+      "q079",
+      "q083",
+      "q086",
+      "q090",
+      "q091",
+      "q092",
+      "q094",
+      "q095",
+      "q099",
+      "q102",
+      "q104",
+      "q110",
+      "q111",
+      "q113",
+      "q114",
+      "q115",
+      "q119",
+      "q123",
+      "q127",
+      "q129"
+    ],
+    "no_gold_citation": [
+      "q042",
+      "q057",
+      "q066",
+      "q078",
+      "q081",
+      "q082",
+      "q083",
+      "q092",
+      "q094",
+      "q095",
+      "q114",
+      "q115",
+      "q126",
+      "q143"
+    ]
+  }
+}

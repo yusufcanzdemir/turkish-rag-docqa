@@ -1,0 +1,5 @@
+config,chunking,rerank,n,chunks,median_chars,hit@1,hit@3,hit@5,hit@10,recall@10,mrr@10,big_guide n,big_guide hit@5,big_guide mrr@10,no-big_guide n,no-big_guide hit@5,no-big_guide mrr@10,latency_ms
+fixedtitle-none,fixedtitle,none,123,14466,915,0.4959,0.6585,0.7561,0.7886,0.7393,0.5941,47,0.8085,0.6462,76,0.7237,0.562,71.8
+fixedtitle-bge,fixedtitle,bge,123,14466,915,0.6341,0.7805,0.813,0.8211,0.7814,0.7131,47,0.8723,0.7819,76,0.7763,0.6706,353.3
+structheadtitle-none,structheadtitle,none,123,12063,873,0.5366,0.7154,0.7724,0.8537,0.7982,0.639,47,0.8298,0.7479,76,0.7368,0.5717,70.5
+structheadtitle-bge,structheadtitle,bge,123,12063,873,0.6748,0.7886,0.8293,0.8537,0.8171,0.7409,47,0.8723,0.7819,76,0.8026,0.7156,335.0

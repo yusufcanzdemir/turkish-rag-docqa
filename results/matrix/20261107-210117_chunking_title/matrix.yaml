@@ -1,0 +1,31 @@
+# Phase 9.2 follow-up: document title in front of every chunk (prepend_title, D-023).
+# Lost first ranks with structure-aware chunking were mostly guide confusions (the same section
+# in the YKS, YDS and ALES guides); the exam name is in the document title, not in the chunk.
+name: chunking_title
+base: configs/hybrid.yaml
+
+axes:
+  chunking:
+    fixed: {}
+    fixedtitle: {chunking.prepend_title: true}
+    structhead:
+      chunking:
+        strategy: structure
+        max_chars: 1000
+        min_chars: 200
+        overlap: 100
+        min_word_ratio: 0.3
+        prepend_section: true
+    structheadtitle:
+      chunking:
+        strategy: structure
+        max_chars: 1000
+        min_chars: 200
+        overlap: 100
+        min_word_ratio: 0.3
+        prepend_section: true
+        prepend_title: true
+  retrieval:
+    dense: {retrieval.strategy: dense}
+    bm25: {retrieval.strategy: bm25}
+    hybrid: {}
