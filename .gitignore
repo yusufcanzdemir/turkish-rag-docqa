@@ -42,3 +42,6 @@ models/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# --- Local university submission files (templates, personal data) ---
+selçuk/

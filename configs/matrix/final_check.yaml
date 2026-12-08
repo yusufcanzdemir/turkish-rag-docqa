@@ -1,0 +1,31 @@
+# Report check on the extended 148-question set: the final configuration (titled fixed chunks,
+# hybrid, dedup) against structure-aware titled chunks and bge re-ranking, which led the
+# 2026-11-07 matrices on the extended set.
+name: final_check
+base: configs/final_strict.yaml
+
+axes:
+  chunking:
+    fixedtitle: {}
+    structheadtitle:
+      chunking:
+        strategy: structure
+        max_chars: 1000
+        min_chars: 200
+        overlap: 100
+        min_word_ratio: 0.3
+        prepend_section: true
+        prepend_title: true
+  rerank:
+    none: {}
+    bge:
+      reranking:
+        enabled: true
+        backend: cross_encoder
+        model_name: BAAI/bge-reranker-v2-m3
+        revision: 953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e
+        candidates: 20
+        max_length: 1024
+        batch_size: 16
+        device: auto
+        fp16: true

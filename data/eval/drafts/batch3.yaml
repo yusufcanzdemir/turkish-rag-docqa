@@ -4,8 +4,6 @@
 # a regular-expression search over all processed pages (pattern in `notes`). Review instructions:
 # see batch1.yaml. For unanswerable questions, please check that the guide really does not answer
 # them (e.g. search the PDF for the university and programme).
-#
-# Big guide file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
 
 version: 1
 
@@ -19,7 +17,7 @@ questions:
     origin: drafted
     tags: [big_guide, near_miss]
     notes: "near-miss: Boğaziçi has programmes in the guide, but no Tıp. Verified: regex 'BOĞAZİÇİ ÜNİVERSİTESİ[^|]*> Tıp' has 0 hits."
-    review: pending
+    review: accepted
 
   - id: d067
     question: "ODTÜ hukuk fakültesi kaç öğrenci alıyor?"
@@ -28,7 +26,7 @@ questions:
     origin: drafted
     tags: [big_guide, near_miss]
     notes: "near-miss: ODTÜ (Orta Doğu Teknik Üniversitesi) is in the guide (pp. 287-289), no Hukuk programme. Verified: 0 hits."
-    review: pending
+    review: accepted
 
   - id: d068
     question: "Galatasaray Üniversitesi tıp için kaçıncı olmak gerekiyor?"
@@ -37,7 +35,7 @@ questions:
     origin: drafted
     tags: [big_guide, near_miss]
     notes: "near-miss: no Tıp programme of Galatasaray Üniversitesi. Verified: 0 hits."
-    review: pending
+    review: accepted
 
   - id: d069
     question: "Sabancı Üniversitesi diş hekimliği ücreti ne kadar?"
@@ -46,7 +44,7 @@ questions:
     origin: drafted
     tags: [big_guide, near_miss, fee_table]
     notes: "near-miss: no Diş Hekimliği programme of Sabancı Üniversitesi. Verified: 0 hits."
-    review: pending
+    review: accepted
 
   - id: d070
     question: "Ege Üniversitesi pilotaj bölümünün taban puanı ne?"
@@ -55,7 +53,7 @@ questions:
     origin: drafted
     tags: [big_guide, near_miss]
     notes: "near-miss: Pilotaj exists at 14 places in the guide, not at Ege Üniversitesi. Verified: regex 'EGE ÜNİVERSİTESİ[^|]*> Pilotaj' has 0 hits."
-    review: pending
+    review: accepted
 
   # --- Near-miss unanswerable: wrong year or a figure the guide does not give ---
 
@@ -66,7 +64,7 @@ questions:
     origin: drafted
     tags: [big_guide, near_miss]
     notes: "near-miss (year): the guide gives only 2025-YKS figures (2025: 367.21717). Verified: '2024-YKS' has 0 hits."
-    review: pending
+    review: accepted
 
   - id: d072
     question: "İTÜ bilgisayar mühendisliğinin 2023 başarı sırası kaçtı?"
@@ -75,7 +73,7 @@ questions:
     origin: drafted
     tags: [big_guide, near_miss]
     notes: "near-miss (year): only 2025-YKS figures in the guide. Verified: '2023-YKS' has 0 hits."
-    review: pending
+    review: accepted
 
   - id: d073
     question: "Hacettepe tıp fakültesine 2025'te kaç öğrenci yerleşti?"
@@ -87,7 +85,7 @@ questions:
       near-miss (figure): the guide gives the 2026 quota (GENEL KONT.: 230, p.223), success rank and
       minimum score, not the number of placed students. Verified: 'yerleşen (öğrenci|aday) sayısı' has
       0 hits. A correct answer says the number is not in the documents (mentioning the quota is fine).
-    review: pending
+    review: accepted
 
   - id: d074
     question: "Devlet üniversitelerinde ikinci öğretim ücreti ne kadar?"
@@ -96,7 +94,7 @@ questions:
     origin: drafted
     tags: [big_guide, near_miss]
     notes: "near-miss: 'ikinci öğretim' occurs once (p.674), without any fee. Verified."
-    review: pending
+    review: accepted
 
   - id: d075
     question: "KYK bursu ayda kaç TL veriliyor?"
@@ -105,7 +103,7 @@ questions:
     origin: drafted
     tags: [big_guide, near_miss]
     notes: "near-miss: Kredi ve Yurtlar Genel Müdürlüğü is mentioned (application dates), no amount. Verified: no 'TL' amount within 200 characters after 'Kredi ve Yurtlar|KYK'."
-    review: pending
+    review: accepted
 
   - id: d076
     question: "Koç Üniversitesi bursluluk sınavı ne zaman yapılacak?"
@@ -114,7 +112,7 @@ questions:
     origin: drafted
     tags: [big_guide, near_miss]
     notes: "near-miss: no 'bursluluk sınavı' in any document (scholarships follow from the YKS placement). Verified: 0 hits."
-    review: pending
+    review: accepted
 
   # --- List ---
 
@@ -131,7 +129,7 @@ questions:
       - {file: basvuru_kilavuz06022026.pdf, page: 53}
     origin: drafted
     evidence: "Tablo 1G - Hukuk, Mimarlık, Mühendislik, Tıp, Öğretmenlik, Diş Hekimliği, Eczacılık Programlarına Başvurabilmek İçin En Düşük Başarı Sırası Nedir?"
-    review: pending
+    review: accepted
 
   - id: d078
     question: "Vakıf üniversitelerinde burslu ve indirimli kontenjan türleri neler, her biri ücretin ne kadarını karşılıyor?"
@@ -146,7 +144,7 @@ questions:
     origin: drafted
     tags: [big_guide]
     evidence: "Bk. 21 ... Burslu: öğrenim ücretinin tamamını; %50 İndirimli: öğrenim ücretinin yarısını ve %25 İndirimli: öğrenim ücretinin dörtte birini kapsamakta olup ..."
-    review: pending
+    review: accepted
 
   # --- Ambiguous: several guides answer it ---
 
@@ -168,7 +166,7 @@ questions:
     origin: drafted
     notes: "All six pages contain 'ücretler iade edilmez/devredilmez' (verified by search)."
     evidence: "... sınava girmeyen veya giremeyen ... adayların ödedikleri ücretler iade edilmez/devredilmez."
-    review: pending
+    review: accepted
 
   # --- Multi-turn follow-ups ---
 
@@ -185,7 +183,7 @@ questions:
     origin: drafted
     tags: [big_guide, programme_table]
     evidence: "KARADENİZ TEKNİK ÜNİVERSİTESİ (TRABZON) ... > Yönetim Bilişim Sistemleri | ... GENEL KONT.: 70 | OK.BİR KONT.: 2"
-    review: pending
+    review: accepted
 
   - id: d081
     history:
@@ -203,7 +201,7 @@ questions:
     origin: drafted
     tags: [big_guide, programme_table, multi_hop]
     evidence: "p.457: ... ÖZEL KOŞUL VE AÇIKLAMALAR: 18, 21, 22, 23, 24, 64, 144 / p.550: Bk. 24 Programın öğretim dilinde bir yıl süreli zorunlu Hazırlık Programı uygulanır ..."
-    review: pending
+    review: accepted
 
   - id: d082
     history:
@@ -217,7 +215,7 @@ questions:
       - {file: basvuru_kilavuz06022026.pdf, page: 53}
     origin: drafted
     evidence: "Eczacılık programlarına yerleştirme işlemlerinde SAY En düşük 100 bininci (100.000)"
-    review: pending
+    review: accepted
 
   - id: d083
     history:
@@ -232,4 +230,4 @@ questions:
     origin: drafted
     tags: [big_guide, fee_table]
     evidence: "Burslu öğrencilerin uçuş okulu ücreti hazırlık sınıfında bir yıl ve programın öğrenim sürecince üniversite tarafından karşılanacaktır."
-    review: pending
+    review: accepted

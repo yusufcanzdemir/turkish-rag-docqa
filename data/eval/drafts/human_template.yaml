@@ -12,26 +12,366 @@
 #   python scripts/accept_drafts.py --drafts data/eval/drafts/human_template.yaml --check-only
 #   python scripts/accept_drafts.py --drafts data/eval/drafts/human_template.yaml
 # The questions keep origin: human and get the next free q-ids. Delete the two placeholders below.
-
 version: 1
 
 questions:
   - id: h001
-    question: "..."
-    type: factual          # factual | table | list | ambiguous | multi_turn | unanswerable
+    question: "yks basvurusu ne zaman bitiyo"
+    type: factual
     answerable: true
-    reference_answer: "..."
-    key_facts: ["..."]
+    reference_answer: "2026-YKS başvuruları 6 Şubat-2 Mart 2026 arasında; ücret ödemek için son gün 3 Mart 2026. Geç başvuru günleri 10-12 Mart 2026."
+    key_facts: ["6 Şubat-2 Mart 2026", "Ücret ödeme için son gün, 3 Mart 2026", "10-12 Mart 2026"]
     gold_sources:
-      - {file: basvuru_kilavuz06022026.pdf, page: 1}
+      - {file: basvuru_kilavuz06022026.pdf, page: 2}
     origin: human
-    tags: []
+    tags: [lowercase, no_punctuation, dates, llm_seeded]
     review: accepted
 
   - id: h002
-    question: "..."
+    question: "basvuru ucreti ne kadar ayt ye de girersem fazla mi oluyo"
+    type: factual
+    answerable: true
+    reference_answer: "Evet. Ücret oturum başına alınır: TYT, AYT ve YDT'nin her biri için 700 TL. TYT+AYT 1.400 TL eder."
+    key_facts: ["700,00 TL", "TYT/AYT/YDT Her Biri İçin"]
+    gold_sources:
+      - {file: basvuru_kilavuz06022026.pdf, page: 2}
+    origin: human
+    tags: [fees, typo, calculation, llm_seeded]
+    review: accepted
+
+  - id: h003
+    question: "gec basvuru var mi varsa kac para"
+    type: factual
+    answerable: true
+    reference_answer: "Var: 10-12 Mart 2026. Geç başvuruda sınav ücreti %50 artırımlı ödenir (oturum başına 700 TL yerine 1.050 TL)."
+    key_facts: ["10-12 Mart 2026", "%50"]
+    gold_sources:
+      - {file: basvuru_kilavuz06022026.pdf, page: 2}
+    origin: human
+    tags: [fees, two_part, llm_seeded]
+    review: accepted
+
+  - id: h004
+    question: "4 yanlis 1 dogruyu goturuyo mu hala"
+    type: factual
+    answerable: true
+    reference_answer: "Evet. YKS'de ham puan, doğru sayısından yanlış sayısının dörtte biri çıkarılarak bulunur."
+    key_facts: ["sayısının dörtte biri çıkarılarak adayın ilgili testten almış olduğu ham puan bulunacaktır"]
+    gold_sources:
+      - {file: basvuru_kilavuz06022026.pdf, page: 33}
+    origin: human
+    tags: [colloquial, scoring, llm_seeded]
+    review: accepted
+
+  - id: h005
+    question: "diploma notum 80 obp kac olur yerlestirmeye ne kadar ekleniyo"
+    type: factual
+    answerable: true
+    reference_answer: "OBP = diploma notu × 5, yani 80 → 400. Yerleştirme puanına OBP × 0,12 = 48 puan eklenir."
+    key_facts: ["diploma notu, 5 ile çarpılarak", "0,12 katsayısı ile çarpılarak sınav puanlarına eklenecek"]
+    gold_sources:
+      - {file: basvuru_kilavuz06022026.pdf, page: 36}
+    origin: human
+    tags: [calculation, llm_seeded]
+    review: accepted
+
+  - id: h006
+    question: "gecen sene bi yere yerlestim kayit olmadim bu sene obp m kiriliyo mu"
+    type: factual
+    answerable: true
+    reference_answer: "Evet. 2025-YKS ile merkezî olarak yerleştirilenlerin (kayıt olsun veya olmasın) 2026'da OBP katsayıları yarıya düşürülür. İstisna: lise son sınıftayken yerleşip mezun olamadığı için kayıt yaptıramayanlar."
+    key_facts: ["kayıt olsun veya olmasın", "OBP’ye uygulanacak katsayılar yarıya düşürülecektir"]
+    gold_sources:
+      - {file: basvuru_kilavuz06022026.pdf, page: 37}
+    origin: human
+    tags: [condition, colloquial, llm_seeded]
+    review: accepted
+
+  - id: h007
+    question: "meslek lisesi mezunuyum kendi alanimda bolum yazarsam ek puan aliyomuyum"
+    type: factual
+    answerable: true
+    reference_answer: "Evet, Tablo 3A/3B.1/3C/3D'deki ilgili programlara yerleşirken OBP × 0,06 kadar ek puan eklenir. 3A ve 3B.1 lisans programları için bu ek puan yalnızca 30.03.2012 ve öncesinde kayıtlı/mezun olanlara uygulanır."
+    key_facts: ["OBP’nin 0,06 katsayısı ile çarpımından", "30.03.2012"]
+    gold_sources:
+      - {file: basvuru_kilavuz06022026.pdf, page: 36}
+      - {file: basvuru_kilavuz06022026.pdf, page: 37}
+    origin: human
+    tags: [condition, typo, llm_seeded]
+    review: accepted
+
+  - id: h008
+    question: "sinava kimlik yerine ehliyetle girebilir miyim"
+    type: factual
+    answerable: true
+    reference_answer: "Hayır. Sürücü belgesi geçerli kimlik sayılmaz; fotoğraflı nüfus cüzdanı, T.C. Kimlik Kartı, süresi geçerli pasaport veya fotoğraflı Geçici Kimlik Belgesi gerekir."
+    key_facts: ["Sürücü belgesi", "geçerli kimlik belgesi olarak kabul"]
+    gold_sources:
+      - {file: basvuru_kilavuz06022026.pdf, page: 21}
+      - {file: basvuru_kilavuz06022026.pdf, page: 22}
+    origin: human
+    tags: [exam_day, llm_seeded]
+    review: accepted
+
+  - id: h009
+    question: "akilli saat yasak tamam da normal kol saati de mi yasak"
+    type: factual
+    answerable: true
+    reference_answer: "Evet, her türlü saat yasaktır (akıllı olsun olmasın)."
+    key_facts: ["her türlü saat"]
+    gold_sources:
+      - {file: basvuru_kilavuz06022026.pdf, page: 22}
+    origin: human
+    tags: [exam_day, nuance, llm_seeded]
+    review: accepted
+
+  - id: h010
+    question: "tyt ile ayt ayni gun mu"
+    type: factual
+    answerable: true
+    reference_answer: "Hayır. TYT 20 Haziran 2026 Cumartesi 10.15'te; AYT 21 Haziran 2026 Pazar 10.15'te; YDT de 21 Haziran 15.45'te."
+    key_facts: ["20 Haziran 2026 (Cumartesi)", "21 Haziran 2026 (Pazar)"]
+    gold_sources:
+      - {file: basvuru_kilavuz06022026.pdf, page: 2}
+    origin: human
+    tags: [short, dates, llm_seeded]
+    review: accepted
+
+  - id: h011
+    question: "say puani hangi testlerden hesaplaniyo tyt de katiliyo mu"
+    type: table
+    answerable: true
+    reference_answer: "Evet. SAY: TYT %40, AYT Matematik %30, Fizik %10, Kimya %10, Biyoloji %10."
+    key_facts: ["Tablo 1E YKS SAY Puan Türünün Hesaplanmasında Testlerin", "Fizik", "Biyoloji"]
+    gold_sources:
+      - {file: basvuru_kilavuz06022026.pdf, page: 52}
+    origin: human
+    tags: [score_type, llm_seeded]
+    review: accepted
+
+  - id: h012
+    question: "ydt de ingilizce disinda hangi diller var"
+    type: list
+    answerable: true
+    reference_answer: "YDT; Almanca, Arapça, Fransızca, İngilizce ve Rusça dillerinde yapılır."
+    key_facts: ["YDT, Almanca, Arapça, Fransızca, İngilizce ve Rusça dillerinde yapılacaktır"]
+    gold_sources:
+      - {file: basvuru_kilavuz06022026.pdf, page: 21}
+    origin: human
+    tags: [list, llm_seeded]
+    review: accepted
+
+  - id: h013
+    question: "disleksim var raporlu sinavda ek sure veriliyo mu kac dk"
+    type: factual
+    answerable: true
+    reference_answer: "Geçerli ESKR/ÇÖZGER'de disleksi (F81) tanısı olanlar ek süreden yararlanabilir; ek süre TYT, AYT ve YDT'de 30'ar dakikadır."
+    key_facts: ["gelişimsel disleksi", "TYT, AYT ve YDT’de 30’ar dakikadır"]
+    gold_sources:
+      - {file: basvuru_kilavuz06022026.pdf, page: 45}
+      - {file: basvuru_kilavuz06022026.pdf, page: 46}
+    origin: human
+    tags: [condition, accessibility, llm_seeded]
+    review: accepted
+
+  - id: h014
+    question: "almanyada yasiyorum sinava orda girebilir miyim yoksa turkiyeye mi gelcem"
+    type: factual
+    answerable: true
+    reference_answer: "Almanya'da sınav merkezi yok. Yurt dışından başvuranlar sınava Ankara-Çankaya veya İstanbul-2'de girer (yurt dışındaki tek merkez KKTC-Lefkoşa)."
+    key_facts: ["sınava Ankara-Çankaya veya İstanbul-2’de gireceklerdir"]
+    gold_sources:
+      - {file: basvuru_kilavuz06022026.pdf, page: 19}
+    origin: human
+    tags: [abroad, llm_seeded]
+    review: accepted
+
+  - id: h015
+    question: "basvurdum ama sinav yerini degistirmek istiyorum olur mu"
+    type: factual
+    answerable: true
+    reference_answer: "Olur: başvuru süresinde (geç başvuru günleri dâhil) veya 17-23 Mart 2026 (23.59'a kadar) arasında AİS'ten kendiniz değiştirebilirsiniz; sonrasında değişiklik yapılmaz."
+    key_facts: ["17-23 Mart 2026", "kendileri güncelleyebileceklerdir"]
+    gold_sources:
+      - {file: basvuru_kilavuz06022026.pdf, page: 12}
+    origin: human
+    tags: [llm_seeded]
+    review: accepted
+
+  - id: h016
+    question: "sinav giris belgesi ne zaman cikiyo nerden alcam"
+    type: factual
+    answerable: true
+    reference_answer: "Sınav tarihinden yaklaşık 10 gün önce ais.osym.gov.tr'den T.C. kimlik numarası ve şifreyle alınır."
+    key_facts: ["sınav tarihinin yaklaşık 10 gün öncesinden başlamak üzere"]
+    gold_sources:
+      - {file: basvuru_kilavuz06022026.pdf, page: 21}
+    origin: human
+    tags: [two_part, llm_seeded]
+    review: accepted
+
+  - id: h017
+    question: "sadece tyt ye girsem nereye girebilirim"
+    type: ambiguous
+    answerable: true
+    reference_answer: "Yalnız TYT ile ön lisans programlarını tercih edebilirsiniz (ve ÖZYES/özel yetenek ön kaydı). Merkezi yerleştirmeli lisans programları için ilgili puan türünde (AYT/YDT) puan gerekir."
+    key_facts: ["Ön lisans programlarını tercih edebilmek için", "Merkezi yerleştirme yapılan lisans programlarını tercih edebilmek için"]
+    gold_sources:
+      - {file: basvuru_kilavuz06022026.pdf, page: 53}
+      - {file: basvuru_kilavuz06022026.pdf, page: 5}
+    origin: human
+    tags: [vague, llm_seeded]
+    review: accepted
+
+  - id: h018
+    question: "34 yaşından büyük kadınım, tıp için kontenjan var mı"
+    type: factual
+    answerable: true
+    reference_answer: "Hayır. 34 yaş üstü kadınlar kontenjanı başarı sırası şartı aranan Tıp, Diş Hekimliği, Eczacılık, Mühendislik, Mimarlık, Hukuk, Öğretmenlik vb. programlarda yoktur; tıbba genel kontenjandan girmek gerekir."
+    key_facts: ["34 Yaş Üstü Kadınlar", "başarı sıralaması şartı aranan Tıp, Diş Hekimliği, Eczacılık"]
+    gold_sources:
+      - {file: basvuru_kilavuz06022026.pdf, page: 43}
+    origin: human
+    tags: [two_conditions, negative_answer, llm_seeded]
+    review: accepted
+
+  - id: h019
+    question: "tip icin kac net lazim"
+    type: ambiguous
+    answerable: true
+    reference_answer: "Kılavuz net sayısı vermez. Tıp için şart başarı sırasıdır: SAY puan türünde en düşük 50 bininci olmak gerekir."
+    key_facts: ["Tıp programlarına yerleştirme işlemlerinde", "En düşük 50 bininci (50.000)"]
+    gold_sources:
+      - {file: basvuru_kilavuz06022026.pdf, page: 53}
+    origin: human
+    tags: [colloquial, near_miss, llm_seeded]
+    notes: "The guide does not answer 'how many correct answers'; the answer should explain this and point to the ranking requirement."
+    review: accepted
+
+  # ======================= Placement guide (kontenjan kılavuzu) =======================
+  - id: h020
+    question: "Kastamonu mu Gümüşhane mi bilgisayar programcılığı daha düşük puanla alıyor"
+    type: ambiguous
+    answerable: true
+    reference_answer: "Kılavuzdaki 2025-YKS en küçük puanlarına göre Gümüşhane: en düşüğü Torul MYO 253,80265 (Kelkit 255,34; Gümüşhane MYO 275,18). Kastamonu'nun en düşüğü Taşköprü MYO 264,59693 (Çatalzeytin 264,63; Cide 273,42; Merkez MYO 298,10). Not: bunlar geçen yılın puanları, bu yılın taban puanı değil."
+    key_facts: ["253.80265", "264.59693", "2025-YKS"]
+    gold_sources:
+      - {file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf, page: 53}
+      - {file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf, page: 64}
+      - {file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf, page: 65}
+    origin: human
+    tags: [comparison, multi_page, llm_seeded]
+    notes: "Each university has several campuses; a good answer reports the lowest and notes it is 2025 data."
+    review: accepted
+
+  - id: h021
+    question: "kastamonu merkez bilgisayar programciligi kac kisi aliyo"
+    type: table
+    answerable: true
+    reference_answer: "Kastamonu Üniversitesi Meslek Yüksekokulu Bilgisayar Programcılığı (106450253): genel kontenjan 65, okul birincisi 2, 34 yaş üstü kadın 2."
+    key_facts: ["106450253", "65"]
+    gold_sources:
+      - {file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf, page: 65}
+    origin: human
+    tags: [table, llm_seeded]
+    review: accepted
+
+  - id: h022
+    question: "bilgisayar müh taban puanları nasıl"
+    type: ambiguous
+    answerable: true
+    reference_answer: "Üniversiteye göre değişir; kontenjan kılavuzunun Tablo 4'ünde her programın 2025-YKS en küçük puanı ve başarı sırası yazar. Hangi üniversiteyi sorduğunuzu belirtmeniz gerekir."
+    key_facts: ["Bilgisayar Mühendisliği"]
+    gold_sources:
+      - {file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf, page: 145}
+    origin: human
+    tags: [vague, clarification_needed, llm_seeded]
+    notes: "216 pages contain Bilgisayar Mühendisliği; the expected behaviour is to ask which university. The gold page is only a representative example."
+    review: accepted
+
+  # ======================= Other exams (ALES / YDS / YÖK-YKDS) =======================
+  - id: h023
+    question: "ales ucreti ne kadr"
+    type: factual
+    answerable: true
+    reference_answer: "ALES sınav ücreti 1.200 TL; geç başvuru gününde %50 artırımlı."
+    key_facts: ["1.200 TL"]
+    gold_sources:
+      - {file: basvuru-kilavuzu-pijez5-06105839.pdf, page: 2}
+    origin: human
+    tags: [typo, other_exam, llm_seeded]
+    review: accepted
+
+  - id: h024
+    question: "ales sonucu kac yil gecerli"
+    type: factual
+    answerable: true
+    reference_answer: "Açıklandığı tarihten itibaren 5 yıl."
+    key_facts: ["açıklandığı tarihten itibaren 5 yıl süreyle geçerlidir"]
+    gold_sources:
+      - {file: basvuru-kilavuzu-pijez5-06105839.pdf, page: 4}
+    origin: human
+    tags: [other_exam, llm_seeded]
+    review: accepted
+
+  - id: h025
+    question: "doktoraya basvurcam ydsden kac almam lazim"
+    type: factual
+    answerable: true
+    reference_answer: "Doktora ve sanatta yeterlik başvurusu için YDS'den 100 üzerinden en az 55 (senatolar yükseltebilir)."
+    key_facts: ["100 üzerinden en az 55 puan"]
+    gold_sources:
+      - {file: basvuru-kilavuzu-8g5h1l-29160339.pdf, page: 4}
+    origin: human
+    tags: [other_exam, llm_seeded]
+    review: accepted
+
+  - id: h026
+    question: "yok doktora sinavinda da yanlislar dogruyu goturuyo mu"
+    type: factual
+    answerable: true
+    reference_answer: "Hayır. 2026-YÖK-YKDS'de yalnız doğru cevaplar dikkate alınır, yanlışlar puanı düşürmez (YKS'den farklı olarak)."
+    key_facts: ["Değerlendirmede yalnız doğru cevaplar göz önünde bulundurulacak, yanlış cevaplar dikkate alınmayacaktır"]
+    gold_sources:
+      - {file: basvuru-kilavuzu-7oeck0-08135106.pdf, page: 5}
+    origin: human
+    tags: [other_exam, cross_doc_confusion, llm_seeded]
+    notes: "Trap: the YKS rule (four wrong answers cancel one correct one) must not be carried over to this exam."
+    review: accepted
+
+  # ======================= unanswerable =======================
+  - id: h027
+    question: "yks sonuclari ne zaman aciklanacak tam gun"
     type: unanswerable
     answerable: false
     origin: human
-    notes: "near-miss / off-topic: why the documents do not answer it"
+    notes: "near-miss: no YKS result date appears in any of the guides (the placement guide only says 'Temmuz ayı içerisinde', with no exact date)."
+    tags: [dates, llm_seeded]
+    review: accepted
+
+  - id: h028
+    question: "kpss ye hangi puanla basvurulur yks puanim gecerli mi"
+    type: unanswerable
+    answerable: false
+    origin: human
+    notes: "off-topic: KPSS is not in the corpus; the placement guide's KPSS column only shows graduates' scores (near-miss)."
+    tags: [other_exam, llm_seeded]
+    review: accepted
+
+  - id: h029
+    question: "bu sene yks ye kac kisi basvurdu"
+    type: unanswerable
+    answerable: false
+    origin: human
+    notes: "No application count statistics appear in the guides."
+    tags: [statistics, llm_seeded]
+    review: accepted
+
+  - id: h030
+    question: "kyk yurt basvurulari ne zaman basliyo"
+    type: unanswerable
+    answerable: false
+    origin: human
+    notes: "near-miss: the placement guide only redirects to the Kredi ve Yurtlar Genel Müdürlüğü for loans (p12); dormitory application dates are not in the corpus."
+    tags: [off_topic, llm_seeded]
     review: accepted

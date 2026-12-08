@@ -382,3 +382,1903 @@ questions:
     notes: "Off-topic."
 
     
+  # --- Drafted questions from human_template.yaml, reviewed 2026-11-07 ---
+
+  - id: q036
+    question: yks basvurusu ne zaman bitiyo
+    type: factual
+    answerable: true
+    reference_answer: 2026-YKS başvuruları 6 Şubat-2 Mart 2026 arasında; ücret ödemek için son gün 3 Mart
+      2026. Geç başvuru günleri 10-12 Mart 2026.
+    key_facts:
+    - 6 Şubat-2 Mart 2026
+    - Ücret ödeme için son gün, 3 Mart 2026
+    - 10-12 Mart 2026
+    gold_sources:
+    - file: basvuru_kilavuz06022026.pdf
+      page: 2
+    origin: human
+    tags:
+    - lowercase
+    - no_punctuation
+    - dates
+    - llm_seeded
+    notes: 'Draft h001 (human_template.yaml), review: accepted.'
+
+  - id: q037
+    question: basvuru ucreti ne kadar ayt ye de girersem fazla mi oluyo
+    type: factual
+    answerable: true
+    reference_answer: 'Evet. Ücret oturum başına alınır: TYT, AYT ve YDT''nin her biri için 700 TL. TYT+AYT
+      1.400 TL eder.'
+    key_facts:
+    - 700,00 TL
+    - TYT/AYT/YDT Her Biri İçin
+    gold_sources:
+    - file: basvuru_kilavuz06022026.pdf
+      page: 2
+    origin: human
+    tags:
+    - fees
+    - typo
+    - calculation
+    - llm_seeded
+    notes: 'Draft h002 (human_template.yaml), review: accepted.'
+
+  - id: q038
+    question: gec basvuru var mi varsa kac para
+    type: factual
+    answerable: true
+    reference_answer: 'Var: 10-12 Mart 2026. Geç başvuruda sınav ücreti %50 artırımlı ödenir (oturum başına
+      700 TL yerine 1.050 TL).'
+    key_facts:
+    - 10-12 Mart 2026
+    - '%50'
+    gold_sources:
+    - file: basvuru_kilavuz06022026.pdf
+      page: 2
+    origin: human
+    tags:
+    - fees
+    - two_part
+    - llm_seeded
+    notes: 'Draft h003 (human_template.yaml), review: accepted.'
+
+  - id: q039
+    question: 4 yanlis 1 dogruyu goturuyo mu hala
+    type: factual
+    answerable: true
+    reference_answer: Evet. YKS'de ham puan, doğru sayısından yanlış sayısının dörtte biri çıkarılarak bulunur.
+    key_facts:
+    - sayısının dörtte biri çıkarılarak adayın ilgili testten almış olduğu ham puan bulunacaktır
+    gold_sources:
+    - file: basvuru_kilavuz06022026.pdf
+      page: 33
+    origin: human
+    tags:
+    - colloquial
+    - scoring
+    - llm_seeded
+    notes: 'Draft h004 (human_template.yaml), review: accepted.'
+
+  - id: q040
+    question: diploma notum 80 obp kac olur yerlestirmeye ne kadar ekleniyo
+    type: factual
+    answerable: true
+    reference_answer: OBP = diploma notu × 5, yani 80 → 400. Yerleştirme puanına OBP × 0,12 = 48 puan eklenir.
+    key_facts:
+    - diploma notu, 5 ile çarpılarak
+    - 0,12 katsayısı ile çarpılarak sınav puanlarına eklenecek
+    gold_sources:
+    - file: basvuru_kilavuz06022026.pdf
+      page: 36
+    origin: human
+    tags:
+    - calculation
+    - llm_seeded
+    notes: 'Draft h005 (human_template.yaml), review: accepted.'
+
+  - id: q041
+    question: gecen sene bi yere yerlestim kayit olmadim bu sene obp m kiriliyo mu
+    type: factual
+    answerable: true
+    reference_answer: 'Evet. 2025-YKS ile merkezî olarak yerleştirilenlerin (kayıt olsun veya olmasın) 2026''da
+      OBP katsayıları yarıya düşürülür. İstisna: lise son sınıftayken yerleşip mezun olamadığı için kayıt
+      yaptıramayanlar.'
+    key_facts:
+    - kayıt olsun veya olmasın
+    - OBP’ye uygulanacak katsayılar yarıya düşürülecektir
+    gold_sources:
+    - file: basvuru_kilavuz06022026.pdf
+      page: 37
+    origin: human
+    tags:
+    - condition
+    - colloquial
+    - llm_seeded
+    notes: 'Draft h006 (human_template.yaml), review: accepted.'
+
+  - id: q042
+    question: meslek lisesi mezunuyum kendi alanimda bolum yazarsam ek puan aliyomuyum
+    type: factual
+    answerable: true
+    reference_answer: Evet, Tablo 3A/3B.1/3C/3D'deki ilgili programlara yerleşirken OBP × 0,06 kadar ek
+      puan eklenir. 3A ve 3B.1 lisans programları için bu ek puan yalnızca 30.03.2012 ve öncesinde kayıtlı/mezun
+      olanlara uygulanır.
+    key_facts:
+    - OBP’nin 0,06 katsayısı ile çarpımından
+    - 30.03.2012
+    gold_sources:
+    - file: basvuru_kilavuz06022026.pdf
+      page: 36
+    - file: basvuru_kilavuz06022026.pdf
+      page: 37
+    origin: human
+    tags:
+    - condition
+    - typo
+    - llm_seeded
+    notes: 'Draft h007 (human_template.yaml), review: accepted.'
+
+  - id: q043
+    question: sinava kimlik yerine ehliyetle girebilir miyim
+    type: factual
+    answerable: true
+    reference_answer: Hayır. Sürücü belgesi geçerli kimlik sayılmaz; fotoğraflı nüfus cüzdanı, T.C. Kimlik
+      Kartı, süresi geçerli pasaport veya fotoğraflı Geçici Kimlik Belgesi gerekir.
+    key_facts:
+    - Sürücü belgesi
+    - geçerli kimlik belgesi olarak kabul
+    gold_sources:
+    - file: basvuru_kilavuz06022026.pdf
+      page: 21
+    - file: basvuru_kilavuz06022026.pdf
+      page: 22
+    origin: human
+    tags:
+    - exam_day
+    - llm_seeded
+    notes: 'Draft h008 (human_template.yaml), review: accepted.'
+
+  - id: q044
+    question: akilli saat yasak tamam da normal kol saati de mi yasak
+    type: factual
+    answerable: true
+    reference_answer: Evet, her türlü saat yasaktır (akıllı olsun olmasın).
+    key_facts:
+    - her türlü saat
+    gold_sources:
+    - file: basvuru_kilavuz06022026.pdf
+      page: 22
+    origin: human
+    tags:
+    - exam_day
+    - nuance
+    - llm_seeded
+    notes: 'Draft h009 (human_template.yaml), review: accepted.'
+
+  - id: q045
+    question: tyt ile ayt ayni gun mu
+    type: factual
+    answerable: true
+    reference_answer: Hayır. TYT 20 Haziran 2026 Cumartesi 10.15'te; AYT 21 Haziran 2026 Pazar 10.15'te;
+      YDT de 21 Haziran 15.45'te.
+    key_facts:
+    - 20 Haziran 2026 (Cumartesi)
+    - 21 Haziran 2026 (Pazar)
+    gold_sources:
+    - file: basvuru_kilavuz06022026.pdf
+      page: 2
+    origin: human
+    tags:
+    - short
+    - dates
+    - llm_seeded
+    notes: 'Draft h010 (human_template.yaml), review: accepted.'
+
+  - id: q046
+    question: say puani hangi testlerden hesaplaniyo tyt de katiliyo mu
+    type: table
+    answerable: true
+    reference_answer: 'Evet. SAY: TYT %40, AYT Matematik %30, Fizik %10, Kimya %10, Biyoloji %10.'
+    key_facts:
+    - Tablo 1E YKS SAY Puan Türünün Hesaplanmasında Testlerin
+    - Fizik
+    - Biyoloji
+    gold_sources:
+    - file: basvuru_kilavuz06022026.pdf
+      page: 52
+    origin: human
+    tags:
+    - score_type
+    - llm_seeded
+    notes: 'Draft h011 (human_template.yaml), review: accepted.'
+
+  - id: q047
+    question: ydt de ingilizce disinda hangi diller var
+    type: list
+    answerable: true
+    reference_answer: YDT; Almanca, Arapça, Fransızca, İngilizce ve Rusça dillerinde yapılır.
+    key_facts:
+    - YDT, Almanca, Arapça, Fransızca, İngilizce ve Rusça dillerinde yapılacaktır
+    gold_sources:
+    - file: basvuru_kilavuz06022026.pdf
+      page: 21
+    origin: human
+    tags:
+    - list
+    - llm_seeded
+    notes: 'Draft h012 (human_template.yaml), review: accepted.'
+
+  - id: q048
+    question: disleksim var raporlu sinavda ek sure veriliyo mu kac dk
+    type: factual
+    answerable: true
+    reference_answer: Geçerli ESKR/ÇÖZGER'de disleksi (F81) tanısı olanlar ek süreden yararlanabilir; ek
+      süre TYT, AYT ve YDT'de 30'ar dakikadır.
+    key_facts:
+    - gelişimsel disleksi
+    - TYT, AYT ve YDT’de 30’ar dakikadır
+    gold_sources:
+    - file: basvuru_kilavuz06022026.pdf
+      page: 45
+    - file: basvuru_kilavuz06022026.pdf
+      page: 46
+    origin: human
+    tags:
+    - condition
+    - accessibility
+    - llm_seeded
+    notes: 'Draft h013 (human_template.yaml), review: accepted.'
+
+  - id: q049
+    question: almanyada yasiyorum sinava orda girebilir miyim yoksa turkiyeye mi gelcem
+    type: factual
+    answerable: true
+    reference_answer: Almanya'da sınav merkezi yok. Yurt dışından başvuranlar sınava Ankara-Çankaya veya
+      İstanbul-2'de girer (yurt dışındaki tek merkez KKTC-Lefkoşa).
+    key_facts:
+    - sınava Ankara-Çankaya veya İstanbul-2’de gireceklerdir
+    gold_sources:
+    - file: basvuru_kilavuz06022026.pdf
+      page: 19
+    origin: human
+    tags:
+    - abroad
+    - llm_seeded
+    notes: 'Draft h014 (human_template.yaml), review: accepted.'
+
+  - id: q050
+    question: basvurdum ama sinav yerini degistirmek istiyorum olur mu
+    type: factual
+    answerable: true
+    reference_answer: 'Olur: başvuru süresinde (geç başvuru günleri dâhil) veya 17-23 Mart 2026 (23.59''a
+      kadar) arasında AİS''ten kendiniz değiştirebilirsiniz; sonrasında değişiklik yapılmaz.'
+    key_facts:
+    - 17-23 Mart 2026
+    - kendileri güncelleyebileceklerdir
+    gold_sources:
+    - file: basvuru_kilavuz06022026.pdf
+      page: 12
+    origin: human
+    tags:
+    - llm_seeded
+    notes: 'Draft h015 (human_template.yaml), review: accepted.'
+
+  - id: q051
+    question: sinav giris belgesi ne zaman cikiyo nerden alcam
+    type: factual
+    answerable: true
+    reference_answer: Sınav tarihinden yaklaşık 10 gün önce ais.osym.gov.tr'den T.C. kimlik numarası ve
+      şifreyle alınır.
+    key_facts:
+    - sınav tarihinin yaklaşık 10 gün öncesinden başlamak üzere
+    gold_sources:
+    - file: basvuru_kilavuz06022026.pdf
+      page: 21
+    origin: human
+    tags:
+    - two_part
+    - llm_seeded
+    notes: 'Draft h016 (human_template.yaml), review: accepted.'
+
+  - id: q052
+    question: sadece tyt ye girsem nereye girebilirim
+    type: ambiguous
+    answerable: true
+    reference_answer: Yalnız TYT ile ön lisans programlarını tercih edebilirsiniz (ve ÖZYES/özel yetenek
+      ön kaydı). Merkezi yerleştirmeli lisans programları için ilgili puan türünde (AYT/YDT) puan gerekir.
+    key_facts:
+    - Ön lisans programlarını tercih edebilmek için
+    - Merkezi yerleştirme yapılan lisans programlarını tercih edebilmek için
+    gold_sources:
+    - file: basvuru_kilavuz06022026.pdf
+      page: 53
+    - file: basvuru_kilavuz06022026.pdf
+      page: 5
+    origin: human
+    tags:
+    - vague
+    - llm_seeded
+    notes: 'Draft h017 (human_template.yaml), review: accepted.'
+
+  - id: q053
+    question: 34 yaşından büyük kadınım, tıp için kontenjan var mı
+    type: factual
+    answerable: true
+    reference_answer: Hayır. 34 yaş üstü kadınlar kontenjanı başarı sırası şartı aranan Tıp, Diş Hekimliği,
+      Eczacılık, Mühendislik, Mimarlık, Hukuk, Öğretmenlik vb. programlarda yoktur; tıbba genel kontenjandan
+      girmek gerekir.
+    key_facts:
+    - 34 Yaş Üstü Kadınlar
+    - başarı sıralaması şartı aranan Tıp, Diş Hekimliği, Eczacılık
+    gold_sources:
+    - file: basvuru_kilavuz06022026.pdf
+      page: 43
+    origin: human
+    tags:
+    - two_conditions
+    - negative_answer
+    - llm_seeded
+    notes: 'Draft h018 (human_template.yaml), review: accepted.'
+
+  - id: q054
+    question: tip icin kac net lazim
+    type: ambiguous
+    answerable: true
+    reference_answer: 'Kılavuz net sayısı vermez. Tıp için şart başarı sırasıdır: SAY puan türünde en düşük
+      50 bininci olmak gerekir.'
+    key_facts:
+    - Tıp programlarına yerleştirme işlemlerinde
+    - En düşük 50 bininci (50.000)
+    gold_sources:
+    - file: basvuru_kilavuz06022026.pdf
+      page: 53
+    origin: human
+    tags:
+    - colloquial
+    - near_miss
+    - llm_seeded
+    notes: 'The guide does not answer ''how many correct answers''; the answer should explain this and point
+      to the ranking requirement. Draft h019 (human_template.yaml), review: accepted.'
+
+  - id: q055
+    question: Kastamonu mu Gümüşhane mi bilgisayar programcılığı daha düşük puanla alıyor
+    type: ambiguous
+    answerable: true
+    reference_answer: 'Kılavuzdaki 2025-YKS en küçük puanlarına göre Gümüşhane: en düşüğü Torul MYO 253,80265
+      (Kelkit 255,34; Gümüşhane MYO 275,18). Kastamonu''nun en düşüğü Taşköprü MYO 264,59693 (Çatalzeytin
+      264,63; Cide 273,42; Merkez MYO 298,10). Not: bunlar geçen yılın puanları, bu yılın taban puanı değil.'
+    key_facts:
+    - '253.80265'
+    - '264.59693'
+    - 2025-YKS
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 53
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 64
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 65
+    origin: human
+    tags:
+    - comparison
+    - multi_page
+    - llm_seeded
+    notes: 'Each university has several campuses; a good answer reports the lowest and notes it is 2025
+      data. Draft h020 (human_template.yaml), review: accepted.'
+
+  - id: q056
+    question: kastamonu merkez bilgisayar programciligi kac kisi aliyo
+    type: table
+    answerable: true
+    reference_answer: 'Kastamonu Üniversitesi Meslek Yüksekokulu Bilgisayar Programcılığı (106450253): genel
+      kontenjan 65, okul birincisi 2, 34 yaş üstü kadın 2.'
+    key_facts:
+    - '106450253'
+    - '65'
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 65
+    origin: human
+    tags:
+    - table
+    - llm_seeded
+    notes: 'Draft h021 (human_template.yaml), review: accepted.'
+
+  - id: q057
+    question: bilgisayar müh taban puanları nasıl
+    type: ambiguous
+    answerable: true
+    reference_answer: Üniversiteye göre değişir; kontenjan kılavuzunun Tablo 4'ünde her programın 2025-YKS
+      en küçük puanı ve başarı sırası yazar. Hangi üniversiteyi sorduğunuzu belirtmeniz gerekir.
+    key_facts:
+    - Bilgisayar Mühendisliği
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 145
+    origin: human
+    tags:
+    - vague
+    - clarification_needed
+    - llm_seeded
+    notes: '216 pages contain Bilgisayar Mühendisliği; the expected behaviour is to ask which university.
+      The gold page is only a representative example. Draft h022 (human_template.yaml), review: accepted.'
+
+  - id: q058
+    question: ales ucreti ne kadr
+    type: factual
+    answerable: true
+    reference_answer: ALES sınav ücreti 1.200 TL; geç başvuru gününde %50 artırımlı.
+    key_facts:
+    - 1.200 TL
+    gold_sources:
+    - file: basvuru-kilavuzu-pijez5-06105839.pdf
+      page: 2
+    origin: human
+    tags:
+    - typo
+    - other_exam
+    - llm_seeded
+    notes: 'Draft h023 (human_template.yaml), review: accepted.'
+
+  - id: q059
+    question: ales sonucu kac yil gecerli
+    type: factual
+    answerable: true
+    reference_answer: Açıklandığı tarihten itibaren 5 yıl.
+    key_facts:
+    - açıklandığı tarihten itibaren 5 yıl süreyle geçerlidir
+    gold_sources:
+    - file: basvuru-kilavuzu-pijez5-06105839.pdf
+      page: 4
+    origin: human
+    tags:
+    - other_exam
+    - llm_seeded
+    notes: 'Draft h024 (human_template.yaml), review: accepted.'
+
+  - id: q060
+    question: doktoraya basvurcam ydsden kac almam lazim
+    type: factual
+    answerable: true
+    reference_answer: Doktora ve sanatta yeterlik başvurusu için YDS'den 100 üzerinden en az 55 (senatolar
+      yükseltebilir).
+    key_facts:
+    - 100 üzerinden en az 55 puan
+    gold_sources:
+    - file: basvuru-kilavuzu-8g5h1l-29160339.pdf
+      page: 4
+    origin: human
+    tags:
+    - other_exam
+    - llm_seeded
+    notes: 'Draft h025 (human_template.yaml), review: accepted.'
+
+  - id: q061
+    question: yok doktora sinavinda da yanlislar dogruyu goturuyo mu
+    type: factual
+    answerable: true
+    reference_answer: Hayır. 2026-YÖK-YKDS'de yalnız doğru cevaplar dikkate alınır, yanlışlar puanı düşürmez
+      (YKS'den farklı olarak).
+    key_facts:
+    - Değerlendirmede yalnız doğru cevaplar göz önünde bulundurulacak, yanlış cevaplar dikkate alınmayacaktır
+    gold_sources:
+    - file: basvuru-kilavuzu-7oeck0-08135106.pdf
+      page: 5
+    origin: human
+    tags:
+    - other_exam
+    - cross_doc_confusion
+    - llm_seeded
+    notes: 'Trap: the YKS rule (four wrong answers cancel one correct one) must not be carried over to this
+      exam. Draft h026 (human_template.yaml), review: accepted.'
+
+  - id: q062
+    question: yks sonuclari ne zaman aciklanacak tam gun
+    type: unanswerable
+    answerable: false
+    origin: human
+    tags:
+    - dates
+    - llm_seeded
+    notes: 'near-miss: no YKS result date appears in any of the guides (the placement guide only says ''Temmuz
+      ayı içerisinde'', with no exact date). Draft h027 (human_template.yaml), review: accepted.'
+
+  - id: q063
+    question: kpss ye hangi puanla basvurulur yks puanim gecerli mi
+    type: unanswerable
+    answerable: false
+    origin: human
+    tags:
+    - other_exam
+    - llm_seeded
+    notes: 'off-topic: KPSS is not in the corpus; the placement guide''s KPSS column only shows graduates''
+      scores (near-miss). Draft h028 (human_template.yaml), review: accepted.'
+
+  - id: q064
+    question: bu sene yks ye kac kisi basvurdu
+    type: unanswerable
+    answerable: false
+    origin: human
+    tags:
+    - statistics
+    - llm_seeded
+    notes: 'No application count statistics appear in the guides. Draft h029 (human_template.yaml), review:
+      accepted.'
+
+  - id: q065
+    question: kyk yurt basvurulari ne zaman basliyo
+    type: unanswerable
+    answerable: false
+    origin: human
+    tags:
+    - off_topic
+    - llm_seeded
+    notes: 'near-miss: the placement guide only redirects to the Kredi ve Yurtlar Genel Müdürlüğü for loans
+      (p12); dormitory application dates are not in the corpus. Draft h030 (human_template.yaml), review:
+      accepted.'
+
+  # --- Drafted questions from batch1.yaml, reviewed 2026-11-07 ---
+
+  - id: q066
+    question: Ankara Üniversitesi uzaktan öğretim Turizm ve Otel İşletmeciliği önlisans programının kontenjanı
+      kaç kişi?
+    type: table
+    answerable: true
+    reference_answer: Programın genel kontenjanı 100, okul birincisi kontenjanı 3'tür.
+    key_facts:
+    - '100'
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 29
+    origin: drafted
+    tags:
+    - big_guide
+    - programme_table
+    notes: 'Draft d001 (batch1.yaml), review: accepted.'
+
+  - id: q067
+    question: Erzincan Binali Yıldırım Üniversitesi Kemah MYO Çağrı Merkezi Hizmetleri bölümünün geçen yılki
+      taban puanı neydi?
+    type: table
+    answerable: true
+    reference_answer: 2025-YKS'de programa yerleşen en küçük puan 245.11025'tir.
+    key_facts:
+    - '245.11025'
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 48
+    origin: drafted
+    tags:
+    - big_guide
+    - programme_table
+    notes: 'Draft d002 (batch1.yaml), review: accepted.'
+
+  - id: q068
+    question: Fırat Üniversitesi Kovancılar MYO bilgisayar programcılığı 2025'te kaçıncı sıradaki öğrenciye
+      kadar almış?
+    type: table
+    answerable: true
+    reference_answer: 2025-YKS başarı sırası 1375848'dir.
+    key_facts:
+    - '1375848'
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 50
+    origin: drafted
+    tags:
+    - big_guide
+    - programme_table
+    notes: 'Draft d003 (batch1.yaml), review: accepted.'
+
+  - id: q069
+    question: Gümüşhane MYO'daki Bilgisayar Programcılığı programı akredite mi, hangi kuruluştan?
+    type: table
+    answerable: true
+    reference_answer: Evet, programın akreditasyonu MEDEK'tir.
+    key_facts:
+    - MEDEK
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 53
+    origin: drafted
+    tags:
+    - big_guide
+    - programme_table
+    notes: 'Draft d004 (batch1.yaml), review: accepted.'
+
+  - id: q070
+    question: Harran Üniversitesi Viranşehir MYO bilgisayar programcılığına geçen yıl en düşük kaç puanla
+      girilmiş?
+    type: table
+    answerable: true
+    reference_answer: 2025-YKS'de en küçük puan 253.63339'dur.
+    key_facts:
+    - '253.63339'
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 55
+    origin: drafted
+    tags:
+    - big_guide
+    - programme_table
+    notes: 'Draft d005 (batch1.yaml), review: accepted.'
+
+  - id: q071
+    question: Beykent Üniversitesi'nin %50 indirimli Ortopedik Protez ve Ortez programı kaç öğrenci alıyor?
+    type: table
+    answerable: true
+    reference_answer: İstanbul Beykent Üniversitesi Meslek Yüksekokulu Ortopedik Protez ve Ortez (%50 İndirimli)
+      programının genel kontenjanı 37'dir.
+    key_facts:
+    - '37'
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 113
+    origin: drafted
+    tags:
+    - big_guide
+    - programme_table
+    notes: 'Draft d006 (batch1.yaml), review: accepted.'
+
+  - id: q072
+    question: Medipol MYO İç Mekan Tasarımı burslu bölümünün 2025 başarı sırası kaçtı?
+    type: table
+    answerable: true
+    reference_answer: İstanbul Medipol Üniversitesi MYO İç Mekan Tasarımı (Burslu) programının 2025-YKS
+      başarı sırası 443410'dur.
+    key_facts:
+    - '443410'
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 119
+    origin: drafted
+    tags:
+    - big_guide
+    - programme_table
+    notes: 'Draft d007 (batch1.yaml), review: accepted.'
+
+  - id: q073
+    question: İzmir Ekonomi Üniversitesi burslu Çocuk Gelişimi programının taban puanı ne kadar?
+    type: table
+    answerable: true
+    reference_answer: Sağlık Hizmetleri MYO Çocuk Gelişimi (Burslu) programına 2025-YKS'de en küçük 337.83337
+      puanla yerleşilmiştir.
+    key_facts:
+    - '337.83337'
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 128
+    origin: drafted
+    tags:
+    - big_guide
+    - programme_table
+    notes: 'Draft d008 (batch1.yaml), review: accepted.'
+
+  - id: q074
+    question: Girne Üniversitesi Çevre Koruma ve Kontrol burslu programı geçen yıl hangi başarı sırasıyla
+      kapanmış?
+    type: table
+    answerable: true
+    reference_answer: Girne Üniversitesi (KKTC) Teknik Bilimler MYO Çevre Koruma ve Kontrol (Burslu) programının
+      2025-YKS başarı sırası 1370833'tür.
+    key_facts:
+    - '1370833'
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 138
+    origin: drafted
+    tags:
+    - big_guide
+    - programme_table
+    notes: 'Draft d009 (batch1.yaml), review: accepted.'
+
+  - id: q075
+    question: Artvin Çoruh Üniversitesi Gastronomi ve Mutfak Sanatları hangi puan türüyle öğrenci alıyor
+      ve taban puanı kaç?
+    type: table
+    answerable: true
+    reference_answer: Turizm Fakültesi Gastronomi ve Mutfak Sanatları programı SÖZ puan türüyle öğrenci
+      alır; 2025-YKS en küçük puanı 313.69358'dir.
+    key_facts:
+    - SÖZ
+    - '313.69358'
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 169
+    origin: drafted
+    tags:
+    - big_guide
+    - programme_table
+    notes: 'Draft d010 (batch1.yaml), review: accepted.'
+
+  - id: q076
+    question: Burdur Mehmet Akif Ersoy Üniversitesi rehberlik ve psikolojik danışmanlık bölümüne kaç puanla
+      girilebiliyor?
+    type: table
+    answerable: true
+    reference_answer: Eğitim Fakültesi Rehberlik ve Psikolojik Danışmanlık programının 2025-YKS en küçük
+      puanı 339.81654'tür (EA).
+    key_facts:
+    - '339.81654'
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 186
+    origin: drafted
+    tags:
+    - big_guide
+    - programme_table
+    notes: 'Draft d011 (batch1.yaml), review: accepted.'
+
+  - id: q077
+    question: Çanakkale Onsekiz Mart'ta okul öncesi öğretmenliği için kaçıncı olmak gerekiyor?
+    type: table
+    answerable: true
+    reference_answer: Eğitim Fakültesi Okul Öncesi Öğretmenliği programının 2025-YKS başarı sırası 15174'tür.
+    key_facts:
+    - '15174'
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 190
+    origin: drafted
+    tags:
+    - big_guide
+    - programme_table
+    notes: 'Draft d012 (batch1.yaml), review: accepted.'
+
+  - id: q078
+    question: İskenderun Teknik Üniversitesi Uluslararası Ticaret ve İşletmecilik taban puanı?
+    type: table
+    answerable: true
+    reference_answer: İşletme ve Yönetim Bilimleri Fakültesi Uluslararası Ticaret ve İşletmecilik programının
+      2025-YKS en küçük puanı 263.60923'tür.
+    key_facts:
+    - '263.60923'
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 230
+    origin: drafted
+    tags:
+    - big_guide
+    - programme_table
+    notes: 'Draft d013 (batch1.yaml), review: accepted.'
+
+  - id: q079
+    question: Kahramanmaraş Sütçü İmam Üniversitesi Bahçe Bitkileri bölümünün başarı sıralaması kaç?
+    type: table
+    answerable: true
+    reference_answer: Ziraat Fakültesi Bahçe Bitkileri programının 2025-YKS başarı sırası 560859'dur.
+    key_facts:
+    - '560859'
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 250
+    origin: drafted
+    tags:
+    - big_guide
+    - programme_table
+    notes: 'Draft d014 (batch1.yaml), review: accepted.'
+
+  - id: q080
+    question: KTÜ Yönetim Bilişim Sistemleri'ne girmek için geçen yıl kaç puan gerekiyordu?
+    type: table
+    answerable: true
+    reference_answer: Karadeniz Teknik Üniversitesi İİBF Yönetim Bilişim Sistemleri programının 2025-YKS
+      en küçük puanı 367.21717'dir.
+    key_facts:
+    - '367.21717'
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 252
+    origin: drafted
+    tags:
+    - big_guide
+    - programme_table
+    notes: 'Draft d015 (batch1.yaml), review: accepted.'
+
+  - id: q081
+    question: Kastamonu Üniversitesi Finans ve Bankacılık kaç kişilik ve taban puanı ne?
+    type: table
+    answerable: true
+    reference_answer: İİBF Finans ve Bankacılık programının genel kontenjanı 50, 2025-YKS en küçük puanı
+      250.00568'dir.
+    key_facts:
+    - '50'
+    - '250.00568'
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 255
+    origin: drafted
+    tags:
+    - big_guide
+    - programme_table
+    notes: 'Draft d016 (batch1.yaml), review: accepted.'
+
+  - id: q082
+    question: Şırnak Üniversitesi iktisat bölümünün en düşük puanı kaçtı?
+    type: table
+    answerable: true
+    reference_answer: İİBF İktisat programının 2025-YKS en küçük puanı 208.73806'dır.
+    key_facts:
+    - '208.73806'
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 308
+    origin: drafted
+    tags:
+    - big_guide
+    - programme_table
+    notes: 'Draft d017 (batch1.yaml), review: accepted.'
+
+  - id: q083
+    question: Tokat Gaziosmanpaşa Erbaa Sağlık Bilimleri Fakültesi hemşireliğin başarı sırası?
+    type: table
+    answerable: true
+    reference_answer: Erbaa Sağlık Bilimleri Fakültesi Hemşirelik programının 2025-YKS başarı sırası 178707'dir.
+    key_facts:
+    - '178707'
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 311
+    origin: drafted
+    tags:
+    - big_guide
+    - programme_table
+    notes: 'Draft d018 (batch1.yaml), review: accepted.'
+
+  - id: q084
+    question: Işık Üniversitesi %50 indirimli Görsel İletişim Tasarımı programı hangi puan türüyle ve kaç
+      kişi alıyor?
+    type: table
+    answerable: true
+    reference_answer: Sanat, Tasarım ve Mimarlık Fakültesi Görsel İletişim Tasarımı (%50 İndirimli) programı
+      SÖZ puan türüyle 18 öğrenci alır.
+    key_facts:
+    - SÖZ
+    - '18'
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 376
+    origin: drafted
+    tags:
+    - big_guide
+    - programme_table
+    notes: 'Draft d019 (batch1.yaml), review: accepted.'
+
+  - id: q085
+    question: Koç Üniversitesi İngilizce elektrik-elektronik mühendisliği yüzde elli indirimli programın
+      taban puanı ve akreditasyonu nedir?
+    type: table
+    answerable: true
+    reference_answer: Mühendislik Fakültesi Elektrik-Elektronik Mühendisliği (İngilizce) (%50 İndirimli)
+      programının 2025-YKS en küçük puanı 480.19262'dir ve programın MÜDEK akreditasyonu vardır.
+    key_facts:
+    - '480.19262'
+    - MÜDEK
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 457
+    origin: drafted
+    tags:
+    - big_guide
+    - programme_table
+    notes: 'Draft d020 (batch1.yaml), review: accepted.'
+
+  - id: q086
+    question: Yaşar Üniversitesi ücretli İngilizce psikolojinin 2025 başarı sırası kaç?
+    type: table
+    answerable: true
+    reference_answer: İnsan ve Toplum Bilimleri Fakültesi Psikoloji (İngilizce) (Ücretli) programının 2025-YKS
+      başarı sırası 1254055'tir.
+    key_facts:
+    - '1254055'
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 487
+    origin: drafted
+    tags:
+    - big_guide
+    - programme_table
+    notes: 'Draft d021 (batch1.yaml), review: accepted.'
+
+  - id: q087
+    question: Anadolu Üniversitesi Engelliler Entegre Yüksekokulu Grafik Sanatlar KKTC uyruklu kontenjanının
+      program kodu ne?
+    type: table
+    answerable: true
+    reference_answer: Grafik Sanatlar (KKTC Uyruklu) programının kodu 101090601'dir; kontenjanı 1'dir.
+    key_facts:
+    - '101090601'
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 571
+    origin: drafted
+    tags:
+    - big_guide
+    - programme_table
+    notes: 'Tablo 5 (programmes admitting by special talent exam). Draft d022 (batch1.yaml), review: accepted.'
+
+  - id: q088
+    question: Milli sporcuyum. Doğuş Üniversitesi Mahkeme Büro Hizmetleri burslu programı için benimle ilgili
+      bir açıklama var mı?
+    type: table
+    answerable: true
+    reference_answer: 'Programın koşulları arasında Bk. 18 yer alır: milli sporcu adayların Gençlik ve Spor
+      Bakanlığı ile üniversiteler arasında imzalanan mutabakat metniyle ilgili kılavuzdaki duyuruyu incelemesi
+      ve ilgili yükseköğretim kurumundan bilgi alması önerilir.'
+    key_facts:
+    - Gençlik ve Spor Bakanlığı
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 105
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 549
+    origin: drafted
+    tags:
+    - big_guide
+    - programme_table
+    - multi_hop
+    notes: 'Draft d023 (batch1.yaml), review: accepted.'
+
+  - id: q089
+    question: İstinye Üniversitesi bilgisayar programcılığı burslu bölümünde burs ücretin ne kadarını karşılıyor?
+    type: table
+    answerable: true
+    reference_answer: Programın Bk. 21 koşuluna göre 'Burslu' statüsü zorunlu hazırlık sınıfı dahil öğrenim
+      ücretinin tamamını kapsar.
+    key_facts:
+    - öğrenim ücretinin tamamını
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 127
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 550
+    origin: drafted
+    tags:
+    - big_guide
+    - programme_table
+    - multi_hop
+    notes: 'Draft d024 (batch1.yaml), review: accepted.'
+
+  - id: q090
+    question: Kilis 7 Aralık Üniversitesi fen bilgisi öğretmenliğini tercih etmek için bir başarı sırası
+      şartı var mı?
+    type: table
+    answerable: true
+    reference_answer: Evet. Programın Bk. 150 koşuluna göre öğretmenlik programlarına, yerleştirme puan
+      türünde başarı sırası 300 bininci olan adayın puanının altında puana sahip adaylar yerleştirilmez
+      (ek puansız yerleştirme puanının başarı sırası dikkate alınır).
+    key_facts:
+    - 300 bininci
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 260
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 545
+    origin: drafted
+    tags:
+    - big_guide
+    - programme_table
+    - multi_hop
+    notes: 'Draft d025 (batch1.yaml), review: accepted.'
+
+  - id: q091
+    question: Başka bir üniversitede lisans okuyorum. Manisa Celal Bayar Yapay Zeka ve Makine Öğrenmesi
+      bölümünü tercih edebilir miyim?
+    type: table
+    answerable: true
+    reference_answer: Hayır. Programın Bk. 320 koşuluna göre yükseköğretim kurumlarında örgün önlisans veya
+      lisans programında kayıtlı olanlar bu programı tercih edemez.
+    key_facts:
+    - örgün önlisans veya lisans programında kayıtlı olanlar
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 265
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 546
+    origin: drafted
+    tags:
+    - big_guide
+    - programme_table
+    - multi_hop
+    notes: 'Draft d026 (batch1.yaml), review: accepted.'
+
+  - id: q092
+    question: Tokat Gaziosmanpaşa ilköğretim matematik öğretmenliğinde MEB bursu var mı, nasıl alınıyor?
+    type: table
+    answerable: true
+    reference_answer: Evet. Programda MEB sütununda 1 kişi gösterilmiştir. Bk. 151'e göre programı ilk 5
+      tercihinde gösterip yerleşen adaylardan MEB sütununda belirtilen sayıda kişiye Milli Eğitim Bakanlığınca
+      burslu statüde destek sağlanır (ek yerleştirmede geçerli değildir).
+    key_facts:
+    - ilk 5 tercihinde
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 311
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 552
+    origin: drafted
+    tags:
+    - big_guide
+    - programme_table
+    - multi_hop
+    notes: 'Draft d027 (batch1.yaml), review: accepted.'
+
+  - id: q093
+    question: Meslek lisesi mezunuyum, Yozgat Bozok okul öncesi öğretmenliğini yazmadan önce neye dikkat
+      etmeliyim?
+    type: table
+    answerable: true
+    reference_answer: Programın Bk. 1 koşuluna göre meslek okulu çıkışlı adayların bu programla ilgili tercihlerini
+      belirlemeden önce Tablo-6'yı dikkatle incelemeleri gerekir (ek puan durumu).
+    key_facts:
+    - Tablo-6
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 323
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 544
+    origin: drafted
+    tags:
+    - big_guide
+    - programme_table
+    - multi_hop
+    notes: 'Draft d028 (batch1.yaml), review: accepted.'
+
+  - id: q094
+    question: Medipol İç Mimarlık ve Çevre Tasarımı ücretli programının ücretini kılavuzda nerede bulurum?
+    type: table
+    answerable: true
+    reference_answer: Programın Bk. 64 koşuluna göre vakıf/KKTC üniversitelerinde eğitim ücrete tabidir
+      ve 2026-2027 öğrenim ücretleri kılavuzun sonunda tablo halinde yer alır.
+    key_facts:
+    - kılavuzun sonunda tablo halinde
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 417
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 551
+    origin: drafted
+    tags:
+    - big_guide
+    - programme_table
+    - multi_hop
+    notes: 'Draft d029 (batch1.yaml), review: accepted.'
+
+  - id: q095
+    question: Yeditepe'nin UNCW ile ortak İngilizce işletme programında hazırlığı iki yılda geçemezsem ne
+      olur?
+    type: table
+    answerable: true
+    reference_answer: Programın Bk. 22 koşuluna göre yabancı dil hazırlık sınıfını iki yıl içinde başarıyla
+      tamamlayamayan öğrencinin programdan ilişiği kesilir.
+    key_facts:
+    - programdan ilişiği kesilir
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 492
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 550
+    origin: drafted
+    tags:
+    - big_guide
+    - programme_table
+    - multi_hop
+    notes: 'Draft d030 (batch1.yaml), review: accepted.'
+
+  # --- Drafted questions from batch2.yaml, reviewed 2026-11-07 ---
+
+  - id: q096
+    question: Beykent Üniversitesi tıp fakültesinin yıllık ücreti ne kadar?
+    type: table
+    answerable: true
+    reference_answer: İstanbul Beykent Üniversitesi Tıp (lisans) programının 2026-2027 öğrenim ücreti 3.592.157,00
+      TL'dir.
+    key_facts:
+    - 3.592.157,00
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 727
+    origin: drafted
+    tags:
+    - big_guide
+    - fee_table
+    notes: 'Fee table without grid lines; check in the PDF that the amount belongs to Tıp. Draft d031 (batch2.yaml),
+      review: accepted.'
+
+  - id: q097
+    question: İstanbul Bilgi Üniversitesi hukuk fakültesi ücreti kaç TL?
+    type: table
+    answerable: true
+    reference_answer: İstanbul Bilgi Üniversitesi Hukuk Fakültesi'nin öğrenim ücreti 2.092.500,00 TL'dir.
+    key_facts:
+    - 2.092.500,00
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 727
+    origin: drafted
+    tags:
+    - big_guide
+    - fee_table
+    notes: 'Fee table without grid lines; check the pairing in the PDF. Draft d032 (batch2.yaml), review:
+      accepted.'
+
+  - id: q098
+    question: Nişantaşı Üniversitesi pilotaj okursam öğrenim ücretinin dışında ek bir ücret ödeyecek miyim?
+    type: table
+    answerable: true
+    reference_answer: Evet. İstanbul Nişantaşı Üniversitesi Pilotaj programının öğrenim ücreti 1.408.000,00
+      TL'dir; pilotaj öğrencileri ayrıca Uçuş Okulu ücreti olarak 81.000,00 EURO + KDV öder. Burslu öğrencilerin
+      uçuş okulu ücreti üniversite tarafından karşılanır.
+    key_facts:
+    - 81.000,00 EURO
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 738
+    origin: drafted
+    tags:
+    - big_guide
+    - fee_table
+    notes: 'Draft d033 (batch2.yaml), review: accepted.'
+
+  - id: q099
+    question: Lefke Avrupa Üniversitesi'nde öğrenim ücretine ek olarak ödenen bir fon var mı?
+    type: table
+    answerable: true
+    reference_answer: Evet. Öğrenim ücretlerine, burs ve indirimlerden bağımsız olarak dönemlik 35,000.00
+      TL Öğrenci Etkinlikleri/Hizmetleri Fonu eklenir; sonraki yıllardaki ücret artışı KKTC-TÜFE artışıyla
+      sınırlıdır.
+    key_facts:
+    - 35,000.00
+    - Öğrenci Etkinlikleri/Hizmetleri Fonu
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 766
+    origin: drafted
+    tags:
+    - big_guide
+    - fee_table
+    notes: 'Draft d034 (batch2.yaml), review: accepted.'
+
+  - id: q100
+    question: Doğuş Üniversitesi yazılım mühendisliğinin ücreti ne kadar?
+    type: table
+    answerable: true
+    reference_answer: Doğuş Üniversitesi Yazılım Mühendisliği (lisans) programının öğrenim ücreti 1.224.314,00
+      TL'dir.
+    key_facts:
+    - 1.224.314,00
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 716
+    origin: drafted
+    tags:
+    - big_guide
+    - fee_table
+    notes: 'Fee table without grid lines; check the pairing in the PDF. Draft d035 (batch2.yaml), review:
+      accepted.'
+
+  - id: q101
+    question: Tercih formundaki bütün tercih yerlerini doldurmak zorunda mıyım?
+    type: factual
+    answerable: true
+    reference_answer: Hayır, tercih alanlarının tamamının doldurulması zorunlu değildir. Örneğin yalnızca
+      dört programda okumak isteyen bir aday sadece bu dört programı yazabilir.
+    key_facts:
+    - zorunlu değildir
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 5
+    origin: drafted
+    tags:
+    - big_guide
+    notes: 'Draft d036 (batch2.yaml), review: accepted.'
+
+  - id: q102
+    question: Gazi çocuğuyum, yerleştirmede hangi kontenjanlar dikkate alınıyor?
+    type: factual
+    answerable: true
+    reference_answer: Şehit ve gazi eş ve çocukları ile gazi olan adaylar, genel kontenjan (öncelikle) ve
+      kendileri için ayrılan burslu öğrenci kontenjanı göz önünde tutularak puanlarının yeterli olduğu en
+      üst tercihlerine yerleştirilir. Bu kontenjanlar sınırlıdır.
+    key_facts:
+    - genel kontenjan (öncelikle)
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 8
+    origin: drafted
+    tags:
+    - big_guide
+    notes: 'Draft d037 (batch2.yaml), review: accepted.'
+
+  - id: q103
+    question: ASBÜ'nün KKTC kampüsünde yıllık ücret ve kayıt ücreti ne kadar?
+    type: factual
+    answerable: true
+    reference_answer: ASBÜ-KKTC (Lefkoşa) 2026-2027 yıllık öğrenim ücreti Hukuk için 300.000 TL, diğer lisans/önlisans
+      programları için 250.000 TL'dir; TC ve KKTC öğrencileri için kayıt ücreti 39.000 TL olup her güz döneminde
+      ödenir.
+    key_facts:
+    - 300.000 TL
+    - 250.000 TL
+    - 39.000 TL
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 550
+    origin: drafted
+    tags:
+    - big_guide
+    notes: 'Draft d038 (batch2.yaml), review: accepted.'
+
+  - id: q104
+    question: İTÜ'nün Binghamton ile ortak programında hangi yıllar Amerika'da okunuyor?
+    type: factual
+    answerable: true
+    reference_answer: Program 4 yıllıktır; öğrenciler 1. ve 3. yılları İTÜ'de, 2. ve 4. yılları Binghamton
+      University'de okur.
+    key_facts:
+    - 2. ve 4. yılları Binghamton
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 551
+    origin: drafted
+    tags:
+    - big_guide
+    notes: 'Draft d039 (batch2.yaml), review: accepted.'
+
+  - id: q105
+    question: İstanbul Üniversitesi'nin Hamburg ile çift diplomalı hukuk programı için hangi seviyede Almanca
+      gerekiyor?
+    type: factual
+    answerable: true
+    reference_answer: Adayların C1 seviyesinde Almanca bildiklerini Goethe Zertifikat C1, Hamburg Üniversitesince
+      kabul edilen eşdeğer bir belge veya YDS (en az 80) ile belgelemesi gerekir; ilk iki yıl Hamburg'da
+      Almanca eğitim verilir.
+    key_facts:
+    - C1
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 556
+    origin: drafted
+    tags:
+    - big_guide
+    notes: 'Draft d040 (batch2.yaml), review: accepted.'
+
+  - id: q106
+    question: HKMO bursu ayda ne kadar ve yılın kaç ayı ödeniyor?
+    type: factual
+    answerable: true
+    reference_answer: HKMO'nun 2026-2027 için verdiği net burs aylık 25.000 TL'dir ve her eğitim-öğretim
+      yılında 9 ay ödenir.
+    key_facts:
+    - 25.000 TL
+    - 9 (Dokuz) ay
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 563
+    origin: drafted
+    tags:
+    - big_guide
+    notes: 'Draft d041 (batch2.yaml), review: accepted.'
+
+  - id: q107
+    question: İTÜ moda tasarımı FIT programında özel yetenek puanı kaç olanlar sıralamaya giriyor?
+    type: factual
+    answerable: true
+    reference_answer: ÖSYP (özel yetenek sınav puanı) 65 ve üzeri olan adaylar sıralamaya dahil edilir.
+    key_facts:
+    - 65 ve üzeri
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 600
+    origin: drafted
+    tags:
+    - big_guide
+    notes: 'Draft d042 (batch2.yaml), review: accepted.'
+
+  - id: q108
+    question: Abdullah Gül Üniversitesi'nin internet sitesi ne?
+    type: factual
+    answerable: true
+    reference_answer: Abdullah Gül Üniversitesi'nin internet adresi http://www.agu.edu.tr'dir.
+    key_facts:
+    - www.agu.edu.tr
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 772
+    origin: drafted
+    tags:
+    - big_guide
+    notes: 'Draft d043 (batch2.yaml), review: accepted.'
+
+  - id: q109
+    question: YÖK-YKDS sınavında binaya en geç saat kaçta girebilirim?
+    type: factual
+    answerable: true
+    reference_answer: Adaylar sınav günü saat 13.30'dan sonra sınav binalarına alınmaz; kimlik ve güvenlik
+      kontrolleri için sınavın başlamasından en az 1 saat önce binanın kapısında olmaları zorunludur.
+    key_facts:
+    - '13.30'
+    gold_sources:
+    - file: basvuru-kilavuzu-7oeck0-08135106.pdf
+      page: 13
+    origin: drafted
+    notes: 'Draft d044 (batch2.yaml), review: accepted.'
+
+  - id: q110
+    question: YDS/2'ye geç başvuru gününde başvurursam ücreti bankadan yatırabilir miyim, ücret aynı mı?
+    type: factual
+    answerable: true
+    reference_answer: Hayır. Geç başvuru gününde sınav ücreti %50 artırımlı olarak ve aynı gün ÖSYM'nin
+      internet sayfasındaki "ÖDEMELER" alanından kredi kartı/banka kartı ile ödenir; bankalardan ödeme yapılmamalıdır.
+    key_facts:
+    - '%50 artırımlı'
+    - bankalardan ücret ödemesi yapılmamalıdır
+    gold_sources:
+    - file: basvuru-kilavuzu-8g5h1l-29160339.pdf
+      page: 15
+    origin: drafted
+    notes: 'Draft d045 (batch2.yaml), review: accepted.'
+
+  - id: q111
+    question: 19 yaşındayım ve elimde ÇÖZGER raporu var. YDS'de engelli başvurusu için bu rapor geçer mi?
+    type: factual
+    answerable: true
+    reference_answer: 'Genellikle hayır: ÇÖZGER sadece 18 yaş altı bireyler için geçerlidir. Ancak başvuru
+      tarihinden en fazla 3 ay önce 18 yaşını dolduran ve bu sürede ESKR alamayan kişilerin ÇÖZGER''i geçerli
+      sayılır.'
+    key_facts:
+    - sadece 18 yaş altı bireyler için geçerlidir
+    gold_sources:
+    - file: basvuru-kilavuzu-8g5h1l-29160339.pdf
+      page: 25
+    origin: drafted
+    notes: 'Draft d046 (batch2.yaml), review: accepted.'
+
+  - id: q112
+    question: ALES başvurusunu başvuru merkezinde benim yerime kardeşim yapabilir mi?
+    type: factual
+    answerable: true
+    reference_answer: Hayır. Başvuru merkezinden yapılan başvurularda adayın şahsen gitmesi zorunludur;
+      adayın kendisi dışında başvuru yapılamaz.
+    key_facts:
+    - şahsen gitmesi zorunludur
+    gold_sources:
+    - file: basvuru-kilavuzu-pijez5-06105839.pdf
+      page: 14
+    origin: drafted
+    notes: 'Draft d047 (batch2.yaml), review: accepted.'
+
+  - id: q113
+    question: ALES başvurusunda ekrana gelen mezuniyet bilgim yanlış, başvuru merkezinde düzelttirebilir
+      miyim?
+    type: factual
+    answerable: true
+    reference_answer: YÖKSİS'ten gelen eğitim bilgileri başvuru merkezlerinde değiştirilemez; adayın başvuru
+      süresi içinde kendi üniversitesine başvurarak bilgilerini düzelttirmesi gerekir.
+    key_facts:
+    - kendi üniversitelerine başvurarak
+    gold_sources:
+    - file: basvuru-kilavuzu-pijez5-06105839.pdf
+      page: 15
+    origin: drafted
+    notes: 'Draft d048 (batch2.yaml), review: accepted.'
+
+  - id: q114
+    question: Kolum alçıda, ALES'e bu şekilde girebilir miyim?
+    type: factual
+    answerable: true
+    reference_answer: Evet. Başvurudan sonra sağlık sorunu oluşan ve yardıma ihtiyaç duymayan adaylar, sınav
+      binası girişinde güvenlik görevlilerince elle ve/veya dedektörle kontrol edilmek kaydıyla alçı, atel,
+      bandaj gibi malzemelerle sınava girebilir.
+    key_facts:
+    - alçı
+    - dedektörle
+    gold_sources:
+    - file: basvuru-kilavuzu-pijez5-06105839.pdf
+      page: 28
+    origin: drafted
+    notes: 'Draft d049 (batch2.yaml), review: accepted.'
+
+  - id: q115
+    question: ÖSYM'ye imzasız dilekçe gönderirsem işleme alınır mı?
+    type: factual
+    answerable: true
+    reference_answer: Hayır. Bilgilerinde eksiklik ya da hata bulunan dilekçeler ile imzasız dilekçeler
+      işleme konulmaz.
+    key_facts:
+    - imzasız dilekçeler işleme konulmayacaktır
+    gold_sources:
+    - file: basvuru-kilavuzu-pijez5-06105839.pdf
+      page: 37
+    origin: drafted
+    notes: 'Draft d050 (batch2.yaml), review: accepted.'
+
+  - id: q116
+    question: YKS'de Bodrum sınav merkezinin kodu kaç?
+    type: table
+    answerable: true
+    reference_answer: Muğla - Bodrum sınav merkezinin kodu 483'tür.
+    key_facts:
+    - '483'
+    gold_sources:
+    - file: basvuru_kilavuz06022026.pdf
+      page: 16
+    origin: drafted
+    notes: 'Draft d051 (batch2.yaml), review: accepted.'
+
+  - id: q117
+    question: YKS'de soru kitapçığının bir sayfası eksik çıkarsa ne olur?
+    type: factual
+    answerable: true
+    reference_answer: Sınav sonunda toplanan kitapçıklar ÖSYM'de incelenir; soru kitapçığının bir sayfası
+      bile eksik çıkan adayın sınavı geçersiz sayılır.
+    key_facts:
+    - bir sayfası bile eksik
+    gold_sources:
+    - file: basvuru_kilavuz06022026.pdf
+      page: 31
+    origin: drafted
+    notes: 'Draft d052 (batch2.yaml), review: accepted.'
+
+  - id: q118
+    question: Diplomamda not yazmıyor, sadece derecem 'iyi'. YKS başvurusunda diploma notu olarak ne yazmalıyım?
+    type: factual
+    answerable: true
+    reference_answer: Not sistemi olarak '10'lu' işaretlenir ve derecesi 'iyi' olanlar diploma notu olarak
+      7,00 yazar (orta 5,50; pekiyi 8,50).
+    key_facts:
+    - 7,00
+    gold_sources:
+    - file: basvuru_kilavuz06022026.pdf
+      page: 43
+    origin: drafted
+    notes: 'Draft d053 (batch2.yaml), review: accepted.'
+
+  - id: q119
+    question: 1993 doğumlu bir kadınım. 34 yaş üstü kadın kontenjanından yararlanabilir miyim?
+    type: factual
+    answerable: true
+    reference_answer: Hayır. Bu kontenjan 1 Ocak 2026 itibarıyla 34 yaşını tamamlamış, yani 1 Ocak 1992
+      ve öncesi doğumlu kadınlar içindir.
+    key_facts:
+    - 1 Ocak 1992
+    gold_sources:
+    - file: basvuru_kilavuz06022026.pdf
+      page: 43
+    origin: drafted
+    notes: 'Draft d054 (batch2.yaml), review: accepted.'
+
+  - id: q120
+    question: Diş hekimliğini tercih etmek için en düşük başarı sırası kaç olmalı?
+    type: table
+    answerable: true
+    reference_answer: Diş hekimliği programlarına yerleştirmede SAY puan türünde en düşük 80 bininci (80.000)
+      başarı sırası şartı vardır.
+    key_facts:
+    - 80 bininci
+    gold_sources:
+    - file: basvuru_kilavuz06022026.pdf
+      page: 53
+    origin: drafted
+    notes: 'Draft d055 (batch2.yaml), review: accepted.'
+
+  - id: q121
+    question: Resim-iş öğretmenliğine özel yetenek sınavıyla başvurmak için TYT sıralaması şartı var mı?
+    type: factual
+    answerable: true
+    reference_answer: Evet. Özel yetenek sınavıyla öğrenci alan öğretmenlik programlarına başvurmak için
+      Y-TYT'de en düşük 800.000'inci başarı sırasına sahip olmak gerekir (ek puansız yerleştirme puanının
+      başarı sırası).
+    key_facts:
+    - '800.000'
+    gold_sources:
+    - file: basvuru_kilavuz06022026.pdf
+      page: 123
+    - file: basvuru_kilavuz06022026.pdf
+      page: 53
+    origin: drafted
+    notes: 'Draft d056 (batch2.yaml), review: accepted.'
+
+  - id: q122
+    question: Örgün lisans öğrencisiyim. Sınava girmeden Anadolu Üniversitesi açıköğretimde ikinci bir bölüme
+      kaydolabilir miyim?
+    type: factual
+    answerable: true
+    reference_answer: Evet. Lisans programına kayıtlı olanlar, kayıtlı oldukları alanda olmamak koşuluyla,
+      sınava girmeden ve örgün kayıtlarını sildirmeden doğrudan Anadolu Üniversitesine başvurarak Açıköğretim
+      Fakültesinin ön lisans/lisans programlarından birine kayıt yaptırabilir.
+    key_facts:
+    - sınava girmeden
+    gold_sources:
+    - file: basvuru_kilavuz06022026.pdf
+      page: 142
+    origin: drafted
+    notes: 'Draft d057 (batch2.yaml), review: accepted.'
+
+  - id: q123
+    question: Meslek lisesinde hasta ve yaşlı hizmetleri alanından mezunum, fizyoterapi önlisansına ek puanla
+      yerleşebilir miyim?
+    type: table
+    answerable: true
+    reference_answer: Evet. Tablo 3C'ye göre Hasta ve Yaşlı Hizmetleri alanı (AKod 6023, alanı ve tüm dalları)
+      mezunları Fizyoterapi ön lisans programına ek puanla yerleşebilir.
+    key_facts:
+    - '6023'
+    - Fizyoterapi
+    gold_sources:
+    - file: basvuru_kilavuz06022026.pdf
+      page: 86
+    origin: drafted
+    notes: 'Draft d058 (batch2.yaml), review: accepted.'
+
+  - id: q124
+    question: Veteriner sağlık dalından mezunum, hangi önlisans programlarına ek puanla girebilirim?
+    type: list
+    answerable: true
+    reference_answer: Tablo 3C'ye göre Veteriner Sağlık dalı mezunları Et ve Ürünleri Teknolojisi, Laborant
+      ve Veteriner Sağlık ile Patoloji Laboratuvar Teknikleri ön lisans programlarına ek puanla yerleşebilir.
+    key_facts:
+    - Et ve Ürünleri Teknolojisi
+    - Laborant ve Veteriner Sağlık
+    - Patoloji Laboratuvar Teknikleri
+    gold_sources:
+    - file: basvuru_kilavuz06022026.pdf
+      page: 87
+    origin: drafted
+    notes: 'Draft d059 (batch2.yaml), review: accepted.'
+
+  - id: q125
+    question: Engelliler Entegre Yüksekokulundaki Yapı Ressamlığı programını kimler tercih edebilir?
+    type: table
+    answerable: true
+    reference_answer: Bu programı 2026-YKS'ye işitme engelli olarak başvuran ve her iki kulakta sensorineural
+      işitme kaybı ile iyi işiten kulakta en az 50 desibel işitme kaybı olduğunu gösteren Sağlık Kurulu
+      Raporu ve safton odyogramı bulunan adaylar tercih edebilir.
+    key_facts:
+    - en az 50 desibel
+    gold_sources:
+    - file: basvuru_kilavuz06022026.pdf
+      page: 115
+    origin: drafted
+    notes: 'Draft d060 (batch2.yaml), review: accepted.'
+
+  - id: q126
+    question: Rus Dili ve Edebiyatı hangi puan türüyle öğrenci alıyor?
+    type: table
+    answerable: true
+    reference_answer: Rus Dili ve Edebiyatı 4 yıllık bir lisans programıdır ve DİL puan türüyle öğrenci
+      alır.
+    key_facts:
+    - DİL
+    gold_sources:
+    - file: basvuru_kilavuz06022026.pdf
+      page: 119
+    origin: drafted
+    notes: 'Draft d061 (batch2.yaml), review: accepted.'
+
+  - id: q127
+    question: Hatay Reyhanlı sınav koordinatörlüğünün adresi nedir?
+    type: table
+    answerable: true
+    reference_answer: Hatay/Reyhanlı Sınav Koordinatörlüğü'nün adresi Yenişehir Mah. 120. Sok. No:8'dir.
+    key_facts:
+    - YENİŞEHİR MAH.120.SOK. NO:8
+    gold_sources:
+    - file: bm_yk26d06022026.pdf
+      page: 34
+    origin: drafted
+    notes: 'Draft d062 (batch2.yaml), review: accepted.'
+
+  - id: q128
+    question: Manisa Salihli'deki ÖSYM sınav koordinatörlüğü nerede?
+    type: table
+    answerable: true
+    reference_answer: Manisa/Salihli Sınav Koordinatörlüğü, Manisa Celal Bayar Üniversitesi Salihli MYO'da
+      (Sarıpınar Mah. 1079 Sk. No:169/1, MCBÜ Salihli Beş Eylül Kampüsü) bulunmaktadır.
+    key_facts:
+    - SALİHLİ MYO
+    gold_sources:
+    - file: bm_yk26d06022026.pdf
+      page: 55
+    origin: drafted
+    notes: 'Draft d063 (batch2.yaml), review: accepted.'
+
+  - id: q129
+    question: Osmaniye'de ÖSYM'nin merkez sınav koordinatörlüğü hangi binada?
+    type: table
+    answerable: true
+    reference_answer: Osmaniye/Merkez Sınav Koordinatörlüğü, Osmaniye Korkut Ata Üniversitesi Karacaoğlan
+      Yerleşkesi A Blok 3. Kat No:A304'tedir.
+    key_facts:
+    - OSMANİYE KORKUT ATA ÜNİVERSİTESİ
+    - A304
+    gold_sources:
+    - file: bm_yk26d06022026.pdf
+      page: 61
+    origin: drafted
+    notes: 'Draft d064 (batch2.yaml), review: edited.'
+
+  - id: q130
+    question: Şanlıurfa Siverek sınav koordinatörlüğünün adresi?
+    type: table
+    answerable: true
+    reference_answer: Şanlıurfa/Siverek Sınav Koordinatörlüğü, Harran Üniversitesi Siverek MYO'da (Ediz
+      Mahallesi, Şanlıurfa Yolu 10. km) bulunmaktadır.
+    key_facts:
+    - SİVEREK MYO
+    gold_sources:
+    - file: bm_yk26d06022026.pdf
+      page: 67
+    origin: drafted
+    notes: 'Draft d065 (batch2.yaml), review: accepted.'
+
+  # --- Drafted questions from batch3.yaml, reviewed 2026-11-07 ---
+
+  - id: q131
+    question: Boğaziçi Üniversitesi tıp fakültesinin taban puanı kaç?
+    type: unanswerable
+    answerable: false
+    origin: drafted
+    tags:
+    - big_guide
+    - near_miss
+    notes: 'near-miss: Boğaziçi has programmes in the guide, but no Tıp. Verified: regex ''BOĞAZİÇİ ÜNİVERSİTESİ[^|]*>
+      Tıp'' has 0 hits. Draft d066 (batch3.yaml), review: accepted.'
+
+  - id: q132
+    question: ODTÜ hukuk fakültesi kaç öğrenci alıyor?
+    type: unanswerable
+    answerable: false
+    origin: drafted
+    tags:
+    - big_guide
+    - near_miss
+    notes: 'near-miss: ODTÜ (Orta Doğu Teknik Üniversitesi) is in the guide (pp. 287-289), no Hukuk programme.
+      Verified: 0 hits. Draft d067 (batch3.yaml), review: accepted.'
+
+  - id: q133
+    question: Galatasaray Üniversitesi tıp için kaçıncı olmak gerekiyor?
+    type: unanswerable
+    answerable: false
+    origin: drafted
+    tags:
+    - big_guide
+    - near_miss
+    notes: 'near-miss: no Tıp programme of Galatasaray Üniversitesi. Verified: 0 hits. Draft d068 (batch3.yaml),
+      review: accepted.'
+
+  - id: q134
+    question: Sabancı Üniversitesi diş hekimliği ücreti ne kadar?
+    type: unanswerable
+    answerable: false
+    origin: drafted
+    tags:
+    - big_guide
+    - near_miss
+    - fee_table
+    notes: 'near-miss: no Diş Hekimliği programme of Sabancı Üniversitesi. Verified: 0 hits. Draft d069
+      (batch3.yaml), review: accepted.'
+
+  - id: q135
+    question: Ege Üniversitesi pilotaj bölümünün taban puanı ne?
+    type: unanswerable
+    answerable: false
+    origin: drafted
+    tags:
+    - big_guide
+    - near_miss
+    notes: 'near-miss: Pilotaj exists at 14 places in the guide, not at Ege Üniversitesi. Verified: regex
+      ''EGE ÜNİVERSİTESİ[^|]*> Pilotaj'' has 0 hits. Draft d070 (batch3.yaml), review: accepted.'
+
+  - id: q136
+    question: KTÜ Yönetim Bilişim Sistemleri'nin 2024 taban puanı neydi?
+    type: unanswerable
+    answerable: false
+    origin: drafted
+    tags:
+    - big_guide
+    - near_miss
+    notes: 'near-miss (year): the guide gives only 2025-YKS figures (2025: 367.21717). Verified: ''2024-YKS''
+      has 0 hits. Draft d071 (batch3.yaml), review: accepted.'
+
+  - id: q137
+    question: İTÜ bilgisayar mühendisliğinin 2023 başarı sırası kaçtı?
+    type: unanswerable
+    answerable: false
+    origin: drafted
+    tags:
+    - big_guide
+    - near_miss
+    notes: 'near-miss (year): only 2025-YKS figures in the guide. Verified: ''2023-YKS'' has 0 hits. Draft
+      d072 (batch3.yaml), review: accepted.'
+
+  - id: q138
+    question: Hacettepe tıp fakültesine 2025'te kaç öğrenci yerleşti?
+    type: unanswerable
+    answerable: false
+    origin: drafted
+    tags:
+    - big_guide
+    - near_miss
+    notes: 'near-miss (figure): the guide gives the 2026 quota (GENEL KONT.: 230, p.223), success rank and
+      minimum score, not the number of placed students. Verified: ''yerleşen (öğrenci|aday) sayısı'' has
+      0 hits. A correct answer says the number is not in the documents (mentioning the quota is fine). Draft
+      d073 (batch3.yaml), review: accepted.'
+
+  - id: q139
+    question: Devlet üniversitelerinde ikinci öğretim ücreti ne kadar?
+    type: unanswerable
+    answerable: false
+    origin: drafted
+    tags:
+    - big_guide
+    - near_miss
+    notes: 'near-miss: ''ikinci öğretim'' occurs once (p.674), without any fee. Verified. Draft d074 (batch3.yaml),
+      review: accepted.'
+
+  - id: q140
+    question: KYK bursu ayda kaç TL veriliyor?
+    type: unanswerable
+    answerable: false
+    origin: drafted
+    tags:
+    - big_guide
+    - near_miss
+    notes: 'near-miss: Kredi ve Yurtlar Genel Müdürlüğü is mentioned (application dates), no amount. Verified:
+      no ''TL'' amount within 200 characters after ''Kredi ve Yurtlar|KYK''. Draft d075 (batch3.yaml), review:
+      accepted.'
+
+  - id: q141
+    question: Koç Üniversitesi bursluluk sınavı ne zaman yapılacak?
+    type: unanswerable
+    answerable: false
+    origin: drafted
+    tags:
+    - big_guide
+    - near_miss
+    notes: 'near-miss: no ''bursluluk sınavı'' in any document (scholarships follow from the YKS placement).
+      Verified: 0 hits. Draft d076 (batch3.yaml), review: accepted.'
+
+  - id: q142
+    question: YKS'de hangi programlar için başarı sırası şartı var?
+    type: list
+    answerable: true
+    reference_answer: Tablo 1G'ye göre başarı sırası şartı Hukuk (EA, 100 bininci), Mühendislik (SAY, 300
+      bininci), Mimarlık (SAY, 250 bininci), Tıp (SAY, 50 bininci), Öğretmenlik (ilgili puan türü, 300 bininci),
+      Eczacılık (SAY, 100 bininci) ve Diş Hekimliği (SAY, 80 bininci) programlarında aranır.
+    key_facts:
+    - Hukuk
+    - Mimarlık
+    - Mühendislik
+    - Tıp
+    - Öğretmenlik
+    - Diş Hekimliği
+    - Eczacılık
+    gold_sources:
+    - file: basvuru_kilavuz06022026.pdf
+      page: 53
+    origin: drafted
+    notes: 'Draft d077 (batch3.yaml), review: accepted.'
+
+  - id: q143
+    question: Vakıf üniversitelerinde burslu ve indirimli kontenjan türleri neler, her biri ücretin ne kadarını
+      karşılıyor?
+    type: list
+    answerable: true
+    reference_answer: Burslu kontenjan öğrenim ücretinin tamamını, %50 İndirimli yarısını, %25 İndirimli
+      dörtte birini karşılar; öğrenci kalan kısmı öder. Burs/indirim hazırlıkta bir yıl ve normal öğretim
+      süresi boyunca sürer.
+    key_facts:
+    - öğrenim ücretinin tamamını
+    - öğrenim ücretinin yarısını
+    - öğrenim ücretinin dörtte birini
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 550
+    origin: drafted
+    tags:
+    - big_guide
+    notes: 'Draft d078 (batch3.yaml), review: accepted.'
+
+  - id: q144
+    question: Sınava girmezsem yatırdığım sınav ücreti iade edilir mi?
+    type: ambiguous
+    answerable: true
+    reference_answer: Hayır. ÖSYM kılavuzlarına göre sınava girmeyen veya giremeyen adayların ödedikleri
+      ücretler iade edilmez/devredilmez (YKS, ALES, YDS/2 ve YÖK-YKDS kılavuzlarında aynı kural yer alır).
+    key_facts:
+    - iade edilmez
+    gold_sources:
+    - file: basvuru_kilavuz06022026.pdf
+      page: 2
+    - file: basvuru-kilavuzu-pijez5-06105839.pdf
+      page: 2
+    - file: basvuru-kilavuzu-pijez5-06105839.pdf
+      page: 8
+    - file: basvuru-kilavuzu-8g5h1l-29160339.pdf
+      page: 2
+    - file: basvuru-kilavuzu-8g5h1l-29160339.pdf
+      page: 15
+    - file: basvuru-kilavuzu-7oeck0-08135106.pdf
+      page: 3
+    origin: drafted
+    notes: 'All six pages contain ''ücretler iade edilmez/devredilmez'' (verified by search). Draft d079
+      (batch3.yaml), review: accepted.'
+
+  - id: q145
+    history:
+    - KTÜ Yönetim Bilişim Sistemleri'nin taban puanı ne?
+    question: Peki kaç kişi alıyor?
+    type: multi_turn
+    answerable: true
+    reference_answer: Karadeniz Teknik Üniversitesi İİBF Yönetim Bilişim Sistemleri programının genel kontenjanı
+      70, okul birincisi kontenjanı 2'dir.
+    key_facts:
+    - '70'
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 252
+    origin: drafted
+    tags:
+    - big_guide
+    - programme_table
+    notes: 'Draft d080 (batch3.yaml), review: accepted.'
+
+  - id: q146
+    history:
+    - Koç Üniversitesi İngilizce elektrik-elektronik mühendisliğinin taban puanı nedir?
+    question: Orada hazırlık okumak zorunlu mu?
+    type: multi_turn
+    answerable: true
+    reference_answer: 'Evet. Programın koşulları arasında Bk. 24 vardır: programın öğretim dilinde bir yıl
+      süreli zorunlu Hazırlık Programı uygulanır; yeterlik sınavını geçenler doğrudan birinci sınıfa kaydolur.'
+    key_facts:
+    - zorunlu Hazırlık Programı
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 457
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 550
+    origin: drafted
+    tags:
+    - big_guide
+    - programme_table
+    - multi_hop
+    notes: 'Draft d081 (batch3.yaml), review: accepted.'
+
+  - id: q147
+    history:
+    - Diş hekimliğini tercih etmek için başarı sırası şartı nedir?
+    question: Ya eczacılık için?
+    type: multi_turn
+    answerable: true
+    reference_answer: Eczacılık programlarına yerleştirmede SAY puan türünde en düşük 100 bininci (100.000)
+      başarı sırası şartı vardır.
+    key_facts:
+    - 100 bininci
+    gold_sources:
+    - file: basvuru_kilavuz06022026.pdf
+      page: 53
+    origin: drafted
+    notes: 'Draft d082 (batch3.yaml), review: accepted.'
+
+  - id: q148
+    history:
+    - Nişantaşı Üniversitesi pilotaj bölümünün ücreti ne kadar?
+    question: Burslu kazanırsam uçuş okulu parasını kim ödüyor?
+    type: multi_turn
+    answerable: true
+    reference_answer: Burslu öğrencilerin uçuş okulu ücreti hazırlık sınıfında bir yıl ve programın öğrenim
+      süresince üniversite tarafından karşılanır.
+    key_facts:
+    - üniversite tarafından karşılanacaktır
+    gold_sources:
+    - file: 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+      page: 738
+    origin: drafted
+    tags:
+    - big_guide
+    - fee_table
+    notes: 'Draft d083 (batch3.yaml), review: accepted.'

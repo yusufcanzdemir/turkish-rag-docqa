@@ -1,0 +1,62 @@
+{
+  "answers_judged": 101,
+  "sentence_labels": {
+    "supported": 248,
+    "unsupported": 30,
+    "contradicted": 47,
+    "no_claim": 31
+  },
+  "hallucination_rate": 0.2369,
+  "contradiction_rate": 0.1446,
+  "answers_with_hallucination": 0.495,
+  "citation_faithfulness": 0.7528,
+  "cited_but_unsupported": 64,
+  "correctness": {
+    "correct": 49,
+    "partial": 33,
+    "incorrect": 15
+  },
+  "semantic_accuracy_answered": 0.5052,
+  "semantic_accuracy_all": 0.3984,
+  "judge": {
+    "errors": [],
+    "near_context_limit": [
+      "q055",
+      "q057",
+      "q072",
+      "q073",
+      "q077",
+      "q083",
+      "q085",
+      "q086",
+      "q090",
+      "q100",
+      "q126"
+    ],
+    "seconds_mean": 4.37,
+    "name": "qwen3.5:9b",
+    "options": {
+      "host": "http://127.0.0.1:11434",
+      "temperature": 0.0,
+      "seed": 42,
+      "num_ctx": 4096,
+      "num_predict": 768,
+      "think": false,
+      "keep_alive": "5m",
+      "model": "qwen3.5:9b"
+    },
+    "gpu_share": 1.0,
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "git_commit": "ea9380f89d8c4fae11a07e984e66ae67e801f026",
+    "git_dirty": true,
+    "packages": {
+      "torch": "2.14.1+cu130",
+      "transformers": "5.19.0",
+      "sentence-transformers": "6.1.0",
+      "chromadb": "1.5.9",
+      "pymupdf": "1.28.2"
+    },
+    "gpu": null
+  }
+}
