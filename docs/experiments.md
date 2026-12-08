@@ -516,8 +516,8 @@ default and the retrieval finalist on the corpus with the placement guide (D-027
 
 | Item | Why postponed | Prepared |
 |---|---|---|
-| Review and merge of 83 drafted questions; ~25 free questions | needs ~1–2 hours of human review | `data/eval/drafts/`, `scripts/accept_drafts.py` (D-026) |
-| Re-running the chunking, embedding and reranker matrices on the extended set | depends on the review | matrix files in `configs/matrix/` |
+| ~~Review and merge of 83 drafted questions; ~25 free questions~~ | done 2026-11: 83 drafts + 30 free questions merged (148 questions) | `data/eval/drafts/`, `scripts/accept_drafts.py` (D-026) |
+| ~~Re-running the chunking, embedding and reranker matrices on the extended set~~ | done 2026-11 / 2026-12, see "Phase 9.5–9.6" below | matrix files in `configs/matrix/` |
 | LLM comparison (`qwen3.5:4b`, `qwen3.5:9b`, `aya-expanse:8b`) and stage B for the finalists | ~15 min per config with judge; the judge is itself `qwen3.5:9b` (self-preference) | `scripts/eval_answers.py`, `judge_answers.py`, `compare_runs.py` |
 | Fee tables of foundation universities (no grid lines) | needs a coordinate-based parser | known limitation, D-025 |
 | Multi-hop condition questions ("Bk. 144") | needs query expansion by condition number or linking records to conditions | 9 drafted multi-hop questions tagged `multi_hop` |
@@ -543,3 +543,78 @@ Summary on the 35-question set:
 - Abstention remains the weakest point: 9/10 unanswerable questions refused on the five guides,
   7/10 with the placement guide; near-miss questions (another year, a related exam) are the
   hardest, and the rule-based check cannot recognise honest "soft refusals".
+
+## Phase 9.5–9.6: Extended question set (2026-11-07 – 2026-12-08)
+
+Set: 148 questions (123 answerable, 25 unanswerable): the 35 original questions, 83 reviewed drafts
+from a seeded page sample and 30 freely written questions (typos, colloquial, no Turkish
+characters). 47 answerable questions are about the 775-page placement guide (`big_guide` tag).
+Matrices are sliced by that tag (`run_matrix.py --by-tag big_guide`).
+
+### Retrieval (123 answerable questions)
+
+`results/matrix/20261107-*` (chunking, embedding, re-ranking) and
+`results/matrix/20261208-172842_final_check`:
+
+| config | Hit@1 | Hit@5 | Hit@10 | MRR@10 | ms |
+|---|---|---|---|---|---|
+| dense (fixed) | 0.36 | 0.63 | 0.78 | 0.48 | 47 |
+| BM25 (fixed) | 0.41 | 0.64 | 0.72 | 0.51 | 12 |
+| hybrid (fixed) | 0.47 | 0.75 | 0.80 | 0.58 | 56 |
+| hybrid, fixed + title (+ dedup) | 0.50 | 0.76 | 0.79 | 0.59 | 72 |
+| hybrid, structure + title | 0.54 | 0.77 | **0.85** | 0.64 | 70 |
+| hybrid + bge (fixed) | 0.58 | 0.78 | 0.84 | 0.68 | 347 |
+| hybrid + Qwen3 reranker (fixed) | 0.50 | 0.75 | 0.80 | 0.60 | 1142 |
+| hybrid + bge, fixed + title | 0.63 | 0.81 | 0.82 | 0.71 | 353 |
+| **hybrid + bge, structure + title** | **0.67** | **0.83** | **0.85** | **0.74** | 335 |
+
+- All absolute values are much lower than on the 35 questions (table rows of the placement guide,
+  colloquial questions), but the order of hybrid > dense and title > no title holds.
+- Unlike the 35-question set, bge re-ranking and structure-aware chunks are clear gains; Qwen3
+  reranker is behind bge and 3× slower.
+- Embeddings (fixed + title, hybrid): E5-large 0.50 / 0.76 / 0.59 (Hit@1 / Hit@5 / MRR),
+  Turkish-E5 0.50 / 0.76 / 0.60, BGE-M3 0.43 / 0.73 / 0.56, Qwen3-Embedding 0.52 / 0.76 / 0.62
+  (121 ms). Dense only, Qwen3-Embedding is best (Hit@1 0.46 vs 0.35); hybrid evens it out.
+  E5-large stays.
+
+### Answers (full pipeline, `qwen3.5:4b`, strict prompt, judge `qwen3.5:9b`)
+
+Runs `results/20261208-*_{baseline,final_strict,final_rerank,final_struct_rerank}_answers`:
+
+| config | gold page in context | strict acc. | correct / partial / wrong (judge) | correct share | halluc. | answers w/ halluc. | citation faithf. | false refusals | unanswerable refused | s |
+|---|---|---|---|---|---|---|---|---|---|---|
+| dense (baseline) | 0.67 | 0.28 | 43 / 36 / 11 | 0.35 | 0.23 | 0.54 | 0.76 | 33 | 22/25 | 3.4 |
+| final_strict | 0.77 | 0.36 | 49 / 33 / 15 | 0.40 | 0.24 | 0.50 | 0.75 | 26 | 21/25 | 3.2 |
+| final_strict + bge | 0.83 | **0.42** | 49 / 37 / 13 | 0.40 | 0.23 | 0.51 | 0.74 | **24** | 20/25 | 3.5 |
+| **structure + title + bge** | **0.85** | 0.38 | **67** / 21 / 9 | **0.54** | **0.16** | **0.35** | **0.81** | 26 | 21/25 | 3.6 |
+
+- New default: `configs/final_struct_rerank.yaml` (D-029). Placement-guide questions remain the
+  hardest: strict accuracy 0.26 vs 0.46 on the others; programme-row questions 16/32 correct,
+  10 refused; multi-hop condition questions 2/9 correct.
+- Rules vs judge: the judge moved 29 questions to "correct" for the structure config; reading
+  them showed real gains (answers that use the section heading in the context) and some judge
+  noise.
+
+### Abstention
+
+- Final config: 21/25 unanswerable refused (layer 1: 6, layer 2: 15). Answered: q029 (e-YDS fee →
+  YDS/2 fee), q031 (2026 minimum score → 2025 score, stated as 2025: honest soft refusal), q063
+  (colloquial KPSS question), q139 (second-shift fees).
+- False refusals: 26 (layer 1: 5, layer 2: 21); in 13 of them the gold page was not in the
+  context (retrieval failure, refusing is the honest outcome), in 13 it was (mostly similar
+  programme rows: the strict prompt refuses inexact matches).
+- Threshold sweep on the final run (answerable lost / unanswerable caught by layer 1): 0.78 → 1 / 1,
+  0.79 → 1 / 4, **0.80 → 5 / 6**, 0.81 → 9 / 7. The 5 losses at 0.80 are colloquial questions
+  without Turkish characters ("tyt ile ayt ayni gun mu"). 0.79 looks better but was measured on
+  the test set; not changed (D-029).
+
+### Error types (final config, judge "incorrect" and UI check)
+
+| type | example |
+|---|---|
+| table read wrongly | AYT physics questions 7 instead of 14; a bank's ATM column |
+| wrong value of a record | distance-learning programme quota 7 instead of 100 |
+| multi-hop condition | "Bk. 320" explained ~400 pages later, not retrieved → wrong "yes" |
+| reasoning | born 1993 judged eligible for the "over 34" women's quota |
+| near-miss answered | e-YDS fee answered with the YDS/2 fee |
+| follow-up rewrite changed the entity | after a YKS conversation, "2026 KPSS başvuruları ne zaman başlıyor?" was rewritten to "2026 YKS …" (UI check); the same question in a new chat is refused correctly |

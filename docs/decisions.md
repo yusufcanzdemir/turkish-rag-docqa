@@ -654,6 +654,8 @@ carry `origin` (human / drafted) and `tags`; run records store the hash of the q
 
 **Date:** 2026-10-18
 
+**Status:** Superseded on 2026-12-08 by D-029 (re-checked on the 148-question set).
+
 **Decision:** `DEFAULT_CONFIG = configs/final_strict.yaml`, used by the web UI and the scripts:
 fixed-size chunks (1000/200) that start with the document title, E5-large in fp16, hybrid
 retrieval (dense + Snowball BM25, RRF k=60), identical chunks dropped from the results
@@ -722,3 +724,42 @@ changes. Charts are hand-written SVG without a library.
   cached stylesheet (heuristic freshness), which broke the layout of the first version.
 - Charts are drawn at the container's pixel width and redrawn on resize (scaled SVG text was
   blurry); the per-question comparison uses explicit run pickers instead of table checkboxes.
+
+---
+
+## D-029: Final configuration re-chosen on the 148-question set: structure-aware chunks + re-ranking
+
+**Date:** 2026-12-08
+
+**Decision:** `DEFAULT_CONFIG = configs/final_struct_rerank.yaml`: structure-aware chunks with
+section heading and document title (`chunking.strategy: structure`, `prepend_section`,
+`prepend_title`), E5-large, hybrid retrieval (dense + Snowball BM25, RRF k=60), deduplicated results,
+`BAAI/bge-reranker-v2-m3` over the hybrid top 20, `qwen3.5:4b` with the strict prompt, layer-1
+threshold 0.80 on the dense cosine. Supersedes D-027 and the "re-ranking off" part of D-020.
+
+**Why** (148 questions: 123 answerable, 25 unanswerable; judge `qwen3.5:9b`; details in
+docs/experiments.md, "Phase 9.5–9.6"):
+
+| config | gold page in context | strict acc. | correct (judge) | halluc. | citation faithf. | false refusals | unanswerable refused | s |
+|---|---|---|---|---|---|---|---|---|
+| dense (baseline) | 0.67 | 0.28 | 0.35 | 0.23 | 0.76 | 0.27 | 22/25 | 3.4 |
+| final_strict (D-027) | 0.77 | 0.36 | 0.40 | 0.24 | 0.75 | 0.21 | 21/25 | 3.2 |
+| final_strict + bge | 0.83 | **0.42** | 0.40 | 0.23 | 0.74 | **0.20** | 20/25 | 3.5 |
+| **structure + title + bge** | **0.85** | 0.38 | **0.54** | **0.16** | **0.81** | 0.21 | 21/25 | 3.6 |
+
+- Retrieval screening (`configs/matrix/final_check.yaml`): structure + title + bge reaches Hit@1
+  0.67, Hit@5 0.83, MRR 0.74 (titled fixed chunks without re-ranking: 0.50 / 0.76 / 0.59).
+- On 25 answerable questions re-ranking and structure-aware chunking looked useless (D-020, D-023);
+  on the larger, table-heavy set both are clear gains. Structure-aware chunks repeat the table
+  header and section heading in every piece, which helps on the placement guide.
+- Rules and judge disagree on the winner (strict accuracy 0.42 vs 0.38; judge 0.40 vs 0.54). Reading
+  the 29 questions the judge moved showed real improvements (e.g. the explicit years of a joint
+  programme) as well as judge noise (kappa ≈ 0.3, D-016). The decision rests on all measures
+  together: context hit rate, judge accuracy, hallucination rate and citation faithfulness.
+- Cost: +0.3 s per question for re-ranking; GPU memory for the reranker (~1.1 GB) fits next to
+  the LLM on the 8 GB GPU.
+
+**Open:** the 0.80 threshold, calibrated on 35 questions, refuses 5 answerable colloquial
+questions without Turkish characters; 0.79 would lose 1 and still catch 4 of 25 unanswerable
+questions without an LLM call. Not changed: it was measured on the test set and needs a separate
+validation set.

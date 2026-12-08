@@ -6,6 +6,11 @@ every statement with its source page, and says "Bu bilgi dokümanlarda yer almı
 documents do not contain the answer. Every component is chosen in a YAML config
 (`configs/*.yaml`); experiments change the config, not the code.
 
+Final configuration (`configs/final_struct_rerank.yaml`, the default, D-029): structure-aware
+chunks prefixed with the document title and section heading, E5-large embeddings, hybrid
+retrieval (dense + Turkish BM25, RRF), identical chunks removed, bge-reranker-v2-m3 over the top 20,
+`qwen3.5:4b` with the strict prompt, layer-1 threshold 0.80.
+
 ## Overview
 
 ```
