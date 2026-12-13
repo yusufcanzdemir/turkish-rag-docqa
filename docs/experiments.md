@@ -618,3 +618,76 @@ Runs `results/20261208-*_{baseline,final_strict,final_rerank,final_struct_rerank
 | reasoning | born 1993 judged eligible for the "over 34" women's quota |
 | near-miss answered | e-YDS fee answered with the YDS/2 fee |
 | follow-up rewrite changed the entity | after a YKS conversation, "2026 KPSS başvuruları ne zaman başlıyor?" was rewritten to "2026 YKS …" (UI check); the same question in a new chat is refused correctly |
+
+---
+
+## Phase 11: Bilge-embedding-1B (2026-12-13)
+
+TÜBİTAK BİLGEM released the Bilge model family on 2026-12-11. `BILGEM-AI/Bilge-embedding-1B`
+(1.3B, bidirectional Llama, 2048 dimensions, 8192 tokens, Turkish tokenizer) is compared with
+E5-large in the final configuration: `configs/bilge_embed.yaml` differs from
+`final_struct_rerank.yaml` only in the `embedding` section (and layer 1, see below). Same chunks
+(`structure-05ea2bc5d5.jsonl`, 12,063 chunks). Machine: Ubuntu 22.04, RTX 5050 Laptop 8 GB.
+Decision: D-030.
+
+### Smoke test (no repo changes)
+
+- Prompt strings (`query_prefix` / `passage_prefix`) give vectors identical to the model's own
+  prompts (max difference 0). bf16 vs fp16: no NaN, cosine ≥ 0.9964 → `bf16`.
+- Tokens per chunk: Bilge mean 275 / max 426, E5 mean 352 / max 563 (Bilge needs 22 % fewer
+  tokens). **50 chunks exceed E5's 512-token limit** and are truncated in the E5 index; none is
+  truncated with Bilge.
+- Speed 18 chunks/s (full index 12 min). Weights 2.4 GB on the GPU.
+- Small documents only (1,521 chunks, 69 answerable questions), dense only: Bilge Hit@5 0.71 /
+  MRR 0.53, E5 0.75 / 0.63.
+
+### Retrieval (123 answerable questions)
+
+`results/20261213-195915_final_struct_rerank_retrieval`, `results/20261213-200036_bilge_embed_retrieval`:
+
+| embedding | Hit@1 | Hit@3 | Hit@5 | Hit@10 | MRR@10 | GPU peak |
+|---|---|---|---|---|---|---|
+| E5-large | **0.675** | 0.789 | 0.829 | **0.854** | **0.741** | 2.4 GB |
+| Bilge-embedding-1B | 0.650 | **0.829** | 0.829 | 0.846 | 0.734 | 3.7 GB |
+
+By type (Hit@5, E5 / Bilge): factual 0.79 / 0.77, table 0.90 / 0.92, list 0.89 / 1.00,
+ambiguous 0.75 / 0.63, multi-turn 0.57 / 0.57. Rank changes within the top 5: E5 better on 6
+questions (5 of them colloquial without Turkish characters, e.g. "tyt ile ayt ayni gun mu"),
+Bilge better on 5 (4 formal table/list questions).
+
+### Answers (full pipeline, `qwen3.5:4b`, judge `qwen3.5:9b`)
+
+| run | strict acc. | key facts | false refusals | cited gold | correct (judge) | correct of answered | halluc. | citation faithf. | unanswerable refused | s |
+|---|---|---|---|---|---|---|---|---|---|---|
+| E5, 2026-12-08 (original Windows PC) | 0.38 | 0.45 | 26 | 0.87 | 0.54 | 0.69 | 0.16 | 0.81 | 21/25 | 3.6 |
+| E5, 2026-12-13 (this machine) | 0.37 | 0.45 | 24 | 0.88 | 0.48 | 0.60 | 0.18 | 0.79 | 21/25 | 5.0 |
+| Bilge, 2026-12-13 (this machine) | 0.41 | 0.49 | 18 | 0.90 | 0.53 | 0.62 | 0.17 | 0.82 | 21/25 | 11.5 |
+
+Runs: `results/20261208-175219_final_struct_rerank_answers`,
+`results/20261213-210012_final_struct_rerank_answers`, `results/20261213-203113_bilge_embed_answers`.
+
+- **Significance:** Bilge vs E5 on this machine, McNemar on per-question outcomes: strict 9 vs 4
+  questions (p = 0.27), judge "correct" 16 vs 10 (p = 0.33). Not significant.
+- **Environment noise:** the same E5 config on two machines retrieves identical lists for 143 of
+  148 questions, but only 50 answers are identical (different Ollama build and GPU; temperature 0
+  and seed 42 do not make generation portable). Judge "correct" changes on 26 questions
+  (9 vs 17, p = 0.17), as many as between E5 and Bilge. Comparisons must use runs from one machine.
+- **Latency:** with Bilge, embedder + reranker + LLM exceed 8 GB and Ollama runs 33 % of
+  `qwen3.5:4b` on the CPU (generation 11.0 s vs 4.8 s). E5 leaves the LLM 100 % on the GPU.
+
+### Abstention (layer 1)
+
+Top-1 dense cosine, answerable vs unanswerable (`calibrate_threshold.py --start 0.22 --step 0.02`
+and `results/comparisons/*_phase11_gate_signals`):
+
+| signal | AUC | loss-free threshold | unanswerable caught |
+|---|---|---|---|
+| E5 dense cosine | 0.68–0.70 | 0.77 | 0/25 (6/25 at 0.80, losing 5 answerable) |
+| Bilge dense cosine | 0.58–0.60 | 0.24 | 1/25 (margin 0.004) |
+| bge reranker score (both) | **0.77** | 0.00 | 0/25 |
+
+Clearly off-topic questions (weather, capital city, recipe, football, Python, Bitcoin): E5
+0.74–0.79 (all refused at 0.80), Bilge 0.20–0.40 (overlapping the answerable minimum 0.24).
+Near misses: "KPSS 2026 başvuruları" E5 0.87 / Bilge 0.55, "Ehliyet sınavı kaç soru?" 0.82 / 0.48.
+The Bilge config therefore runs without layer 1; the prompt refused 21 of 25 unanswerable
+questions, as many as E5 with both layers.

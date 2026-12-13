@@ -763,3 +763,55 @@ docs/experiments.md, "Phase 9.5–9.6"):
 questions without Turkish characters; 0.79 would lose 1 and still catch 4 of 25 unanswerable
 questions without an LLM call. Not changed: it was measured on the test set and needs a separate
 validation set.
+
+---
+
+## D-030: Bilge-embedding-1B evaluated; E5-large stays the default embedding
+
+**Date:** 2026-12-13
+
+**Decision:** `BILGEM-AI/Bilge-embedding-1B` (TÜBİTAK BİLGEM, released 2026-12-11, Bilge Community
+License) is kept as an experimental config, `configs/bilge_embed.yaml`, identical to
+`final_struct_rerank.yaml` except for the embedding. The default stays E5-large (D-029). The
+embedder gained `trust_remote_code` (only with a pinned `revision`), `bf16`, a guard for Bilge's
+Turkish query instruction and a shim for Normalize configs saved by sentence-transformers < 6.
+Layer 1 of the abstention is off in the Bilge config (`min_score: 0.0`).
+
+**Why** (148 questions, judge `qwen3.5:9b`, both runs on the same machine on the same day;
+details in docs/experiments.md, "Phase 11"):
+
+| embedding | Hit@1 | Hit@5 | MRR@10 | strict acc. | correct (judge) | halluc. | false refusals | unanswerable refused | layer-1 AUC | s |
+|---|---|---|---|---|---|---|---|---|---|---|
+| E5-large | **0.67** | 0.83 | **0.74** | 0.37 | 0.48 | 0.18 | 24 | 21/25 (6 by layer 1) | **0.70** | **5.0** |
+| Bilge-embedding-1B | 0.65 | 0.83 | 0.73 | **0.41** | **0.53** | **0.17** | **18** | 21/25 (0 by layer 1) | 0.60 | 11.5 |
+
+- **Quality: no significant difference.** Bilge is slightly ahead on the answer metrics, but
+  McNemar on the per-question outcomes gives p = 0.27 (strict) and p = 0.33 (judge "correct"). The
+  same E5 config run on the original Windows machine (2026-12-08) and here differs by as many
+  judge verdicts (26) as E5 and Bilge do: only 50 of 148 answers are identical although retrieval
+  is (143/148 identical lists), because Ollama output changes with the machine and version even
+  at temperature 0 with a fixed seed. Differences of this size are within environment noise.
+- **Abstention: clearly worse.** The Bilge cosine ranges 0.2–0.7 and separates answerable from
+  unanswerable questions worse than E5 (AUC 0.60 vs 0.70). The loss-free threshold (0.24) would
+  catch 1 of 25 unanswerable questions with a margin of 0.004, and 1 of 6 clearly off-topic test
+  questions (weather, recipe, football; Bilge 0.20–0.40, E5 0.74–0.79, all below 0.80). A wide
+  score range does not mean better separation. Layer 2 (the prompt) still refused 21/25.
+- **Cost: clearly higher on the 8 GB GPU.** Embedder and reranker peak at 3.7 GB with Bilge (2.4 GB with E5); with
+  the reranker and `qwen3.5:4b` the LLM no longer fits and Ollama puts 33 % of it on the CPU:
+  11.5 s per question instead of 5.0 s. Vectors have 2048 dimensions (index ~2× larger), indexing
+  takes 12 min, and the model runs code from its repository (reviewed, pinned to commit
+  `fe3d333f`).
+- **Retrieval: even.** Hybrid + bge reranking hide most of the difference that dense retrieval
+  showed in a smoke test (small documents, dense only: Hit@5 0.71 vs 0.75, MRR 0.53 vs 0.63).
+  Per question, E5 wins mostly on colloquial questions without Turkish characters (5 of 6), Bilge
+  mostly on formal table and list questions (4 of 5): an observation on 11 questions, not a
+  result.
+- Bilge-9B-base, the generative model of the same release, is a base model without instruction
+  tuning or chat template (model card: not for direct question answering) and needs 18 GB in bf16;
+  it is not usable as the generator without fine-tuning.
+
+**Notes:** `fp16` gives cosine ≥ 0.9964 to the bf16 vectors, so the config uses `bf16`; prefix
+strings give vectors identical to the model's own prompts. The model card's TR-TEB numbers
+(retrieval 60.86 vs E5 58.57) are averages over 47 datasets and did not carry over to this
+collection. The reranker score is a better abstention signal than either dense cosine
+(AUC 0.77 for both configs) but has no loss-free threshold; see future work.
