@@ -29,12 +29,18 @@ def _write_pages(processed: Path, pages: list[dict]) -> None:
 
 
 def _config(
-    tmp_path: Path, name: str = "a", chunk_size: int = 100, ef: int = 500
+    tmp_path: Path,
+    name: str = "a",
+    chunk_size: int = 100,
+    ef: int = 500,
+    precision: dict | None = None,
 ) -> PipelineConfig:
+    embedding = {"model_name": "fake-model", "passage_prefix": ""}
+    embedding.update(precision if precision is not None else {"fp16": True})
     data = {
         "paths": {"processed_dir": str(tmp_path / "processed")},
         "chunking": {"strategy": "fixed_size", "chunk_size": chunk_size, "overlap": 20},
-        "embedding": {"model_name": "fake-model", "passage_prefix": "", "fp16": True},
+        "embedding": embedding,
         "vectorstore": {
             "backend": "chroma",
             "path": str(tmp_path / "chroma"),
@@ -117,3 +123,14 @@ def test_index_with_other_metadata_is_rejected(tmp_path: Path) -> None:
 
     with pytest.raises(RuntimeError, match="different settings"):
         open_index(config)
+
+
+def test_bf16_gets_its_own_index_and_old_names_stay(tmp_path: Path) -> None:
+    fp16 = _config(tmp_path)
+    bf16 = _config(tmp_path, precision={"bf16": True})
+    unset = _config(tmp_path, precision={"fp16": True, "bf16": False})
+
+    assert "bf16" not in index_signature(fp16)
+    assert index_signature(bf16)["bf16"] == "True"
+    assert bf16.index_name != fp16.index_name
+    assert unset.index_name == fp16.index_name  # existing indexes keep their names

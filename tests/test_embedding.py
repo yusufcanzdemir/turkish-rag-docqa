@@ -108,3 +108,51 @@ def test_missing_model_is_downloaded(monkeypatch: pytest.MonkeyPatch) -> None:
 
     monkeypatch.setattr(sentence_transformer, "SentenceTransformer", NotCached)
     assert "local_files_only" not in _e5().model.kwargs
+
+
+BILGE = "BILGEM-AI/Bilge-embedding-1B"
+BILGE_QUERY = "Yönerge: Bir soru verildiğinde, soruyu yanıtlayan pasajları getirin\nSorgu: "
+
+
+def test_bilge_without_turkish_instruction_is_rejected() -> None:
+    with pytest.raises(ValueError, match="Yönerge"):
+        SentenceTransformerEmbedder(BILGE, query_prefix="query: ", device="cpu")
+
+
+def test_remote_code_needs_a_pinned_revision() -> None:
+    with pytest.raises(ValueError, match="pinned revision"):
+        SentenceTransformerEmbedder(
+            BILGE, query_prefix=BILGE_QUERY, trust_remote_code=True, device="cpu"
+        )
+
+
+def test_remote_code_is_passed_only_when_enabled() -> None:
+    pinned = SentenceTransformerEmbedder(
+        BILGE,
+        revision="abc123",
+        query_prefix=BILGE_QUERY,
+        passage_prefix=" ",
+        trust_remote_code=True,
+        device="cpu",
+    )
+    assert pinned.model.kwargs["trust_remote_code"] is True
+    assert pinned.model.kwargs["revision"] == "abc123"
+    assert "trust_remote_code" not in _e5().model.kwargs
+
+
+def test_fp16_and_bf16_together_are_rejected() -> None:
+    with pytest.raises(ValueError, match="fp16 or bf16"):
+        SentenceTransformerEmbedder("BAAI/bge-m3", fp16=True, bf16=True, device="cpu")
+
+
+def test_half_precision_is_ignored_on_cpu() -> None:
+    embedder = SentenceTransformerEmbedder("BAAI/bge-m3", bf16=True, device="cpu")
+    assert embedder.bf16 is False
+    assert embedder.model.kwargs["model_kwargs"] == {}
+
+
+def test_legacy_normalize_key_is_dropped() -> None:
+    config = {"normalize_embeddings": True, "module_input_name": "sentence_embedding"}
+    assert sentence_transformer.drop_legacy_normalize_keys(config) == {
+        "module_input_name": "sentence_embedding"
+    }

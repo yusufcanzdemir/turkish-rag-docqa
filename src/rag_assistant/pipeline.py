@@ -199,6 +199,8 @@ def index_signature(config: PipelineConfig) -> dict[str, str]:
     }
     if embedding.get("revision"):  # only when pinned, so existing indexes keep their names
         signature["embedding_revision"] = embedding["revision"]
+    if embedding.get("bf16"):  # only when set, for the same reason
+        signature["bf16"] = "True"
     return signature
 
 
