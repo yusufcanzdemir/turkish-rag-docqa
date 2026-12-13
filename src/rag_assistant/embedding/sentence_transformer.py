@@ -17,8 +17,35 @@ def _model_class():
     if SentenceTransformer is None:
         from sentence_transformers import SentenceTransformer as ModelClass
 
+        _accept_legacy_normalize_config()
         SentenceTransformer = ModelClass
     return SentenceTransformer
+
+
+# Config keys written by sentence-transformers < 6 that 6.x module constructors no longer accept.
+# {"normalize_embeddings": true} in 2_Normalize/config.json (e.g. Bilge-embedding-1B) only
+# restates what Normalize always does, so dropping it changes nothing.
+_LEGACY_NORMALIZE_KEYS = ("normalize_embeddings",)
+
+
+def drop_legacy_normalize_keys(config: dict) -> dict:
+    """Return a Normalize module config without keys that sentence-transformers 6 rejects."""
+    return {k: v for k, v in config.items() if k not in _LEGACY_NORMALIZE_KEYS}
+
+
+def _accept_legacy_normalize_config() -> None:
+    """Let sentence-transformers 6 load Normalize configs saved by older versions (idempotent)."""
+    from sentence_transformers.base.modules.normalize import Normalize
+
+    if getattr(Normalize, "_rag_assistant_patched", False):
+        return
+    original = Normalize.load_config.__func__
+
+    def load_config(cls, *args, **kwargs):
+        return drop_legacy_normalize_keys(original(cls, *args, **kwargs))
+
+    Normalize.load_config = classmethod(load_config)
+    Normalize._rag_assistant_patched = True
 
 
 # Model-card requirements that are easy to forget (CLAUDE.md: always check the model card).
@@ -26,6 +53,9 @@ def _model_class():
 # description in front of every query and nothing in front of passages.
 _E5_WITH_PREFIXES = re.compile(r"multilingual-e5-(small|base|large)$")
 _INSTRUCT = re.compile(r"e5-large-instruct|turkish-e5-large|Qwen3-Embedding", re.IGNORECASE)
+# Bilge-embedding uses a Turkish instruction ("Yönerge: ...\nSorgu: ") for queries and a single
+# space for documents (config_sentence_transformers.json of the model).
+_BILGE = re.compile(r"Bilge-embedding", re.IGNORECASE)
 
 
 class SentenceTransformerEmbedder:
@@ -45,9 +75,14 @@ class SentenceTransformerEmbedder:
         batch_size: Number of texts encoded per forward pass.
         fp16: Run the model in half precision on CUDA (ignored on CPU). Measured on E5-large:
             3.3x faster, cosine similarity to fp32 vectors >= 0.9997.
+        bf16: Run the model in bfloat16 on CUDA (ignored on CPU), for models trained in bf16
+            (Bilge-embedding-1B: fp16 vectors only reach cosine >= 0.9964 to bf16 ones).
+        trust_remote_code: Run the Python code shipped with the model repository. Requires a
+            pinned ``revision``, so that only the code that was reviewed is ever executed.
 
     Raises:
-        ValueError: If a model is configured without the prefixes its model card requires.
+        ValueError: If a model is configured without the prefixes its model card requires,
+            with both ``fp16`` and ``bf16``, or with remote code but no pinned revision.
     """
 
     def __init__(
@@ -59,12 +94,20 @@ class SentenceTransformerEmbedder:
         device: str = "auto",
         batch_size: int = 32,
         fp16: bool = False,
+        bf16: bool = False,
+        trust_remote_code: bool = False,
     ) -> None:
         """Load the model."""
         if _E5_WITH_PREFIXES.search(model_name) and not (query_prefix and passage_prefix):
             raise ValueError(f"{model_name} requires 'query: ' / 'passage: ' prefixes")
         if _INSTRUCT.search(model_name) and not query_prefix.startswith("Instruct:"):
             raise ValueError(f"{model_name} requires an 'Instruct: ...' query prefix")
+        if _BILGE.search(model_name) and not query_prefix.startswith("Yönerge:"):
+            raise ValueError(f"{model_name} requires a 'Yönerge: ...' query prefix")
+        if fp16 and bf16:
+            raise ValueError("Choose either fp16 or bf16, not both")
+        if trust_remote_code and not revision:
+            raise ValueError(f"{model_name}: trust_remote_code needs a pinned revision")
         if device == "auto":
             import torch
 
@@ -75,13 +118,16 @@ class SentenceTransformerEmbedder:
         self.passage_prefix = passage_prefix
         self.batch_size = batch_size
         self.fp16 = fp16 and device == "cuda"
-        # Loading the weights directly in fp16 is faster than loading fp32 and calling .half().
+        self.bf16 = bf16 and device == "cuda"
+        # Loading the weights directly in half precision is faster than converting afterwards.
         model_kwargs = {}
-        if self.fp16:
+        if self.fp16 or self.bf16:
             import torch
 
-            model_kwargs["dtype"] = torch.float16
+            model_kwargs["dtype"] = torch.float16 if self.fp16 else torch.bfloat16
         kwargs = {"device": device, "revision": revision, "model_kwargs": model_kwargs}
+        if trust_remote_code:
+            kwargs["trust_remote_code"] = True
         # Use the local Hugging Face cache without asking the Hub first (E5-large: 8 s instead
         # of 11 s); download only if the model is not cached yet.
         try:
@@ -90,7 +136,12 @@ class SentenceTransformerEmbedder:
             logger.info("%s is not in the local cache; downloading it", model_name)
             self.model = _model_class()(model_name, **kwargs)
         logger.info(
-            "Loaded %s on %s (dim=%d, fp16=%s)", model_name, device, self.dimension, self.fp16
+            "Loaded %s on %s (dim=%d, fp16=%s, bf16=%s)",
+            model_name,
+            device,
+            self.dimension,
+            self.fp16,
+            self.bf16,
         )
 
     @property

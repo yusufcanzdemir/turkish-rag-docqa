@@ -1,0 +1,30 @@
+{
+  "final_struct_rerank": {
+    "dense cosine": {
+      "auc": 0.681,
+      "lossless_threshold": 0.7712,
+      "unanswerable_caught_lossless": 0,
+      "unanswerable": 25
+    },
+    "reranker": {
+      "auc": 0.774,
+      "lossless_threshold": 0.0001,
+      "unanswerable_caught_lossless": 0,
+      "unanswerable": 25
+    }
+  },
+  "bilge_embed": {
+    "dense cosine": {
+      "auc": 0.584,
+      "lossless_threshold": 0.2437,
+      "unanswerable_caught_lossless": 1,
+      "unanswerable": 25
+    },
+    "reranker": {
+      "auc": 0.774,
+      "lossless_threshold": 0.0001,
+      "unanswerable_caught_lossless": 0,
+      "unanswerable": 25
+    }
+  }
+}

@@ -8,8 +8,8 @@ This capstone project develops a Retrieval-Augmented Generation (RAG) assistant 
 ## Status
 
 ✅ **All phases done** · evaluation set extended to 148 questions and the final configuration
-re-chosen on it (2026-12, D-029). Remaining ideas are listed under
-[Limitations and future work](#limitations-and-future-work).
+re-chosen on it (2026-12, D-029); TÜBİTAK's Bilge-embedding-1B evaluated against it (2026-12,
+D-030). Remaining ideas are listed under [Limitations and future work](#limitations-and-future-work).
 
 **Final configuration** (`configs/final_struct_rerank.yaml`, default of the UI and scripts, D-029):
 structure-aware chunks that start with the document title and section heading,
@@ -32,6 +32,24 @@ kappa ≈ 0.3, D-016). Rule-based strict accuracy ranks "previous final + bge" f
 the choice rests on all measures together (D-029). Details:
 [docs/experiments.md](docs/experiments.md) ("Phase 9.5–9.6"); design decisions:
 [docs/decisions.md](docs/decisions.md).
+
+### Experimental: Bilge-embedding-1B (TÜBİTAK BİLGEM)
+
+`configs/bilge_embed.yaml` swaps E5-large for
+[`BILGEM-AI/Bilge-embedding-1B`](https://huggingface.co/BILGEM-AI/Bilge-embedding-1B) and keeps
+everything else. Same machine, same day (148 questions):
+
+| Embedding | Hit@1 | Hit@5 | MRR@10 | Strict acc. | Correct (judge) | Unanswerable refused | Layer-1 AUC | Mean latency (8 GB GPU) |
+|---|---|---|---|---|---|---|---|---|
+| E5-large (default) | 0.67 | 0.83 | 0.74 | 0.37 | 0.48 | 21/25 | 0.70 | 5.0 s |
+| Bilge-embedding-1B | 0.65 | 0.83 | 0.73 | 0.41 | 0.53 | 21/25 | 0.60 | 11.5 s |
+
+The answer differences are not significant (McNemar p ≈ 0.3) and no larger than the change of
+the same E5 config between two machines; the Bilge score separates unanswerable questions worse
+(layer 1 is off in its config), and on an 8 GB GPU it pushes part of the LLM to the CPU. E5-large
+stays the default (D-030). The model is gated (accept the Bilge Community License on Hugging Face
+and run `hf auth login`) and runs code from its repository, pinned to a reviewed commit. A public
+product built with it must show "Built with Bilge" and link https://bilge.gov.tr/license.
 
 ### Results on the first set (35 questions: 25 answerable, 10 unanswerable)
 
@@ -99,6 +117,17 @@ source .venv/bin/activate
 pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cu130   # or the CPU build
 pip install -r requirements.txt
 pip install -e .
+```
+
+Without a system Python 3.11 (e.g. Ubuntu 22.04 ships 3.10), [uv](https://docs.astral.sh/uv/)
+can provide one without root rights:
+
+```bash
+python3 -m pip install --user uv
+uv python install 3.11
+uv venv --python 3.11 --seed .venv && source .venv/bin/activate
+uv pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cu130
+uv pip install -r requirements.txt && uv pip install -e .
 ```
 
 Pull the default local LLM, and the judge model if you run the evaluation:
@@ -202,6 +231,10 @@ Known limitations of the final system:
 - **Fee tables** of foundation universities have no grid lines and are extracted as fragmented text.
 - **Evaluation**: 148 questions from one institution, 83 of them LLM-drafted and human-checked;
   no human labels for the extended-set answers; the LLM judge agrees only moderately with humans.
+- **Reproducibility across machines**: with temperature 0 and a fixed seed, the same config gave
+  identical retrieval but only 50 of 148 identical answers on another machine and Ollama build;
+  compare runs from one machine only (D-030).
+- **E5 truncation**: 50 of 12,063 chunks exceed E5's 512-token limit and are embedded truncated.
 
 Future work:
 - Compare larger open-source LLMs (`qwen3.5:9b`, `aya-expanse:8b`, …) end to end, with a second
@@ -209,6 +242,10 @@ Future work:
 - Validation set for the threshold; a code check that the exam, year and university of the
   question appear in the context (near misses) and survive the follow-up rewrite.
 - A coordinate-based parser for the fee tables; condition-aware retrieval for multi-hop questions.
+- The reranker score as abstention signal (AUC 0.77 vs 0.68–0.70 for the dense cosine, D-030),
+  combined with the dense score.
+- Bilge-9B-base is a base model (no instruction tuning); a Turkish RAG fine-tune of it, or of the
+  announced Bilge-1B, could replace the generator once it fits the GPU.
 
 ## Development
 

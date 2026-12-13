@@ -56,7 +56,8 @@ picks the implementation.
 `pipeline.py` builds every component from a config (`PipelineConfig`, `build_rag_from_config`)
 and names generated files by content: the chunks file after a hash of the processed pages, the
 `chunking` section and the chunking code; the Chroma collection after a hash of the index
-signature (embedding model, prefixes, fp16, chunks file, `ef_search`). Configs with the same
+signature (embedding model, prefixes, fp16, pinned revision and bf16 when set, chunks file,
+`ef_search`). Configs with the same
 settings share files; a changed setting never reuses stale ones (D-022).
 
 ## Turkish-specific choices
@@ -65,7 +66,9 @@ settings share files; a changed setting never reuses stale ones (D-022).
 - BM25 tokens: Turkish lowercasing, suffix after an apostrophe dropped ("Kozan'daki" → "kozan"),
   numbers kept whole ("0,50", "1.200"), stop words removed, Snowball stemming (D-017).
 - E5 models need `query: ` / `passage: ` prefixes; instruction-tuned embedders need an
-  `Instruct: ...` query prefix; the embedder refuses a config that forgets them (D-008, D-024).
+  `Instruct: ...` query prefix, Bilge-embedding a Turkish `Yönerge: ...` one; the embedder
+  refuses a config that forgets them (D-008, D-024, D-030). Models that ship their own code
+  (`trust_remote_code`) are loaded only from a pinned `revision`.
 - The prompts are Turkish; the answer language is Turkish.
 
 ## "I don't know" in two layers
@@ -114,4 +117,5 @@ settings share files; a changed setting never reuses stale ones (D-022).
 
 Developed on an RTX 5050 Laptop GPU (8 GB). Embedding E5-large in fp16 (1.1 GB), LLM
 `qwen3.5:4b` (Q4_K_M, 3.3 GB) in Ollama, judge `qwen3.5:9b`. Everything runs locally; no paid
-API is used.
+API is used. The experimental Bilge-embedding-1B config (bf16, 2.4 GB) leaves too little memory
+for the LLM, which then runs partly on the CPU (D-030).
