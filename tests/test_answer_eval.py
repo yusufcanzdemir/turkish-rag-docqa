@@ -136,3 +136,21 @@ def test_multi_turn_question_is_answered_after_its_history() -> None:
     assert record.rewritten_question == "ALES eşit ağırlık puanında sözel testin ağırlığı kaç?"
     assert record.strict_correct is True
     assert record.to_dict()["strict_correct"] is True
+
+
+def test_ranking_and_gate_scores_are_recorded() -> None:
+    class RerankedRetriever(FakeRetriever):
+        """Reranker scores as ``score``, the dense cosine as ``gate_score``."""
+
+        def retrieve(self, query: str, k: int) -> list[SearchResult]:
+            return [
+                SearchResult(_result(26, 0.0).chunk, score=0.97, gate_score=0.83),
+                SearchResult(_result(38, 0.0).chunk, score=0.12, gate_score=0.83),
+            ][:k]
+
+    pipeline = RAGPipeline(RerankedRetriever(), ScriptedLLM(["Ağırlık 0,50'dir [1]."]), top_k=2)
+    [record] = run_answers(parse_eval_set({"questions": [_answerable("q1", "Ağırlık?")]}), pipeline)
+
+    assert record.top_score == 0.83  # layer-1 signal (dense cosine)
+    assert record.scores == [0.97, 0.12]  # ranking scores (reranker)
+    assert record.to_dict()["scores"] == [0.97, 0.12]

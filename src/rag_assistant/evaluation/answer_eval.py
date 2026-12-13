@@ -43,6 +43,8 @@ class AnswerRecord:
         truncated: Answer stopped at the token limit.
         timings: Seconds per stage.
         tokens: Prompt and completion tokens of the answer step.
+        scores: Ranking score of each retrieved chunk (the reranker score when re-ranking is
+            on), for comparing abstention signals offline.
     """
 
     id: str
@@ -66,6 +68,7 @@ class AnswerRecord:
     truncated: bool = False
     timings: dict[str, float] = field(default_factory=dict)
     tokens: dict[str, int] = field(default_factory=dict)
+    scores: list[float] = field(default_factory=list)
 
     @property
     def key_fact_recall(self) -> float | None:
@@ -133,6 +136,7 @@ def score_answer(question: EvalQuestion, answer: Answer, history: list[Turn]) ->
             if answer.llm
             else {}
         ),
+        scores=[round(r.score, 4) for r in answer.retrieved],
     )
 
     if question.answerable and not answer.abstained:
