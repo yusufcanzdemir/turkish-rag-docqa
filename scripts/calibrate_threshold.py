@@ -5,6 +5,7 @@ rewriting). Writes <run>/threshold_scores.png and <run>/threshold_sweep.json.
 
 Usage:
     python scripts/calibrate_threshold.py --run results/<timestamp>_baseline_answers
+    python scripts/calibrate_threshold.py --run <run> --start 0.24 --step 0.02   # other scale
 """
 
 import argparse
@@ -25,6 +26,11 @@ def main() -> int:
     """Run the sweep and draw the plot; return the process exit code."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--run", required=True, type=Path, help="answers run folder")
+    # Defaults fit the E5 cosine scale; other embedding models score on another scale
+    # (Bilge-embedding-1B: top-1 0.2-0.7), so the candidate grid can be moved.
+    parser.add_argument("--start", default=0.78, type=float, help="first candidate threshold")
+    parser.add_argument("--step", default=0.01, type=float, help="distance between candidates")
+    parser.add_argument("--count", default=11, type=int, help="number of candidates")
     args = parser.parse_args()
 
     setup_logging()
@@ -35,7 +41,8 @@ def main() -> int:
 
     answerable = [r["top_score"] for r in records if r["answerable"]]
     unanswerable = [r["top_score"] for r in records if not r["answerable"]]
-    candidates = sorted({round(0.78 + 0.01 * i, 2) for i in range(11)} | {current})
+    grid = {round(args.start + args.step * i, 4) for i in range(args.count)}
+    candidates = sorted(grid | {current})
     rows = sweep_thresholds(answerable, unanswerable, candidates)
 
     logger.info("threshold  answerable lost  unanswerable caught")
