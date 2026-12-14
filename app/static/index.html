@@ -21,9 +21,24 @@
   </nav>
 
   <div class="layout" id="layout">
+    <aside class="conv" id="conv" aria-label="Sohbet geçmişi">
+      <div class="conv-head">
+        <span class="conv-heading">Sohbetler</span>
+      </div>
+      <ol class="conv-list" id="conv-list"></ol>
+      <p class="conv-empty" id="conv-empty">Henüz kayıtlı sohbet yok.</p>
+      <p class="conv-note">Sohbetler yalnızca bu tarayıcıda saklanır.</p>
+    </aside>
+
     <main class="chat">
       <header class="topbar">
-        <div class="brand">ÖSYM Kılavuz Asistanı</div>
+        <div class="topbar-left">
+          <button class="icon-button" id="conv-toggle" type="button" aria-controls="conv"
+                  aria-expanded="false" title="Sohbet geçmişini aç/kapat">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+          </button>
+          <div class="brand">ÖSYM Kılavuz Asistanı</div>
+        </div>
         <div class="topbar-right">
           <button type="button" class="status" id="status" title="Sistem durumu (ayrıntılar için tıkla)"
                   aria-haspopup="dialog" aria-controls="diag">

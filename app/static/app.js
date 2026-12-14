@@ -222,9 +222,8 @@ async function ask(question) {
       renderError(turn, llmDown ? `Dil modeline ulaşılamadı. ${detail}` : detail);
     } else {
       renderResult(turn, data);
-      // Keep the quote in the history so later follow-ups still know what was meant.
-      const asked = quote ? `(Alıntı: ${quote}) ${question}` : question;
-      history.push({ question: asked.slice(0, 500), answer: data.answer.slice(0, 4000) });
+      history.push(historyEntry(question, quote, data.answer));
+      saveTurn(question, quote, data);
     }
   } catch {
     renderError(turn, "Sunucuya ulaşılamadı. Uygulamanın çalıştığından emin ol.");
@@ -330,14 +329,176 @@ input.addEventListener("keydown", (event) => {
   }
 });
 
-// A new conversation: simplest and safest is a fresh page (memory is page-local).
 $("new-chat").addEventListener("click", () => {
-  if (!busy) window.location.reload();
+  if (!busy) startNewConversation();
 });
 
-document.querySelectorAll(".example").forEach((button) => {
-  button.addEventListener("click", () => ask(button.textContent));
+// Delegated: the example buttons are re-created with the empty state of every new chat.
+messages.addEventListener("click", (event) => {
+  const example = event.target.closest(".example");
+  if (example) ask(example.textContent);
 });
+
+// --- saved conversations (localStorage, like a chat app's history) -------------------------
+
+// Conversations live in this browser only. A saved turn keeps the answer and its cited sources
+// (enough to show it again), not the full text of every retrieved chunk.
+const CONVERSATIONS_KEY = "conversations.v1";
+const CONV_OPEN_KEY = "conversationListOpen";
+const MAX_CONVERSATIONS = 50;
+const emptyState = $("empty").cloneNode(true);
+let conversations = loadConversations();
+let current = null;  // the open conversation; null until its first answer is saved
+
+function historyEntry(question, quote, answer) {
+  // Keep the quote in the history so later follow-ups still know what was meant.
+  const asked = quote ? `(Alıntı: ${quote}) ${question}` : question;
+  return { question: asked.slice(0, 500), answer: answer.slice(0, 4000) };
+}
+
+function loadConversations() {
+  try {
+    const list = JSON.parse(storageGet(CONVERSATIONS_KEY) || "[]");
+    return Array.isArray(list) ? list.filter((c) => c && c.id && Array.isArray(c.turns)) : [];
+  } catch {
+    return [];
+  }
+}
+
+function persistConversations() {
+  // Storage is limited (~5 MB): drop the oldest conversations until the list fits.
+  while (conversations.length) {
+    try {
+      localStorage.setItem(CONVERSATIONS_KEY, JSON.stringify(conversations));
+      return;
+    } catch {
+      if (conversations.length === 1) return;
+      conversations.pop();
+    }
+  }
+  storageSet(CONVERSATIONS_KEY, "[]");
+}
+
+function saveTurn(question, quote, data) {
+  const { retrieved, ...saved } = data;  // retrieved chunks are not shown again
+  if (!current) {
+    current = {
+      id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+      title: (quote ? `"${quote}" ${question}` : question).slice(0, 80),
+      turns: [],
+    };
+  }
+  current.turns.push({ question, quote, data: saved });
+  current.updated = Date.now();
+  conversations = [current, ...conversations.filter((c) => c.id !== current.id)].slice(0, MAX_CONVERSATIONS);
+  persistConversations();
+  renderConversationList();
+}
+
+function formatDate(ms) {
+  const date = new Date(ms);
+  const today = new Date().toDateString() === date.toDateString();
+  return today
+    ? date.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })
+    : date.toLocaleDateString("tr-TR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+}
+
+function renderConversationList() {
+  const list = $("conv-list");
+  list.replaceChildren(...conversations.map((conversation) => {
+    const item = document.createElement("li");
+    item.className = `conv-item${current && current.id === conversation.id ? " active" : ""}`;
+    const open = document.createElement("button");
+    open.type = "button";
+    open.className = "conv-open-button";
+    open.title = conversation.title;
+    const title = document.createElement("span");
+    title.className = "conv-title";
+    title.textContent = conversation.title;
+    const date = document.createElement("span");
+    date.className = "conv-date";
+    date.textContent = `${formatDate(conversation.updated)} · ${conversation.turns.length} soru`;
+    open.append(title, date);
+    open.addEventListener("click", () => openConversation(conversation.id));
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "conv-delete";
+    remove.title = "Sohbeti sil";
+    remove.setAttribute("aria-label", "Sohbeti sil");
+    remove.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    remove.addEventListener("click", () => deleteConversation(conversation.id));
+    item.append(open, remove);
+    return item;
+  }));
+  $("conv-empty").hidden = conversations.length > 0;
+}
+
+function resetChat() {
+  clearQuote();
+  hideQuoteButton();
+  history.length = 0;
+  messages.replaceChildren();
+  setPanelOpen(false);
+}
+
+function startNewConversation() {
+  current = null;
+  resetChat();
+  messages.append(emptyState.cloneNode(true));
+  renderConversationList();
+  input.focus();
+}
+
+function openConversation(id) {
+  if (busy) return;
+  const conversation = conversations.find((c) => c.id === id);
+  if (!conversation) return;
+  current = conversation;
+  resetChat();
+  for (const saved of conversation.turns) {
+    const turn = newTurn(saved.question, saved.quote);
+    renderResult(turn, saved.data);
+    history.push(historyEntry(saved.question, saved.quote, saved.data.answer));
+  }
+  messages.scrollTop = messages.scrollHeight;
+  renderConversationList();
+  if (narrowScreen.matches) setConversationListOpen(false);
+  input.focus();
+}
+
+function deleteConversation(id) {
+  if (busy) return;
+  const conversation = conversations.find((c) => c.id === id);
+  if (!conversation || !window.confirm(`"${conversation.title}" sohbeti silinsin mi?`)) return;
+  conversations = conversations.filter((c) => c.id !== id);
+  persistConversations();
+  if (current && current.id === id) startNewConversation();
+  else renderConversationList();
+}
+
+function setConversationListOpen(open) {
+  layout.classList.toggle("conv-open", open);
+  $("conv-toggle").setAttribute("aria-expanded", String(open));
+  storageSet(CONV_OPEN_KEY, open ? "1" : "0");
+}
+
+$("conv-toggle").addEventListener("click", () => setConversationListOpen(!layout.classList.contains("conv-open")));
+
+// On narrow screens the list is an overlay that hides the toggle: close it on Esc or an outside tap.
+const narrowScreen = window.matchMedia("(max-width: 900px)");
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && narrowScreen.matches && layout.classList.contains("conv-open")) {
+    setConversationListOpen(false);
+  }
+});
+document.addEventListener("click", (event) => {
+  if (narrowScreen.matches && layout.classList.contains("conv-open")
+      && !event.target.closest("#conv, #conv-toggle")) {
+    setConversationListOpen(false);
+  }
+});
+setConversationListOpen(storageGet(CONV_OPEN_KEY) === "1");
+renderConversationList();
 
 // --- health indicator ----------------------------------------------------------------------
 

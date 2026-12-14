@@ -51,11 +51,18 @@ svg {
 /* --- layout ------------------------------------------------------------------------------ */
 
 .layout {
+  --conv-width: 0px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 0 0;
+  grid-template-columns: var(--conv-width) minmax(0, 1fr) 0 0;
   height: 100vh;
 }
-.layout.panel-open { grid-template-columns: minmax(0, 1fr) 6px var(--panel-width); }
+.layout.conv-open { --conv-width: 260px; }
+/* Fixed columns: hidden items (closed list or PDF panel) must not shift the chat. */
+.layout > .conv { grid-column: 1; }
+.layout > .chat { grid-column: 2; }
+.layout > .resizer { grid-column: 3; }
+.layout > .pdf-panel { grid-column: 4; }
+.layout.panel-open { grid-template-columns: var(--conv-width) minmax(0, 1fr) 6px var(--panel-width); }
 
 .chat {
   position: relative;
@@ -75,6 +82,7 @@ svg {
   border-bottom: 1px solid var(--border);
 }
 .brand { font-size: 14px; font-weight: 500; color: var(--muted); letter-spacing: 0.2px; }
+.topbar-left { display: flex; align-items: center; gap: 10px; }
 .topbar-right { display: flex; align-items: center; gap: 12px; }
 
 .status {
@@ -386,7 +394,11 @@ body.resizing iframe { pointer-events: none; }  /* keep mouse events while dragg
 /* --- small screens: the panel covers the chat ---------------------------------------- */
 
 @media (max-width: 900px) {
-  .layout.panel-open { grid-template-columns: 0 0 calc(100vw - 56px); }
+  .layout.panel-open { grid-template-columns: 0 0 0 calc(100vw - 56px); }
+  .layout.panel-open .conv { display: none; }
+  /* The conversation list covers the chat instead of squeezing it. */
+  .layout.conv-open { --conv-width: 0px; }
+  .layout.conv-open .conv { position: fixed; z-index: 20; top: 0; bottom: 0; left: 56px; width: 260px; display: flex; }
   .layout.panel-open .chat { visibility: hidden; }
   .resizer { display: none !important; }
 }
@@ -637,3 +649,38 @@ table.compare td.rank, table.compare td.cell-status { text-align: center; font-w
 .diag-copy:hover { color: var(--text); }
 .diag-hint { margin: 0; padding: 10px 20px 16px; color: var(--faint); font-size: 12px; }
 .diag-hint code { font-family: var(--mono); color: var(--muted); }
+
+/* --- conversation history (left of the chat) ---------------------------------------------- */
+.conv {
+  display: none;
+  flex-direction: column;
+  min-width: 0;
+  height: 100vh;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+}
+.layout.conv-open .conv { display: flex; }
+.conv-head { padding: 19px 16px 12px; }
+.conv-heading { font: 11px var(--mono); letter-spacing: 1px; color: var(--faint); text-transform: uppercase; }
+.conv-list { flex: 1; list-style: none; margin: 0; padding: 0 8px; overflow-y: auto; }
+.conv-item { position: relative; }
+.conv-open-button {
+  display: block; width: 100%; padding: 8px 30px 8px 10px; text-align: left;
+  background: none; border: 1px solid transparent; border-radius: 8px; cursor: pointer;
+}
+.conv-open-button:hover { background: var(--surface-2); }
+.conv-item.active .conv-open-button { background: var(--green-soft); border-color: rgba(63, 185, 80, 0.35); }
+.conv-title {
+  display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  font-size: 13.5px; color: var(--text);
+}
+.conv-date { display: block; font: 11px var(--mono); color: var(--faint); }
+.conv-delete {
+  position: absolute; top: 8px; right: 6px; display: none; width: 22px; height: 22px; padding: 0;
+  place-items: center; background: none; border: none; border-radius: 5px; color: var(--faint); cursor: pointer;
+}
+.conv-delete svg { width: 14px; height: 14px; }
+.conv-item:hover .conv-delete, .conv-delete:focus-visible { display: grid; }
+.conv-delete:hover { color: var(--red); background: var(--surface-2); }
+.conv-empty, .conv-note { margin: 0; padding: 4px 18px 12px; color: var(--faint); font-size: 12.5px; }
+.conv-note { padding-top: 10px; border-top: 1px solid var(--border); }
