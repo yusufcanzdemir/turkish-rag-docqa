@@ -951,9 +951,11 @@ question and make the results of Phases 6–13 incomparable. A separate config a
 config-driven design carries over to another document type without code changes beyond
 cleaning.
 
-**Status / limits:** Checked on a handful of concept questions (plant reproduction → grade 9
-p. 38, Calvin cycle, plant hormones, reflex; off-topic questions refused by layer 1). The 0.80
-threshold was calibrated on ÖSYM text and is not yet validated on the textbooks. Some headings
+**Status / limits:** Evaluated on a 21-question mini set (docs/experiments.md, Phase 14):
+9 of 16 answerable questions correct and 6 partial (extra unsupported sentences), none wrong,
+5 of 5 unanswerable refused. Layer 1 (0.80, calibrated on ÖSYM) never fires on the textbooks:
+all top-1 scores are 0.81–0.90 and the unanswerable ones overlap the answerable ones, so the
+refusals come from the prompt (layer 2). Too few questions to recalibrate. Some headings
 in the grade-11 book have a dotless "I" in the PDF text layer ("BITKISEL HORMONLARIN"), so the
 section titles in citations show it too.
 

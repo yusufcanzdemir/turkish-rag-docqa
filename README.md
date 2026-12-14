@@ -215,6 +215,9 @@ from the list on the left of the chat.
 The pipeline is not tied to ÖSYM: `configs/meb_biology.yaml` uses the same settings on three MEB
 biology textbooks (grades 9–11) with its own data folders, Chroma collection, prompt variant and
 UI texts (`ui:` section), so the ÖSYM index and results are untouched (D-033).
+On a 21-question mini set (`data/eval/meb_questions.yaml`) it answers 9 of 16 concept questions
+correctly and 6 partially (correct core, an extra unsupported sentence), none wrongly, and refuses
+all 5 unanswerable ones; hallucinated sentences 0.12 (docs/experiments.md, Phase 14).
 
 ```bash
 # PDFs into data/raw/meb/ (see data/README.md), then:

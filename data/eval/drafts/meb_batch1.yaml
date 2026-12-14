@@ -35,7 +35,7 @@ questions:
     evidence: >-
       İç denge anlamına gelen homeostazi, organizmanın iç ortamının sabit kalmasını sağlayan bir
       dizi kontrol mekanizmasıdır.
-    review: pending
+    review: accepted
 
   - id: md02
     question: "Üç üst âlem sisteminde canlılar hangi gruplara ayrılır?"
@@ -51,7 +51,7 @@ questions:
     evidence: >-
       günümüzde canlılar, hücresel yapı ve moleküler özelliklerine göre bakteriler, arkeler ve
       ökaryotlar olmak üzere üç üst âlemde (domain) sınıflandırılmaktadır.
-    review: pending
+    review: accepted
 
   - id: md03
     question: "Lizozomların hücredeki görevi nedir?"
@@ -70,7 +70,7 @@ questions:
       Lizozomlar, hücre içi sindirimin gerçekleşmesi için gereken enzimleri içeren zarla çevrili
       keseciklerdir. Hücre içindeki yabancı partikülleri, yaşlı organelleri ve hücresel atıkları
       sindirerek hücrenin sağlığını korur.
-    review: pending
+    review: accepted
 
   # --- Grade 10 ---
 
@@ -88,7 +88,7 @@ questions:
     evidence: >-
       Nükleotit yapıda olan ATP molekülü; azotlu organik baz olan adenin, bir riboz şekeri ve üç
       tane fosfat grubundan oluşur.
-    review: pending
+    review: accepted
 
   - id: md05
     question: "Fotosentezin ışığın kullanılmadığı tepkimeleri bitki hücresinde nerede gerçekleşir?"
@@ -104,7 +104,7 @@ questions:
     evidence: >-
       Fotosentezin ışığın kullanılmadığı tepkimeleri, ökaryot hücrelerde kloroplastın stromasında;
       prokaryot hücrelerde ise sitoplazmada gerçekleşir.
-    review: pending
+    review: accepted
 
   - id: md06
     question: "Kemosentez nedir?"
@@ -121,7 +121,7 @@ questions:
     evidence: >-
       inorganik maddelerin oksidasyonu sonucu açığa çıkan kimyasal enerji ile inorganik
       maddelerden (H2O ve CO2) organik madde sentezine kemosentez denir.
-    review: pending
+    review: accepted
 
   - id: md07
     question: "Kimyasal sindirim gerçekleştiği yere göre kaça ayrılır?"
@@ -136,7 +136,7 @@ questions:
     evidence: >-
       Kimyasal sindirim, gerçekleştiği yere göre hücre içi ve hücre dışı sindirim olmak üzere
       ikiye ayrılır.
-    review: pending
+    review: accepted
 
   - id: md08
     question: "Fermantasyon nedir?"
@@ -154,7 +154,7 @@ questions:
       Glikoliz reaksiyonları sonucunda oluşan piruvatın farklı son ürünlere dönüştürüldüğü
       tepkimelere fermantasyon denir. Bu süreç ökaryot ve prokaryot hücrelerin sitoplazmasında
       oksijen ve ETS kullanılmadan [...] gerçekleşir.
-    review: pending
+    review: accepted
 
   # --- Grade 11 ---
 
@@ -173,7 +173,7 @@ questions:
     evidence: >-
       Bitkilerde görülen bu hareketler, uyaranın yönüne bağlı ise tropizma (yönelim); uyaranın
       yönüne bağlı değil ise nasti (ırganım) adını alır.
-    review: pending
+    review: accepted
 
   - id: md10
     question: "Bir nöron hangi temel kısımlardan oluşur?"
@@ -187,7 +187,7 @@ questions:
     tags: [concept, grade11]
     evidence: >-
       Bir nöron; hücre gövdesi, dendrit ve akson olmak üzere üç temel kısımdan oluşur.
-    review: pending
+    review: accepted
 
   - id: md11
     history:
@@ -203,7 +203,7 @@ questions:
     tags: [concept, grade11]
     evidence: >-
       Hücre gövdesi nöronun çekirdek, organeller ve sitoplazmayı bulunduran kısmıdır.
-    review: pending
+    review: accepted
 
   - id: md12
     question: "İki nöronlu refleks yayına örnek nedir?"
@@ -219,7 +219,7 @@ questions:
     evidence: >-
       İki nöronlu refleks yayının en iyi örneği diz kapağı refleksidir (Görsel 1.8.2). Yanda
       görüldüğü gibi iki nöronlu refleks yayında duyu nöronu ve motor nöron görev yapar.
-    review: pending
+    review: accepted
 
   - id: md13
     question: "Gözdeki rodopsin pigmentinin sentezi için hangi vitamin gereklidir?"
@@ -234,7 +234,7 @@ questions:
     evidence: >-
       Bu hücrelerde loş ortamdaki ışığı soğuran (absorbe eden) rodopsin pigmenti bulunur. Bu
       pigmentin sentezi için A vitamini gereklidir.
-    review: pending
+    review: accepted
 
   # --- Unanswerable (checked absences) ---
 
@@ -247,7 +247,7 @@ questions:
     notes: >-
       near-miss: blood and the circulatory system appear (grade 9, 2.6.1), blood groups do not.
       Verified: regex 'ABO|Rh|kan grubu|kan grupları' has 0 hits in the three books.
-    review: pending
+    review: accepted
 
   - id: md15
     question: "Down sendromu neden oluşur?"
@@ -258,7 +258,7 @@ questions:
     notes: >-
       near-miss: chromosomes are mentioned (17 hits), chromosomal disorders are not.
       Verified: regex 'Down sendromu' has 0 hits.
-    review: pending
+    review: accepted
 
   - id: md16
     question: "Hemofili hastalığı nasıl kalıtılır?"
@@ -269,7 +269,7 @@ questions:
     notes: >-
       near-miss: inheritance is not a topic of these grades' books. Verified: regex
       'hemofili|renk körlüğü' has 0 hits.
-    review: pending
+    review: accepted
 
   - id: md17
     question: "Doğal seçilim nedir?"
@@ -280,4 +280,4 @@ questions:
     notes: >-
       near-miss: adaptation and variation appear (grade 9, p. 39), natural selection does not.
       Verified: regex 'doğal seçilim' has 0 hits ('evrim' only inside 'çevrim').
-    review: pending
+    review: accepted

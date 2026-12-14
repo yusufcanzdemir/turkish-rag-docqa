@@ -66,3 +66,278 @@ questions:
     tags: [near_miss]
 
   # --- Your questions (m005 onwards) ---
+
+  # --- Drafted questions from meb_batch1.yaml, reviewed 2026-12-14 ---
+
+  - id: m005
+    question: Homeostazi nedir?
+    type: factual
+    answerable: true
+    reference_answer: Homeostazi iç denge demektir; organizmanın iç ortamının sabit kalmasını sağlayan bir
+      dizi kontrol mekanizmasıdır.
+    key_facts:
+    - iç denge
+    - kontrol mekanizması
+    gold_sources:
+    - file: biyoloji-dersi-9sinif-ders-kitabi_20261006_220008_456.pdf
+      page: 38
+    origin: drafted
+    tags:
+    - concept
+    - grade9
+    notes: 'Draft md01 (meb_batch1.yaml), review: accepted.'
+
+  - id: m006
+    question: Üç üst âlem sisteminde canlılar hangi gruplara ayrılır?
+    type: list
+    answerable: true
+    reference_answer: Bakteriler, arkeler ve ökaryotlar.
+    key_facts:
+    - bakteriler
+    - arkeler
+    - ökaryotlar
+    gold_sources:
+    - file: biyoloji-dersi-9sinif-ders-kitabi_20261006_220008_456.pdf
+      page: 130
+    - file: biyoloji-dersi-9sinif-ders-kitabi_20261006_220008_456.pdf
+      page: 97
+    origin: drafted
+    tags:
+    - concept
+    - grade9
+    notes: 'Draft md02 (meb_batch1.yaml), review: accepted.'
+
+  - id: m007
+    question: Lizozomların hücredeki görevi nedir?
+    type: factual
+    answerable: true
+    reference_answer: Lizozomlar hücre içi sindirim için gereken enzimleri içeren zarla çevrili keseciklerdir;
+      yabancı partikülleri, yaşlı organelleri ve hücresel atıkları sindirerek hücrenin sağlığını korurlar.
+    key_facts:
+    - hücre içi sindirim
+    - enzim
+    gold_sources:
+    - file: biyoloji-dersi-9sinif-ders-kitabi_20261006_220008_456.pdf
+      page: 105
+    origin: drafted
+    tags:
+    - concept
+    - grade9
+    notes: 'Draft md03 (meb_batch1.yaml), review: accepted.'
+
+  - id: m008
+    question: ATP molekülü hangi yapılardan oluşur?
+    type: list
+    answerable: true
+    reference_answer: ATP; adenin bazı, bir riboz şekeri ve üç fosfat grubundan oluşur.
+    key_facts:
+    - adenin
+    - riboz
+    - fosfat
+    gold_sources:
+    - file: biyoloji-dersi-10sinif-ders-kitabi_20261013_171142_303.pdf
+      page: 18
+    - file: biyoloji-dersi-10sinif-ders-kitabi_20261013_171142_303.pdf
+      page: 20
+    origin: drafted
+    tags:
+    - concept
+    - grade10
+    notes: 'Draft md04 (meb_batch1.yaml), review: accepted.'
+
+  - id: m009
+    question: Fotosentezin ışığın kullanılmadığı tepkimeleri bitki hücresinde nerede gerçekleşir?
+    type: factual
+    answerable: true
+    reference_answer: Ökaryot hücrelerde kloroplastın stromasında (prokaryotlarda sitoplazmada) gerçekleşir.
+    key_facts:
+    - stroma
+    gold_sources:
+    - file: biyoloji-dersi-10sinif-ders-kitabi_20261013_171142_303.pdf
+      page: 26
+    origin: drafted
+    tags:
+    - concept
+    - grade10
+    notes: 'Draft md05 (meb_batch1.yaml), review: accepted.'
+
+  - id: m010
+    question: Kemosentez nedir?
+    type: factual
+    answerable: true
+    reference_answer: Bazı canlıların, inorganik maddelerin oksidasyonundan açığa çıkan kimyasal enerjiyle
+      inorganik maddelerden (H2O ve CO2) organik madde sentezlemesidir.
+    key_facts:
+    - kimyasal enerji
+    - oksidasyon
+    gold_sources:
+    - file: biyoloji-dersi-10sinif-ders-kitabi_20261013_171142_303.pdf
+      page: 39
+    origin: drafted
+    tags:
+    - concept
+    - grade10
+    notes: 'Draft md06 (meb_batch1.yaml), review: accepted.'
+
+  - id: m011
+    question: Kimyasal sindirim gerçekleştiği yere göre kaça ayrılır?
+    type: factual
+    answerable: true
+    reference_answer: 'İkiye ayrılır: hücre içi sindirim ve hücre dışı sindirim.'
+    key_facts:
+    - hücre içi
+    - hücre dışı
+    gold_sources:
+    - file: biyoloji-dersi-10sinif-ders-kitabi_20261013_171142_303.pdf
+      page: 41
+    origin: drafted
+    tags:
+    - concept
+    - grade10
+    notes: 'Draft md07 (meb_batch1.yaml), review: accepted.'
+
+  - id: m012
+    question: Fermantasyon nedir?
+    type: factual
+    answerable: true
+    reference_answer: Glikoliz sonucunda oluşan piruvatın farklı son ürünlere dönüştürüldüğü tepkimelerdir;
+      oksijen ve ETS kullanılmadan sitoplazmada gerçekleşir.
+    key_facts:
+    - piruvat
+    - oksijen
+    gold_sources:
+    - file: biyoloji-dersi-10sinif-ders-kitabi_20261013_171142_303.pdf
+      page: 69
+    origin: drafted
+    tags:
+    - concept
+    - grade10
+    notes: 'Draft md08 (meb_batch1.yaml), review: accepted.'
+
+  - id: m013
+    question: Bitkilerde tropizma ile nasti hareketleri arasındaki fark nedir?
+    type: factual
+    answerable: true
+    reference_answer: Hareket uyaranın yönüne bağlıysa tropizma (yönelim), uyaranın yönüne bağlı değilse
+      nasti (ırganım) adını alır.
+    key_facts:
+    - uyaranın yönüne bağlı
+    gold_sources:
+    - file: biyoloji-dersi-11sinif-ders-kitabi_20261004_221656_902.pdf
+      page: 32
+    origin: drafted
+    tags:
+    - concept
+    - grade11
+    notes: 'Draft md09 (meb_batch1.yaml), review: accepted.'
+
+  - id: m014
+    question: Bir nöron hangi temel kısımlardan oluşur?
+    type: list
+    answerable: true
+    reference_answer: Hücre gövdesi, dendrit ve akson.
+    key_facts:
+    - hücre gövdesi
+    - dendrit
+    - akson
+    gold_sources:
+    - file: biyoloji-dersi-11sinif-ders-kitabi_20261004_221656_902.pdf
+      page: 49
+    origin: drafted
+    tags:
+    - concept
+    - grade11
+    notes: 'Draft md10 (meb_batch1.yaml), review: accepted.'
+
+  - id: m015
+    history:
+    - Bir nöron hangi temel kısımlardan oluşur?
+    question: Bunlardan hangisi çekirdeği bulundurur?
+    type: multi_turn
+    answerable: true
+    reference_answer: Hücre gövdesi; çekirdek, organeller ve sitoplazma bu kısımdadır.
+    key_facts:
+    - hücre gövdesi
+    gold_sources:
+    - file: biyoloji-dersi-11sinif-ders-kitabi_20261004_221656_902.pdf
+      page: 49
+    origin: drafted
+    tags:
+    - concept
+    - grade11
+    notes: 'Draft md11 (meb_batch1.yaml), review: accepted.'
+
+  - id: m016
+    question: İki nöronlu refleks yayına örnek nedir?
+    type: factual
+    answerable: true
+    reference_answer: Diz kapağı refleksi; bu refleks yayında yalnızca duyu nöronu ve motor nöron görev
+      yapar.
+    key_facts:
+    - diz kapağı
+    gold_sources:
+    - file: biyoloji-dersi-11sinif-ders-kitabi_20261004_221656_902.pdf
+      page: 86
+    origin: drafted
+    tags:
+    - concept
+    - grade11
+    notes: 'Draft md12 (meb_batch1.yaml), review: accepted.'
+
+  - id: m017
+    question: Gözdeki rodopsin pigmentinin sentezi için hangi vitamin gereklidir?
+    type: factual
+    answerable: true
+    reference_answer: A vitamini.
+    key_facts:
+    - A vitamini
+    gold_sources:
+    - file: biyoloji-dersi-11sinif-ders-kitabi_20261004_221656_902.pdf
+      page: 53
+    origin: drafted
+    tags:
+    - concept
+    - grade11
+    notes: 'Draft md13 (meb_batch1.yaml), review: accepted.'
+
+  - id: m018
+    question: Kan grupları nelerdir ve ABO sistemi nasıl belirlenir?
+    type: unanswerable
+    answerable: false
+    origin: drafted
+    tags:
+    - near_miss
+    notes: 'near-miss: blood and the circulatory system appear (grade 9, 2.6.1), blood groups do not. Verified:
+      regex ''ABO|Rh|kan grubu|kan grupları'' has 0 hits in the three books. Draft md14 (meb_batch1.yaml),
+      review: accepted.'
+
+  - id: m019
+    question: Down sendromu neden oluşur?
+    type: unanswerable
+    answerable: false
+    origin: drafted
+    tags:
+    - near_miss
+    notes: 'near-miss: chromosomes are mentioned (17 hits), chromosomal disorders are not. Verified: regex
+      ''Down sendromu'' has 0 hits. Draft md15 (meb_batch1.yaml), review: accepted.'
+
+  - id: m020
+    question: Hemofili hastalığı nasıl kalıtılır?
+    type: unanswerable
+    answerable: false
+    origin: drafted
+    tags:
+    - near_miss
+    notes: 'near-miss: inheritance is not a topic of these grades'' books. Verified: regex ''hemofili|renk
+      körlüğü'' has 0 hits. Draft md16 (meb_batch1.yaml), review: accepted.'
+
+  - id: m021
+    question: Doğal seçilim nedir?
+    type: unanswerable
+    answerable: false
+    origin: drafted
+    tags:
+    - near_miss
+    notes: 'near-miss: adaptation and variation appear (grade 9, p. 39), natural selection does not. Verified:
+      regex ''doğal seçilim'' has 0 hits (''evrim'' only inside ''çevrim''). Draft md17 (meb_batch1.yaml),
+      review: accepted.'
