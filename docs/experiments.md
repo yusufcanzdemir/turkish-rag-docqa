@@ -835,11 +835,32 @@ tables, near misses and multi-hop); they only show that the pipeline carries ove
 - **Follow-up rewriting failed once (m015).** "Bunlardan hangisi çekirdeği bulundurur?" after
   "Bir nöron hangi temel kısımlardan oluşur?" was rewritten as a statement ("... soruluyor.");
   the rewrite guard rejects outputs that are not questions, so retrieval used the bare follow-up,
-  found cell-nucleus pages and the model refused. Same weakness as on the ÖSYM side (README,
-  limitations).
+  found cell-nucleus pages and the model refused. Fixed afterwards (D-035, below).
 - **Evaluation-set issues, not system errors:** m005 ("Homeostazi nedir?") was answered correctly
   from grade 11 p. 151, a page the set does not list as gold (grade 9 p. 38 only), hence the
   retrieval miss; m003's key fact "olgunlaşmayı" is a word form the model did not use
   ("olgunlaşmasını"). Left unchanged in this run; fix before the next one.
 - Cleaning mattered: before the soft-hyphen fix the grade-9 text had 952 split words
   ("hay- vanlarda") in exactly the chapters the concept questions come from.
+
+### Fallback for rejected follow-up rewrites (D-035)
+
+When the rewrite is rejected, retrieval now uses the previous question followed by the follow-up
+(the user's own words) instead of the bare follow-up. Run:
+`results/20261214-180029_meb_biology_answers` (judge qwen3.5:9b), same set and config.
+
+| metric (MEB, 21 q) | before | after |
+|---|---|---|
+| judge: correct / partial / wrong (answerable) | 9 / 6 / 0 | 10 / 6 / 0 |
+| strict accuracy | 0.81 | 0.88 |
+| answerable refused | 1 / 16 | 0 / 16 |
+| unanswerable refused | 5 / 5 | 5 / 5 |
+| hallucinated sentences | 0.12 | 0.11 |
+
+Only m015 changed: the query "Bir nöron hangi temel kısımlardan oluşur? Bunlardan hangisi
+çekirdeği bulundurur?" retrieves grade 11 p. 49 at rank 1 and the answer names the cell body.
+The other 20 verdicts are identical. ÖSYM set: the fallback only runs when a rewrite is rejected;
+all 7 multi-turn rewrites of the final run were accepted, and regenerating them with the current
+code gives the same 7 rewrites, so the 148-question results are unchanged by construction and
+were not re-run.
+

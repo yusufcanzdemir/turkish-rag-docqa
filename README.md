@@ -247,9 +247,9 @@ must have a text layer (scanned PDFs are rejected, there is no OCR). Uploads use
 The pipeline is not tied to ÖSYM: `configs/meb_biology.yaml` uses the same settings on three MEB
 biology textbooks (grades 9–11) with its own data folders, Chroma collection, prompt variant and
 UI texts (`ui:` section), so the ÖSYM index and results are untouched (D-033).
-On a 21-question mini set (`data/eval/meb_questions.yaml`) it answers 9 of 16 concept questions
+On a 21-question mini set (`data/eval/meb_questions.yaml`) it answers 10 of 16 concept questions
 correctly and 6 partially (correct core, an extra unsupported sentence), none wrongly, and refuses
-all 5 unanswerable ones; hallucinated sentences 0.12 (docs/experiments.md, Phase 14).
+all 5 unanswerable ones; hallucinated sentences 0.11 (docs/experiments.md, Phase 14).
 
 ```bash
 # PDFs into data/raw/meb/ (see data/README.md), then:
@@ -330,7 +330,8 @@ Known limitations of the final system:
 - **Multi-hop questions**: programme conditions are numbers ("Bk. 320") explained ~400 pages
   later; the explanation is usually not retrieved (2 of 9 correct).
 - **Follow-up rewriting** can replace an entity of the new question with one from the
-  conversation (KPSS → YKS seen in the UI).
+  conversation (KPSS → YKS seen in the UI). When the rewrite is rejected (not a question), the
+  previous question is searched together with the follow-up (D-035).
 - **Fee tables** of foundation universities have no grid lines and are extracted as fragmented text.
 - **Evaluation**: 148 questions from one institution, 83 of them LLM-drafted and human-checked;
   no human labels for the extended-set answers; the LLM judge agrees only moderately with humans.

@@ -952,7 +952,7 @@ config-driven design carries over to another document type without code changes 
 cleaning.
 
 **Status / limits:** Evaluated on a 21-question mini set (docs/experiments.md, Phase 14):
-9 of 16 answerable questions correct and 6 partial (extra unsupported sentences), none wrong,
+9 of 16 answerable questions correct and 6 partial (10 after D-035) (extra unsupported sentences), none wrong,
 5 of 5 unanswerable refused. Layer 1 (0.80, calibrated on ÖSYM) never fires on the textbooks:
 all top-1 scores are 0.81–0.90 and the unanswerable ones overlap the answerable ones, so the
 refusals come from the prompt (layer 2). Too few questions to recalibrate. Some headings
@@ -992,4 +992,21 @@ chunks, ready in 6 s on GPU; cited pages open in the PDF panel). Not evaluated w
 set: the 0.80 threshold and the prompt were calibrated on ÖSYM and may refuse more or less often
 on other documents. Uploads are stored only on the server's machine and are not authenticated;
 the server is meant to run locally.
+
+## D-035: A rejected follow-up rewrite falls back to "previous question + follow-up"
+
+**Decision:** If the rewritten follow-up is rejected by the guard (not a single question ending in
+"?", or too long), retrieval uses the most recent earlier question followed by the follow-up
+(and the quote, if any), e.g. "Bir nöron hangi temel kısımlardan oluşur? Bunlardan hangisi
+çekirdeği bulundurur?". Before, it used the follow-up alone.
+
+**Why:** A bare follow-up ("Bunlardan hangisi …?", "Peki kaç kişi alıyor?") has no topic, so
+retrieval finds unrelated pages and the model refuses (m015). The guard itself stays: a rejected
+rewrite may be an answer and may be invented (Phase 5). The fallback contains only the user's
+own words, so it cannot add invented content; the cost is a longer query whose earlier topic may
+dominate when the user changes topic, which only matters in the rare rejected case.
+
+**Status:** MEB mini set: m015 fixed, the other 20 verdicts unchanged (docs/experiments.md,
+Phase 14). ÖSYM: no rewrite of the 7 multi-turn questions is rejected, so the 148-question
+results are unchanged and were not re-run.
 
