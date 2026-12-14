@@ -54,6 +54,9 @@ class Answer:
         retrieved: All chunks retrieved for the question.
         timings: Seconds per stage ("rewrite", "retrieval", "generation", "total").
         llm: Raw LLM response of the answer step, None if the LLM was not called.
+        support: How strongly the best retrieved chunk matches the question ("high", "medium",
+            "low"; see ``support_level``); None when abstaining or when the pipeline has no
+            support thresholds.
     """
 
     question: str
@@ -67,6 +70,7 @@ class Answer:
     retrieved: list[SearchResult] = field(default_factory=list)
     timings: dict[str, float] = field(default_factory=dict)
     llm: LLMResponse | None = None
+    support: str | None = None
 
 
 def is_no_answer(text: str) -> bool:
@@ -95,6 +99,36 @@ def clean_rewrite(text: str, original: str) -> str:
     if not candidate or len(candidate) > _MAX_REWRITE_LENGTH or not candidate.endswith("?"):
         return original
     return candidate
+
+
+@dataclass(frozen=True)
+class SupportThresholds:
+    """Reranker-score bands of the source-support indicator.
+
+    Attributes:
+        high: Top reranker score at or above which support is "high".
+        low: Top reranker score below which support is "low"; in between it is "medium".
+    """
+
+    high: float
+    low: float
+
+    def __post_init__(self) -> None:
+        """Reject bands in the wrong order."""
+        if not 0.0 <= self.low <= self.high:
+            raise ValueError(f"Support thresholds need 0 <= low <= high, got {self}")
+
+
+def support_level(score: float, thresholds: SupportThresholds) -> str:
+    """Band of a top reranker score: "high", "medium" or "low".
+
+    A weak signal (D-036: on the 148 ÖSYM questions the top reranker score separates correct
+    from other answers with AUC 0.66): it tells the user how well the sources match the
+    question, not whether the answer is right.
+    """
+    if score >= thresholds.high:
+        return "high"
+    return "medium" if score >= thresholds.low else "low"
 
 
 def with_quote(question: str, quote: str | None) -> str:
@@ -130,6 +164,8 @@ class RAGPipeline:
         rewrite_followups: Rewrite questions that come with a history.
         max_history_turns: Number of most recent turns used for rewriting.
         system_prompt: System prompt of the answer step (see ``prompts.SYSTEM_PROMPTS``).
+        support: Bands of the source-support indicator, applied to the score of the best
+            retrieved chunk (must be a reranker score); None disables the indicator.
     """
 
     def __init__(
@@ -141,6 +177,7 @@ class RAGPipeline:
         rewrite_followups: bool = True,
         max_history_turns: int = 3,
         system_prompt: str = SYSTEM_PROMPT,
+        support: SupportThresholds | None = None,
     ) -> None:
         """Store the components."""
         self.retriever = retriever
@@ -150,6 +187,7 @@ class RAGPipeline:
         self.rewrite_followups = rewrite_followups
         self.max_history_turns = max_history_turns
         self.system_prompt = system_prompt
+        self.support = support
 
     def rewrite(self, question: str, history: list[Turn], quote: str | None = None) -> str:
         """Turn a follow-up (or a reply to a quote) into a standalone question.
@@ -262,5 +300,6 @@ class RAGPipeline:
             invalid_citations=invalid,
             timings=timings,
             llm=response,
+            support=support_level(results[0].score, self.support) if self.support else None,
             **base,
         )

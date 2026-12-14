@@ -23,6 +23,7 @@ from rag_assistant.chunking import build_chunker
 from rag_assistant.chunking.base import Chunk
 from rag_assistant.embedding import Embedder, build_embedder
 from rag_assistant.generation import LLM, RAGPipeline, build_llm
+from rag_assistant.generation.answer import SupportThresholds
 from rag_assistant.generation.prompts import SYSTEM_PROMPTS
 from rag_assistant.ingestion.base import PageText
 from rag_assistant.reranking import Reranker, RerankingRetriever, build_reranker
@@ -177,6 +178,7 @@ def build_reranker_from_config(config: PipelineConfig) -> Reranker:
     options = dict(config["reranking"])
     options.pop("enabled", None)
     options.pop("candidates", None)
+    options.pop("support", None)  # source-support bands, used by the pipeline
     return build_reranker(options.pop("backend"), **options)
 
 
@@ -371,6 +373,8 @@ def build_rag_from_config(
     retrieval = config["retrieval"]
     conversation = config.data.get("conversation", {})
     prompt = config["generation"].get("system_prompt", "default")
+    reranking = config.data.get("reranking") or {}
+    bands = reranking.get("support") if reranking.get("enabled") else None
     if prompt not in SYSTEM_PROMPTS:
         raise ValueError(f"Unknown system prompt '{prompt}'. Available: {sorted(SYSTEM_PROMPTS)}")
     return RAGPipeline(
@@ -381,4 +385,5 @@ def build_rag_from_config(
         rewrite_followups=conversation.get("rewrite_followups", False),
         max_history_turns=conversation.get("max_history_turns", 0),
         system_prompt=SYSTEM_PROMPTS[prompt],
+        support=SupportThresholds(**bands) if bands else None,
     )

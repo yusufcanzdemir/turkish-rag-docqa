@@ -162,6 +162,33 @@ function renderSources(container, sources) {
   }
 }
 
+// Source-support indicator (D-036): how well the best source matches the question, from the
+// reranker score. A weak signal, so the wording never promises that the answer is right.
+const SUPPORT = {
+  high: {
+    label: "Kaynak desteği: yüksek",
+    hint: "En iyi kaynak parçası soruyla güçlü biçimde eşleşiyor. Bu, cevabın doğru olduğunu garanti etmez; önemli bilgileri kaynaktan kontrol et.",
+  },
+  medium: {
+    label: "Kaynak desteği: orta",
+    hint: "Kaynaklar soruyla yalnızca kısmen eşleşiyor. Cevap eksik ya da hatalı olabilir; kaynakları kontrol et.",
+  },
+  low: {
+    label: "Kaynak desteği: düşük — cevabı kaynaklardan doğrula",
+    hint: "Soruyla güçlü eşleşen bir kaynak parçası bulunamadı. Bu cevaplar değerlendirmede çoğunlukla eksik ya da hatalıydı.",
+  },
+};
+
+function renderSupport(turn, level) {
+  const info = SUPPORT[level];
+  const el = turn.querySelector(".turn-support");
+  if (!info || !el) return;
+  el.className = `turn-support support-${level}`;
+  el.title = info.hint;
+  el.querySelector(".support-text").textContent = info.label;
+  el.hidden = false;
+}
+
 function renderResult(turn, data) {
   const answer = turn.querySelector(".turn-answer");
   const byNumber = new Map(data.sources.map((s) => [s.number, s]));
@@ -184,6 +211,7 @@ function renderResult(turn, data) {
       });
     });
   }
+  if (!data.abstained && data.support) renderSupport(turn, data.support);
   renderSources(turn.querySelector(".turn-sources"), data.sources);
 
   const t = data.timings;

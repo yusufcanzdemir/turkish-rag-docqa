@@ -57,6 +57,7 @@ class FakePipeline:
             retrieved=retrieved,
             timings={"retrieval": 0.1, "generation": 2.0, "total": 2.1},
             llm=LLMResponse("...", 100, 10, 2.0),
+            support="high",
         )
 
 
@@ -362,3 +363,15 @@ def test_upload_rejects_non_pdf_and_unknown_documents(tmp_path: Path) -> None:
 def test_uploads_disabled_without_a_store(client: TestClient) -> None:
     assert client.get("/api/documents").json()["enabled"] is False
     assert client.post("/api/documents?filename=a.pdf", content=b"%PDF-").status_code == 404
+
+
+def test_ask_returns_the_support_level(tmp_path: Path) -> None:
+    with _client(tmp_path) as client:
+        data = client.post("/api/ask", json={"question": "Soru?"}).json()
+    assert data["support"] == "high"
+
+
+def test_page_has_the_support_indicator_template(tmp_path: Path) -> None:
+    with _client(tmp_path) as client:
+        html = client.get("/").text
+    assert 'class="turn-support"' in html

@@ -106,6 +106,11 @@ class AskResponse(BaseModel):
     retrieved: list[SourceOut] = Field(description="All chunks given to the LLM")
     invalid_citations: list[int]
     timings: dict[str, float]
+    support: str | None = Field(
+        default=None,
+        description="How well the best source matches the question: high, medium, low; "
+        "None when abstaining or when the config sets no bands (D-036)",
+    )
 
 
 class HealthResponse(BaseModel):
@@ -301,6 +306,7 @@ def to_response(answer: Answer, document: str | None = None) -> AskResponse:
         retrieved=[_source_out(i, r, document) for i, r in enumerate(answer.retrieved, start=1)],
         invalid_citations=answer.invalid_citations,
         timings={k: round(v, 3) for k, v in answer.timings.items()},
+        support=answer.support,
     )
 
 

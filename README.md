@@ -232,6 +232,11 @@ uvicorn app.api:app
 Conversations are saved in the browser (localStorage, one list per config) and can be reopened
 from the list on the left of the chat.
 
+Each answer shows a **source-support** badge (high / medium / low) from the reranker score of the
+best source. It says how well the sources match the question, not whether the answer is right:
+on the 148 ÖSYM questions, answers with high support were correct 66% of the time and wrong 7%;
+with medium support 37% and 32%; the 6 low-support answers were all partial or wrong (D-036).
+
 **Your own PDF:** click the assistant name at the top of the chat ("ÖSYM Kılavuz Asistanı ▾"),
 then drop a PDF into the dialog (or click to choose one). The server extracts, chunks and indexes
 it in the background with the same settings as the main config, in its own folder

@@ -1010,3 +1010,36 @@ dominate when the user changes topic, which only matters in the rare rejected ca
 Phase 14). ÖSYM: no rewrite of the 7 multi-turn questions is rejected, so the 148-question
 results are unchanged and were not re-run.
 
+## D-036: A source-support badge from the top reranker score, not a "confidence" score
+
+**Decision:** Every answer that is not a refusal gets a level from the reranker score of the best
+retrieved chunk: high (≥ 0.80), medium (0.15–0.80), low (< 0.15). The thresholds are in
+`reranking.support` of `final_struct_rerank.yaml` and `meb_biology.yaml` (uploads inherit them);
+without a reranker there is no badge, because RRF and cosine scores have other scales. The UI
+calls it "Kaynak desteği" and its tooltip says that high support does not guarantee a correct
+answer.
+
+**Evidence** (run `20261213-221132_final_struct_rerank_nogate_answers`, layer 1 off, 105
+answered questions, judge qwen3.5:9b; answering an unanswerable question counts as wrong):
+
+| band | answers | correct | partial | wrong |
+|---|---|---|---|---|
+| high (≥ 0.80) | 80 | 0.66 | 0.26 | 0.07 |
+| medium (0.15–0.80) | 19 | 0.37 | 0.26 | 0.32 (1 answer not judged) |
+| low (< 0.15) | 6 | 0.00 | 0.67 | 0.33 |
+
+The top reranker score separates correct from other answers with AUC 0.66; the dense cosine
+used by layer 1 only reaches 0.55. On the MEB set the 16 answered questions score 0.56–1.00
+(15 of 16 high) and the 5 unanswerable ones 0.002–0.17.
+
+**Why these thresholds and this wording:** 0.15 and 0.80 are the thresholds Phase 12 fitted as
+refusal gates (partial = 0 and partial = −1); they are reused, not fitted again on the bands
+above, but they come from the same 148 questions, so the table is in-sample. The signal is weak,
+so it is shown as how well the sources match, not as a probability that the answer is right,
+and the answer is still shown at every level (Phase 12: refusing on it does not pay off when
+partial answers count as useful).
+
+**Status:** Checked in the browser: "ALES eşit ağırlık … sözel testin ağırlığı" → high;
+"e-YDS sınavının ücreti" → medium (the answer gives the YDS/2 fee, a wrong exam); "normal kol
+saati de mi yasak" → low (the sources do not answer it).
+

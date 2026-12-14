@@ -724,3 +724,18 @@ table.compare td.rank, table.compare td.cell-status { text-align: center; font-w
 .drop-hint { font-size: 13px; }
 .drop.error .drop-hint { color: var(--red); }
 .conv-doc { display: block; color: var(--green); font: 11px var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Source-support indicator under an answer (D-036). */
+.turn-support {
+  display: inline-flex; align-items: center; gap: 7px;
+  margin: 12px 0 0; padding: 3px 10px 3px 8px;
+  border: 1px solid var(--border-strong); border-radius: 999px;
+  font: 11px var(--mono); color: var(--muted); cursor: help;
+}
+.turn-support[hidden] { display: none; }
+.support-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); flex: none; }
+.support-high .support-dot { background: var(--green); }
+.support-medium .support-dot { background: var(--amber); }
+.support-low { color: var(--text); border-color: rgba(248, 81, 73, 0.45); }
+.support-low .support-dot { background: var(--red); }
+

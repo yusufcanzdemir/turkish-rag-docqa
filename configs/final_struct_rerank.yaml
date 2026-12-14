@@ -65,6 +65,7 @@ reranking:
   batch_size: 16
   device: auto
   fp16: true
+  support: {high: 0.80, low: 0.15}  # source-support indicator bands on the top reranker score (D-036)
 
 generation:
   backend: ollama                  # see rag_assistant.generation.LLMS
