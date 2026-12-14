@@ -1,0 +1,23 @@
+{
+  "environment": {
+    "python": "3.11.18",
+    "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+    "git_commit": "4bac522d55b837750e5eb1a89c1dc8eaf4faa0e3",
+    "git_dirty": true,
+    "packages": {
+      "torch": "2.14.1",
+      "transformers": "5.24.1",
+      "sentence-transformers": "6.1.0",
+      "chromadb": "1.5.9",
+      "pymupdf": "1.28.2",
+      "bitsandbytes": "0.51.0"
+    },
+    "gpu": null
+  },
+  "run": {
+    "eval_set": "data/eval/questions.yaml",
+    "questions": 148,
+    "replayed_from": "results/20261213-221132_final_struct_rerank_nogate_answers",
+    "eval_set_sha1": "cc1ec96d1768"
+  }
+}
