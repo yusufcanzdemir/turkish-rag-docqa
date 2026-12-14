@@ -44,13 +44,27 @@
   const judgeOf = (run) => (run.judges || {})[JUDGE] || null;
   const refusedText = (u) => (u ? `${Math.round(u.correct_abstention_rate * u.n)}/${u.n}` : "–");
 
-  // Redraws a chart now and on every window resize (charts are drawn at the real pixel width).
+  // Charts are drawn at the real pixel width of their box and redrawn whenever that width
+  // changes: window resizes, but also the page scroll bar appearing after the first draw, which
+  // used to leave charts 15 px wider than their box (with a horizontal scroll bar).
   const charts = [];
   let drawn = false;  // after the first full render, new charts (filter changes) draw at once
+  const drawnWidth = new WeakMap();
+  const observer = new ResizeObserver((entries) => {
+    for (const entry of entries) {
+      const box = entry.target;
+      const width = Math.floor(box.clientWidth);
+      if (!width || width === drawnWidth.get(box) || !box.isConnected) continue;
+      drawnWidth.set(box, width);
+      box._draw();
+    }
+  });
   function chart(parent, draw) {
     const box = h("div", { class: "chart" });
     parent.append(box);
-    charts.push(() => { if (box.isConnected) draw(box); });
+    box._draw = () => { if (box.isConnected) draw(box); };
+    charts.push(box._draw);
+    observer.observe(box);
     if (drawn) draw(box);
     return box;
   }
@@ -410,12 +424,6 @@
     $("stats-updated").textContent = `güncellendi ${new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}`;
   }
 
-  let resizeTimer = null;
-  window.addEventListener("resize", () => {
-    if (statsView.hidden || !data) return;
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => charts.forEach((draw) => draw()), 150);
-  });
 
   function syncHash(stats = !statsView.hidden) {
     const ids = compare.length ? `&compare=${compare.map(encodeURIComponent).join(",")}` : "";
