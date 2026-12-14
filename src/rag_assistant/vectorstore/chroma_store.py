@@ -129,3 +129,19 @@ class ChromaStore:
     def index_metadata(self) -> dict[str, str]:
         """Index-level information stored by ``reset``."""
         return dict(self.collection.metadata or {})
+
+    def get_embeddings(self, ids: list[str]) -> np.ndarray:
+        """Stored embeddings of the given chunk ids, in the order of ``ids``.
+
+        Raises:
+            KeyError: If an id is not in the collection.
+        """
+        found: dict[str, np.ndarray] = {}
+        batch = self.client.get_max_batch_size()
+        for start in range(0, len(ids), batch):
+            part = self.collection.get(ids=ids[start : start + batch], include=["embeddings"])
+            found.update(zip(part["ids"], part["embeddings"], strict=True))
+        missing = [i for i in ids if i not in found]
+        if missing:
+            raise KeyError(f"{len(missing)} ids not in the index, e.g. {missing[:3]}")
+        return np.asarray([found[i] for i in ids], dtype=np.float32)

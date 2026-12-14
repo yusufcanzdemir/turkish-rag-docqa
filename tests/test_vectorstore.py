@@ -63,6 +63,13 @@ def test_hnsw_ef_search_is_set_on_new_collections(tmp_path: Path) -> None:
     assert store.collection.configuration_json["hnsw"]["ef_search"] == 500
 
 
+def test_get_embeddings_returns_vectors_in_the_requested_order(store: ChromaStore) -> None:
+    vectors = store.get_embeddings(["c", "a"])
+    np.testing.assert_allclose(vectors, [[0.0, 0.0, 1.0], [1.0, 0.0, 0.0]])
+    with pytest.raises(KeyError, match="1 ids"):
+        store.get_embeddings(["a", "missing"])
+
+
 def test_clients_opened_from_parallel_threads_all_work(tmp_path: Path) -> None:
     # Regression: the UI opens the index (pipeline loader) and the setup check at the same time;
     # unsynchronised, chromadb failed with KeyError in one thread and AttributeError in the other.
