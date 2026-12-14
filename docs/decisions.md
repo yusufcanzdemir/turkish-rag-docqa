@@ -815,3 +815,54 @@ strings give vectors identical to the model's own prompts. The model card's TR-T
 (retrieval 60.86 vs E5 58.57) are averages over 47 datasets and did not carry over to this
 collection. The reranker score is a better abstention signal than either dense cosine
 (AUC 0.77 for both configs) but has no loss-free threshold; see future work.
+
+---
+
+## D-031: Layer 1 stays on the dense cosine at 0.80; a reranker gate does not pay off
+
+**Date:** 2026-12-14
+
+**Decision:** No change to the abstention mechanism. Layer 1 keeps the dense cosine threshold
+0.80 (D-011, D-029); no reranker-score or combined gate is added. Gates are compared offline with
+`scripts/analyze_gate.py` (`rag_assistant.evaluation.gate`), which answers records now support
+through the ranking scores they store.
+
+**Method:** one answers run of the final config with layer 1 off
+(`configs/final_struct_rerank_nogate.yaml`), judged by `qwen3.5:9b`. Each question gets the
+utility of letting the LLM answer: +1 correct, 0 refused (or partially correct), -1 wrong or
+answered although unanswerable. A gate turns the questions it refuses into 0, so its utility
+follows exactly from this run: the 137 questions that passed the 0.80 gate got identical answers
+with and without layer 1, and identical answers got identical judge verdicts (103/103).
+Thresholds are fitted on training folds and scored on held-out folds (stratified 5-fold CV,
+50 repeats), to avoid tuning on the test set (the open point of D-029).
+
+**Why** (148 questions; without layer 1: 60 × +1, 74 × 0, 14 × -1 = +46):
+
+| gate | held-out utility | gain vs none [5–95 %] | repeats with a gain |
+|---|---|---|---|
+| none | +46.0 | – | – |
+| dense cosine ≥ 0.80 (current) | +46.0 | ±0 | – |
+| dense cosine, fitted | +43.2 | -2.8 [-4, -1] | 0 % |
+| reranker score, fitted | +45.8 | -0.2 [-3, +2] | 32 % |
+| dense OR reranker, fitted | +44.6 | -1.4 [-4, +2] | 16 % |
+| logistic regression on both | +44.3 | -1.7 [-5, 0] | 0 % |
+
+- Fitted on all 148 questions, a reranker threshold (0.15) reaches +49: a gain that disappears
+  on held-out questions. Choosing it on the test set would have reported an improvement that
+  does not exist.
+- The reranker separates answerable from unanswerable questions well (AUC 0.80, dense 0.70) but
+  not harmful from harmless answers (AUC 0.53, dense 0.49). Retrieval failures, which a score can
+  see, are already refused by layer 2: the LLM says it does not know when the context lacks the
+  answer, also for all 6 unanswerable questions the 0.80 gate refuses. The remaining harmful
+  answers are reading and reasoning errors on a correctly retrieved context (7 of 14 have a
+  reranker score > 0.9) and near misses (q031, a 2026 score answered with 2025, scores 0.99).
+- The current gate is accuracy-neutral on this set (it refuses one correct answer, q108, and one
+  wrong one, q045) but skips the LLM for 11 questions (~4.7 s each) and refuses clearly off-topic
+  questions instantly, so it stays.
+- Sensitivity: if partially correct answers count as -1, a reranker threshold of ~0.80 gains
+  +7.4 [+4, +10] in every repeat, by refusing 41 % of all questions. Whether that trade is wanted
+  depends on how harmful a partial answer is; with the agreed scoring it is not.
+
+**Consequence:** improving abstention further needs a signal about the answer, not the
+retrieval: e.g. checking that the exam, year and entity of the question appear in the context
+(near misses), or a verification step on the generated answer.
