@@ -51,10 +51,13 @@ questions:
     reference_answer: >-
       Etilen; gaz hâlindeki bu hormon meyvelerde olgunlaşmayı ve tatlanmayı sağlayan başlıca
       etkendir.
-    key_facts: ["etilen", "olgunlaşmayı"]
+    key_facts: ["etilen", "olgunlaş"]
     gold_sources:
       - {file: biyoloji-dersi-11sinif-ders-kitabi_20261004_221656_902.pdf, page: 26}
     tags: [concept]
+    notes: >-
+      Key fact shortened to the stem "olgunlaş" (was "olgunlaşmayı"): a correct answer used
+      "olgunlaşmasını" (2026-12-14 run).
 
   - id: m004
     question: "Mitokondriyal DNA çocuğa anneden mi babadan mı geçer?"
@@ -77,15 +80,19 @@ questions:
       dizi kontrol mekanizmasıdır.
     key_facts:
     - iç denge
-    - kontrol mekanizması
+    - sabit
     gold_sources:
     - file: biyoloji-dersi-9sinif-ders-kitabi_20261006_220008_456.pdf
       page: 38
+    - file: biyoloji-dersi-11sinif-ders-kitabi_20261004_221656_902.pdf
+      page: 151
     origin: drafted
     tags:
     - concept
     - grade9
-    notes: 'Draft md01 (meb_batch1.yaml), review: accepted.'
+    notes: 'Draft md01 (meb_batch1.yaml), review: accepted. Grade 11 p. 151 added as gold (it
+      defines homeostasis too); key fact "kontrol mekanizması" (grade 9 only) replaced by
+      "sabit", which both pages use.'
 
   - id: m006
     question: Üç üst âlem sisteminde canlılar hangi gruplara ayrılır?

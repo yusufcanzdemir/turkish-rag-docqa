@@ -839,7 +839,7 @@ tables, near misses and multi-hop); they only show that the pipeline carries ove
 - **Evaluation-set issues, not system errors:** m005 ("Homeostazi nedir?") was answered correctly
   from grade 11 p. 151, a page the set does not list as gold (grade 9 p. 38 only), hence the
   retrieval miss; m003's key fact "olgunlaşmayı" is a word form the model did not use
-  ("olgunlaşmasını"). Left unchanged in this run; fix before the next one.
+  ("olgunlaşmasını"). Left unchanged in this run; fixed afterwards (below).
 - Cleaning mattered: before the soft-hyphen fix the grade-9 text had 952 split words
   ("hay- vanlarda") in exactly the chapters the concept questions come from.
 
@@ -863,4 +863,24 @@ The other 20 verdicts are identical. ÖSYM set: the fallback only runs when a re
 all 7 multi-turn rewrites of the final run were accepted, and regenerating them with the current
 code gives the same 7 rewrites, so the 148-question results are unchanged by construction and
 were not re-run.
+
+### Evaluation-set fixes (m003, m005)
+
+After the run above, two items of the set were corrected (notes in `meb_questions.yaml`):
+m003's key fact became the stem "olgunlaş" (was "olgunlaşmayı"); m005 got grade 11 p. 151 as a
+second gold page, and its key fact "kontrol mekanizması", which only the grade-9 page uses, was
+replaced by "sabit", which both pages use. Runs: `results/20261214-181736_meb_biology_retrieval`,
+`results/20261214-182005_meb_biology_answers`.
+
+| metric (MEB, 21 q) | before the fixes | after |
+|---|---|---|
+| hit@1 / hit@5 | 0.63 / 0.94 | 0.69 / 1.00 |
+| MRR@10 | 0.77 | 0.83 |
+| strict accuracy | 0.88 | 1.00 |
+| judge: correct / partial / wrong | 10 / 6 / 0 | 10 / 6 / 0 |
+
+The answers and the judge verdicts are unchanged; only the rule-based measures moved. Strict
+accuracy 1.00 is optimistic: both items were corrected after seeing the system's answers, and
+the judge still marks 6 of 16 answers partial for extra unsupported sentences. The judge verdict
+is the better summary of this set.
 

@@ -1,0 +1,67 @@
+{
+  "overall": {
+    "n": 16,
+    "hit@1": 0.6875,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "hit@10": 1.0,
+    "recall@1": 0.625,
+    "recall@3": 0.9688,
+    "recall@5": 0.9688,
+    "recall@10": 0.9688,
+    "mrr@10": 0.8333
+  },
+  "by_type": {
+    "factual": {
+      "n": 10,
+      "hit@1": 0.8,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "recall@1": 0.75,
+      "recall@3": 0.95,
+      "recall@5": 0.95,
+      "recall@10": 0.95,
+      "mrr@10": 0.9
+    },
+    "list": {
+      "n": 4,
+      "hit@1": 0.75,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "recall@1": 0.625,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 0.875
+    },
+    "multi_turn": {
+      "n": 2,
+      "hit@1": 0.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "recall@1": 0.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 0.4167
+    }
+  },
+  "by_tag": {},
+  "top_score": {
+    "answerable": {
+      "min": 0.8132,
+      "median": 0.8683,
+      "max": 0.9017
+    },
+    "unanswerable": {
+      "min": 0.809,
+      "median": 0.8196,
+      "max": 0.8338
+    }
+  },
+  "latency_ms_mean": 352.1,
+  "misses": []
+}

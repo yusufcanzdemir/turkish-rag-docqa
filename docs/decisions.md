@@ -952,7 +952,7 @@ config-driven design carries over to another document type without code changes 
 cleaning.
 
 **Status / limits:** Evaluated on a 21-question mini set (docs/experiments.md, Phase 14):
-9 of 16 answerable questions correct and 6 partial (10 after D-035) (extra unsupported sentences), none wrong,
+9 of 16 answerable questions correct and 6 partial (10 after D-035; m003/m005 of the set corrected afterwards) (extra unsupported sentences), none wrong,
 5 of 5 unanswerable refused. Layer 1 (0.80, calibrated on ÖSYM) never fires on the textbooks:
 all top-1 scores are 0.81–0.90 and the unanswerable ones overlap the answerable ones, so the
 refusals come from the prompt (layer 2). Too few questions to recalibrate. Some headings

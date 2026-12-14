@@ -31,7 +31,7 @@ questions:
 | `type` | yes | One of the question types below |
 | `answerable` | yes | `true` if the documents contain the answer |
 | `reference_answer` | if answerable | The correct answer, in a full sentence |
-| `key_facts` | if answerable | Short phrases **copied from the document** that a correct answer must contain (numbers, dates, names). Used for a cheap correctness check and verified against the gold pages. |
+| `key_facts` | if answerable | Short phrases **copied from the document** that a correct answer must contain (numbers, dates, names). Used for a cheap correctness check and verified against the gold pages. Matching is by substring, so prefer the stem of an inflected word ("olgunlaş", not "olgunlaşmayı"). |
 | `gold_sources` | if answerable | `{file, page}` pairs. Any of them counts as a hit for Recall@k and MRR. |
 | `history` | `multi_turn` only | Earlier user questions of the conversation |
 | `notes` | no | Free text |
