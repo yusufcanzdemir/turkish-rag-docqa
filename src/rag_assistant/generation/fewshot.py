@@ -10,6 +10,12 @@ in the same format (Phase 13, D-032).
 The example chunks are real ÖSYM chunks that are neither gold pages of the evaluation set nor
 retrieved for any of its questions in the Phase 12 no-gate run, so the examples cannot leak
 answers. One example teaches the exact abstention sentence ``NO_ANSWER``.
+
+Example sets are versioned (``EXEMPLAR_SETS``, chosen with ``generation.exemplars``) so that
+earlier runs stay reproducible. v1: two cited answers and the abstention last; the model refused
+69 of 123 answerable questions. v2: four cited answers (two tables) with the abstention in the
+middle, because a base model tends to copy the last example and a refusal is the shortest, safest
+continuation; chosen without looking at further evaluation questions.
 """
 
 from dataclasses import dataclass
@@ -146,33 +152,95 @@ Aday İşlemleri Sisteminde mevcut olan fotoğrafın değiştirilmesi isteği
 e-DEVLET ŞİFRESİ İLE ÖSYM SİSTEMLERİNE GİRİŞ""",
 )
 
-# Two cited answers (prose with a distractor first, a table) and one abstention.
-EXEMPLARS: tuple[Exemplar, ...] = (
-    Exemplar(
-        chunks=(_ALES_P23, _YDS_P8),
-        question="YDS/2'de aynı dönemde iki farklı dilden sınava girebilir miyim?",
-        answer=(
-            "Hayır. YDS/2'de bir dönemde yalnız bir dilden sınava girilebilir; bu yüzden başvuru "
-            "formunda tek bir yabancı dil işaretlenmelidir [2]. Dil, başvuru süresi içinde (geç "
-            "başvuru günü dâhil) https://ais.osym.gov.tr adresinden değiştirilebilir; bu süre "
-            "bittikten sonra değişiklik yapılamaz [2]."
-        ),
-    ),
-    Exemplar(
-        chunks=(_YKS_P57, _YKS_P39),
-        question="YKS'de İmam Hatip Okulu mezunları hangi lisans programlarında ek puan alır?",
-        answer=(
-            "YKS Tablo 3A'ya göre İmam Hatip Okulu mezunları (tüm alanlar) İlahiyat, İslam "
-            "Bilimleri ve İslami İlimler lisans programlarında ek puan alır; bu programların puan "
-            "türü SÖZ'dür [1]."
-        ),
-    ),
-    Exemplar(
-        chunks=(_YKDS_P19, _ALES_P23),
-        question="YÖK-YKDS sınav ücreti ne kadar?",
-        answer=NO_ANSWER,
+_ALES_P27 = Chunk(
+    chunk_id="basvuru-kilavuzu-pijez5-06105839-p027-c05",
+    source="basvuru-kilavuzu-pijez5-06105839.pdf",
+    title=_ALES,
+    year=2026,
+    page=27,
+    section="4.1",
+    section_title="İNTERNET ERİŞİM ŞİFRESİ BİLGİSİ",
+    text=f"""{_ALES}
+4.1 İNTERNET ERİŞİM ŞİFRESİ BİLGİSİ
+Ceza infaz kurumunda olması nedeniyle şahsen bu merkezlere gidemeyecek olan adaylara, bulundukları
+ceza infaz kurumu müdürlükleri tarafından şifre verilebilecektir. Zorunlu askerlik görevini yapmakta
+olduğu için şahsen bu merkezlere gidemeyecek olan adaylara ise askeri birlik komutanlarının resmi yazı
+ile ÖSYM’ye müracaat etmesi halinde, adayın ismine düzenlenmiş kapalı zarf içinde adaya iletilmek
+üzere şifre verilebilecektir. Adayın kendisinden başka hiç kimse aday adına şifre edinemez.""",
+)
+
+_YKS_P118 = Chunk(
+    chunk_id="basvuru_kilavuz06022026-p118-c04",
+    source="basvuru_kilavuz06022026.pdf",
+    title=_YKS,
+    year=2026,
+    page=118,
+    section="Tablo 4",
+    section_title="ÖSYM Tarafından Merkezî Yerleştirme Yapılan",
+    text=f"""{_YKS}
+Tablo 4 ÖSYM Tarafından Merkezî Yerleştirme Yapılan
+| Yükseköğretim Programları | Öğretim Süresi | Puan Türü |
+| --- | --- | --- |
+| Metalurji ve Malzeme Mühendisliği | 4 | SAY |
+| Mimarlık | 4 | SAY |
+| Moda Tasarımı (Fakülte) | 4 | EA |
+| Moda Tasarımı (Yüksekokul) | 4 | EA |
+| Moleküler Biyoloji ve Genetik | 4 | SAY |
+| Moleküler Biyoteknoloji | 4 | SAY |""",
+)
+
+_YDS_LANGUAGE = Exemplar(
+    chunks=(_ALES_P23, _YDS_P8),
+    question="YDS/2'de aynı dönemde iki farklı dilden sınava girebilir miyim?",
+    answer=(
+        "Hayır. YDS/2'de bir dönemde yalnız bir dilden sınava girilebilir; bu yüzden başvuru "
+        "formunda tek bir yabancı dil işaretlenmelidir [2]. Dil, başvuru süresi içinde (geç "
+        "başvuru günü dâhil) https://ais.osym.gov.tr adresinden değiştirilebilir; bu süre "
+        "bittikten sonra değişiklik yapılamaz [2]."
     ),
 )
+_YKS_EXTRA_POINTS = Exemplar(
+    chunks=(_YKS_P57, _YKS_P39),
+    question="YKS'de İmam Hatip Okulu mezunları hangi lisans programlarında ek puan alır?",
+    answer=(
+        "YKS Tablo 3A'ya göre İmam Hatip Okulu mezunları (tüm alanlar) İlahiyat, İslam "
+        "Bilimleri ve İslami İlimler lisans programlarında ek puan alır; bu programların puan "
+        "türü SÖZ'dür [1]."
+    ),
+)
+_YKDS_FEE_MISSING = Exemplar(
+    chunks=(_YKDS_P19, _ALES_P23),
+    question="YÖK-YKDS sınav ücreti ne kadar?",
+    answer=NO_ANSWER,
+)
+_ALES_PASSWORD = Exemplar(
+    chunks=(_YDS_P8, _ALES_P27),
+    question="ALES'e başvuracak bir aday ceza infaz kurumundaysa internet şifresini nasıl alır?",
+    answer=(
+        "ALES kılavuzuna göre ceza infaz kurumunda olduğu için şahsen gidemeyen adaylara şifre, "
+        "bulundukları ceza infaz kurumu müdürlükleri tarafından verilebilir [2]. Adayın kendisinden "
+        "başka hiç kimse aday adına şifre edinemez [2]."
+    ),
+)
+_YKS_PROGRAMME_TABLE = Exemplar(
+    chunks=(_YKS_P39, _YKS_P118),
+    question="YKS'de Mimarlık programının öğretim süresi ve puan türü nedir?",
+    answer=("YKS Tablo 4'e göre Mimarlık programının öğretim süresi 4 yıl, puan türü SAY'dır [2]."),
+)
+
+# v1: two cited answers (prose with a distractor first, a table) and the abstention last.
+# v2: four cited answers, abstention in the middle, a table answer last (see module docstring).
+EXEMPLAR_SETS: dict[str, tuple[Exemplar, ...]] = {
+    "v1": (_YDS_LANGUAGE, _YKS_EXTRA_POINTS, _YKDS_FEE_MISSING),
+    "v2": (
+        _YDS_LANGUAGE,
+        _YKS_EXTRA_POINTS,
+        _YKDS_FEE_MISSING,
+        _ALES_PASSWORD,
+        _YKS_PROGRAMME_TABLE,
+    ),
+}
+EXEMPLARS = EXEMPLAR_SETS["v1"]
 
 
 def build_fewshot_prompt(
@@ -214,3 +282,23 @@ def cut_at_stop(text: str, stop: tuple[str, ...] = DEFAULT_STOP) -> tuple[str, b
     if not positions:
         return body.strip(), False
     return body[: min(positions)].strip(), True
+
+
+def trim_repetition(text: str, window: int = 80) -> tuple[str, bool]:
+    """Detect a generation loop and cut the text after the first copy of the repeated part.
+
+    Base models sometimes repeat a phrase until the token limit (Phase 13, v1 run: 7 of 148
+    answers). A loop is assumed when the last ``window`` characters already occurred earlier in
+    the text; ``window`` is long enough that an answer naming the same title twice is not cut.
+
+    Returns:
+        The text up to the end of the first occurrence of the repeated part, and whether a loop
+        was found. ``window`` <= 0 disables the check.
+    """
+    if window <= 0 or len(text) < 2 * window:
+        return text, False
+    tail = text[-window:]
+    first = text.find(tail)
+    if first >= len(text) - window:
+        return text, False
+    return text[: first + window].rstrip(), True
