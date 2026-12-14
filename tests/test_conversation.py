@@ -135,3 +135,20 @@ def test_quote_without_rewriting_is_appended_to_the_query() -> None:
     answer = RAGPipeline(retriever, llm, rewrite_followups=False).answer("Bu ne?", quote=" a\n b ")
     assert retriever.queries == ["Bu ne? (Alıntı: a b)"]
     assert answer.rewritten_question == "Bu ne? (Alıntı: a b)"
+
+
+def test_failed_rewrite_falls_back_to_previous_question_plus_follow_up() -> None:
+    retriever = RecordingRetriever()
+    # The m015 case: the model describes the question instead of asking it -> rejected.
+    llm = ScriptedLLM("Bunlardan hangisinin çekirdeği bulundurduğu soruluyor.", "Cevap [1].")
+    answer = RAGPipeline(retriever, llm).answer(FOLLOW_UP, HISTORY)
+    assert retriever.queries == [f"{HISTORY[0].question} {FOLLOW_UP}"]
+    assert answer.rewritten_question == f"{HISTORY[0].question} {FOLLOW_UP}"
+
+
+def test_fallback_uses_only_the_most_recent_question() -> None:
+    history = [Turn("Eski soru?", "a"), Turn("Son soru?", "b")]
+    retriever = RecordingRetriever()
+    llm = ScriptedLLM("geçersiz", "Cevap [1].")
+    RAGPipeline(retriever, llm).answer("Peki bu?", history, quote="alıntı")
+    assert retriever.queries == ["Son soru? Peki bu? (Alıntı: alıntı)"]
