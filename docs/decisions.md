@@ -866,3 +866,59 @@ Thresholds are fitted on training folds and scored on held-out folds (stratified
 **Consequence:** improving abstention further needs a signal about the answer, not the
 retrieval: e.g. checking that the exam, year and entity of the question appear in the context
 (near misses), or a verification step on the generated answer.
+
+---
+
+## D-032: Bilge-9B-base does not replace qwen3.5:4b as the generator
+
+**Date:** 2026-12-14
+
+**Decision:** `qwen3.5:4b` stays the generator. Bilge-9B-base (TÜBİTAK BİLGEM's Turkish base
+model) can be run on the 8 GB GPU and prompted few-shot (`configs/bilge9b_fewshot*.yaml`,
+backend `transformers_fewshot`), but it answers far fewer questions correctly. The few-shot
+backend and the replay tool stay in the repository for later generator comparisons.
+
+**Method:**
+- Ollama's llama.cpp cannot load the model's GGUF files (unknown `bilge` pre-tokenizer; the
+  "stock" GGUF with the `llama-bpe` pre-tokenizer splits 7.3 % of apostrophe lines differently).
+  The official weights (pinned commit) are loaded with transformers in 4 bit (NF4,
+  bitsandbytes); the input embedding table (1.1 GiB) is kept in RAM, an exact lookup, so that
+  prompts of up to ~4.5k tokens fit (GPU peak 6.4 GiB).
+- A base model has no chat template and ignores instructions, so the rules are shown, not told:
+  a short header, worked examples (context, question, cited answer, and one exact refusal) and
+  the real context, question and `Cevap:` (`generation/fewshot.py`). Example chunks are neither
+  gold pages nor retrieved for any evaluation question. Greedy decoding; generation stops at a
+  blank line, a new `Soru:`/`Bağlam:`, or (v2) a repeated 80-character span.
+- Replay (`scripts/replay_answers.py`): Bilge gets exactly the chunks, scores and rewritten
+  questions of the no-gate run of the final config (D-031), with layer 1 at 0.80 applied to the
+  recorded scores, so that only the generator differs. The qwen reference run saw the same
+  contexts (137/137 identical) and the same layer-1 decisions (148/148).
+- Two prompt versions, both reported. v1 (2 cited examples, refusal last) was fixed before the
+  run; v2 (4 cited examples incl. 2 tables, refusal in the middle, repetition stop) was designed
+  after v1 from its aggregate failure modes (69 refusals of answerable questions, 7 loops), not
+  from individual questions.
+
+**Why** (148 questions, judge `qwen3.5:9b`):
+
+| generator | correct (judge, of 123) | partial | wrong | answerable refused | unanswerable refused | halluc. sentences | strict acc. | utility | mean s |
+|---|---|---|---|---|---|---|---|---|---|
+| qwen3.5:4b (final) | **59 (0.48)** | 30 | 9 | 24 | 21/25 | **0.18** | **0.37** | **+67** | 5.0 |
+| Bilge-9B-base v1 | 19 (0.15) | 7 | 21 | 74 | 24/25 | 0.55 | 0.05 | +21 | 5.0 |
+| Bilge-9B-base v2 | 19 (0.15) | 21 | 41 | 42 | 19/25 | 0.43 | 0.08 | -9 | 6.0 |
+
+(utility as in D-031: +1 correct, 0 refused or partial, -1 wrong or answered although
+unanswerable.)
+
+- The gap is significant: qwen alone correct on 48 questions, Bilge alone on 8 (McNemar
+  p ≈ 5e-8, both versions).
+- Tables are the weakest point: 3 of 51 table questions correct (qwen 23).
+- v2 traded refusals for wrong answers: 32 fewer refusals of answerable questions but no more
+  correct answers, 20 more wrong ones and 5 more answered unanswerable questions. Its citations
+  are rarely faithful (judge: 0.22 of cited sentences supported, qwen 0.79).
+- Bilge-9B-base is larger than qwen3.5:4b but was not instruction-tuned; few-shot prompting does
+  not make up for that on grounded, cited answers. Note: the judge is a Qwen model and may
+  prefer Qwen-style answers (D-016), but a gap of this size is not explained by that.
+
+**Consequence:** Bilge's generative model is not usable in this system without instruction
+tuning (e.g. a Turkish RAG fine-tune). The comparison method (replaying recorded contexts) is the
+cheapest fair way to test any future generator.

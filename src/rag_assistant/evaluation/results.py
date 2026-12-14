@@ -18,7 +18,14 @@ from pathlib import Path
 from typing import Any
 
 # Libraries whose version can change results.
-_TRACKED_PACKAGES = ("torch", "transformers", "sentence-transformers", "chromadb", "pymupdf")
+_TRACKED_PACKAGES = (
+    "torch",
+    "transformers",
+    "sentence-transformers",
+    "chromadb",
+    "pymupdf",
+    "bitsandbytes",
+)
 
 
 def _git(*args: str) -> str | None:

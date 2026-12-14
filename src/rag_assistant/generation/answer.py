@@ -174,10 +174,45 @@ class RAGPipeline:
         stage = time.perf_counter()
         results = self.retriever.retrieve(query, self.top_k)
         timings["retrieval"] = time.perf_counter() - stage
+        return self.answer_from_results(
+            question,
+            results,
+            rewritten_question=rewritten,
+            quote=quote,
+            timings=timings,
+            start=start,
+        )
+
+    def answer_from_results(
+        self,
+        question: str,
+        results: list[SearchResult],
+        rewritten_question: str | None = None,
+        quote: str | None = None,
+        timings: dict[str, float] | None = None,
+        start: float | None = None,
+    ) -> Answer:
+        """Answer from already retrieved chunks: layer-1 check, generation, citations.
+
+        The second half of ``answer``. Called directly to replay the retrieved contexts of an
+        earlier run with another LLM (Phase 13), so that only the generator differs.
+
+        Args:
+            question: The user's question as asked.
+            results: Retrieved chunks, best first.
+            rewritten_question: Standalone question used for retrieval and generation, if the
+                question was rewritten.
+            quote: Quoted text the user replied to, if any.
+            timings: Timings of earlier stages; "generation" and "total" are added.
+            start: ``time.perf_counter()`` at the start of the request (for "total").
+        """
+        start = time.perf_counter() if start is None else start
+        timings = dict(timings or {})
+        query = rewritten_question or with_quote(question, quote)
         base = {
             "question": question,
             "quote": quote,
-            "rewritten_question": rewritten,
+            "rewritten_question": rewritten_question,
             "retrieved": results,
         }
 

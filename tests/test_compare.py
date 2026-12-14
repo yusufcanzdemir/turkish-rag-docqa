@@ -106,6 +106,18 @@ def test_correctness_changes_treat_abstention_on_unanswerable_as_correct(tmp_pat
     assert changes["worse"] == ["q3 (correct → abstained)"]
 
 
+def test_correctness_changes_handle_invalid_judge_output(tmp_path: Path) -> None:
+    # The judge writes correctness None when its JSON output was invalid (truncated).
+    def run(name: str, label: str | None) -> Path:
+        records = [{"id": "q1", "answerable": True, "abstained": False}]
+        return _write_run(tmp_path, name, {}, records, [{"id": "q1", "correctness": label}])
+
+    before = load_run(run("20261018-120000_baseline_answers", None))
+    after = load_run(run("20261018-130000_hybrid_answers", "correct"))
+
+    assert correctness_changes(before, after, "qwen3.5-9b")["better"] == ["q1 (? → correct)"]
+
+
 def _judged_answers_run(root: Path, name: str, seconds: float, accuracy: float | None) -> Path:
     path = _write_run(root, name, {"latency_s": {"total_mean": seconds}}, [])
     if accuracy is not None:

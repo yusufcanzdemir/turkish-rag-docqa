@@ -9,7 +9,8 @@ This capstone project develops a Retrieval-Augmented Generation (RAG) assistant 
 
 ✅ **All phases done** · evaluation set extended to 148 questions and the final configuration
 re-chosen on it (2026-12, D-029); TÜBİTAK's Bilge-embedding-1B evaluated against it (2026-12,
-D-030) and the layer-1 gate re-checked with cross-validation (D-031). Remaining ideas are listed
+D-030), the layer-1 gate re-checked with cross-validation (D-031) and Bilge-9B-base tried as a
+few-shot generator (D-032). Remaining ideas are listed
 under [Limitations and future work](#limitations-and-future-work).
 
 **Final configuration** (`configs/final_struct_rerank.yaml`, default of the UI and scripts, D-029):
@@ -51,6 +52,23 @@ the same E5 config between two machines; the Bilge score separates unanswerable 
 stays the default (D-030). The model is gated (accept the Bilge Community License on Hugging Face
 and run `hf auth login`) and runs code from its repository, pinned to a reviewed commit. A public
 product built with it must show "Built with Bilge" and link https://bilge.gov.tr/license.
+
+### Experimental: Bilge-9B-base as the generator (few-shot)
+
+Bilge-9B-base is a base model (no instruction tuning, no chat template), so
+`configs/bilge9b_fewshot.yaml` (v1) and `configs/bilge9b_fewshot_v2.yaml` prompt it with worked
+examples (`generation/fewshot.py`) and run it with transformers in 4 bit (bitsandbytes NF4; Ollama
+cannot load its tokenizer). `scripts/replay_answers.py` gives it exactly the contexts the final
+config retrieved, so only the generator differs (148 questions, judge `qwen3.5:9b`):
+
+| Generator | Correct (judge) | Hallucinated sentences | Strict acc. | Answerable refused | Unanswerable refused | Mean latency |
+|---|---|---|---|---|---|---|
+| qwen3.5:4b (default) | 0.48 | 0.18 | 0.37 | 0.20 | 21/25 | 5.0 s |
+| Bilge-9B-base, v1 prompt | 0.15 | 0.55 | 0.05 | 0.60 | 24/25 | 5.0 s |
+| Bilge-9B-base, v2 prompt | 0.15 | 0.43 | 0.08 | 0.34 | 19/25 | 6.0 s |
+
+The gap is significant (McNemar p ≈ 5e-8); tables are the weakest point (3 of 51 correct, qwen
+23). Without instruction tuning the model is not a usable generator here (D-032).
 
 ### Results on the first set (35 questions: 25 answerable, 10 unanswerable)
 
@@ -197,6 +215,8 @@ python scripts/run_matrix.py --matrix configs/matrix/phase8_check.yaml
 python scripts/compare_gate_signals.py --name my_signals     --runs results/<ts>_rerank_bge_retrieval results/<ts>_rerank_qwen_retrieval
 # Layer-1 gate choice with cross-validation, from one answers run made with min_score 0 (D-031)
 python scripts/analyze_gate.py --run results/<ts>_final_struct_rerank_nogate_answers
+# Another generator on the recorded contexts of a no-gate run (only the LLM differs, D-032)
+python scripts/replay_answers.py --config configs/bilge9b_fewshot_v2.yaml --source-run results/<ts>_final_struct_rerank_nogate_answers
 # Final report: tables and charts from labelled runs of all phases
 python scripts/final_report.py --spec results/final/report_spec.yaml
 # Extending the question set: seeded page sample, LLM drafts, human review, merge (D-026)
@@ -210,7 +230,8 @@ Experiment configs: `baseline` (dense), `bm25_*` (stemming variants), `hybrid`, 
 `final_rerank` / `final_struct_rerank` (`final_strict` + bge re-ranking; with structure-aware chunks:
 the current default, D-029);
 `final_struct_rerank_nogate` (layer 1 off, for the offline gate analysis, D-031), `bilge_embed`
-(Bilge-embedding-1B instead of E5-large, D-030);
+(Bilge-embedding-1B instead of E5-large, D-030), `bilge9b_fewshot` / `bilge9b_fewshot_v2`
+(Bilge-9B-base as a few-shot generator, used with `replay_answers.py`, D-032);
 experiment matrices (chunking, document titles, embedding models, re-ranking, `final_check`) in
 `configs/matrix/`. Each is a copy of `baseline.yaml` that differs only in its `retrieval` (and `reranking`)
 section. Chunks files and indexes are named after the settings they depend on, so configs with
@@ -252,8 +273,9 @@ Future work:
   separates unanswerable questions better (AUC 0.80) but does not predict harmful answers and
   gains nothing on held-out questions (D-031); the remaining errors are misread tables and near
   misses on a correctly retrieved context.
-- Bilge-9B-base is a base model (no instruction tuning); a Turkish RAG fine-tune of it, or of the
-  announced Bilge-1B, could replace the generator once it fits the GPU.
+- Bilge-9B-base runs in 4 bit on the 8 GB GPU but, prompted few-shot, answers 0.15 of the
+  questions correctly (qwen3.5:4b 0.48, D-032); an instruction-tuned or Turkish RAG fine-tuned
+  Bilge model could be compared with `replay_answers.py`.
 
 ## Development
 

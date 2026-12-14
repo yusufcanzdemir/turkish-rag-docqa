@@ -50,8 +50,8 @@ picks the implementation.
 | `vectorstore` | `VectorStore` | `ChromaStore` (cosine, HNSW `ef_search` 500) | `vectorstore` |
 | `retrieval` | `Retriever` | `DenseRetriever`, `BM25Retriever` (own implementation, Turkish tokenizer), `HybridRetriever` (RRF), `DedupRetriever` | `retrieval` |
 | `reranking` | `Reranker` | `CrossEncoderReranker` (bge-reranker-v2-m3, Qwen3-Reranker), `RerankingRetriever` | `reranking` |
-| `generation` | `LLM` | `OllamaClient`; prompts, citation resolution, two-layer abstention (`answer.py`) | `generation`, `conversation` |
-| `evaluation` | – | metrics, retrieval and answer evaluation, LLM judge, human review, threshold calibration, run comparison, experiment matrix | – |
+| `generation` | `LLM` | `OllamaClient`, `TransformersFewShotClient` (base models, few-shot prompt, D-032); prompts, citation resolution, two-layer abstention (`answer.py`) | `generation`, `conversation` |
+| `evaluation` | – | metrics, retrieval and answer evaluation, LLM judge, human review, threshold calibration, offline gate analysis, context replay for generator comparisons, run comparison, experiment matrix | – |
 
 `pipeline.py` builds every component from a config (`PipelineConfig`, `build_rag_from_config`)
 and names generated files by content: the chunks file after a hash of the processed pages, the
@@ -118,4 +118,7 @@ settings share files; a changed setting never reuses stale ones (D-022).
 Developed on an RTX 5050 Laptop GPU (8 GB). Embedding E5-large in fp16 (1.1 GB), LLM
 `qwen3.5:4b` (Q4_K_M, 3.3 GB) in Ollama, judge `qwen3.5:9b`. Everything runs locally; no paid
 API is used. The experimental Bilge-embedding-1B config (bf16, 2.4 GB) leaves too little memory
-for the LLM, which then runs partly on the CPU (D-030).
+for the LLM, which then runs partly on the CPU (D-030). Bilge-9B-base runs with transformers in NF4 4-bit
+(5.3 GiB with its embedding table in RAM, up to 6.4 GiB with a 4.5k-token prompt) and cannot
+share the GPU with the Ollama models; replay runs and the judge therefore run one after the
+other (D-032).
