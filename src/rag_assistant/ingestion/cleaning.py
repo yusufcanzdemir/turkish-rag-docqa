@@ -14,6 +14,10 @@ _SPACES = re.compile(r"[ \t ]+")
 _BLANK_LINES = re.compile(r"\n{3,}")
 # A numbering token left alone on its own line ("2.1." or "a)"), followed by the item text.
 _DANGLING_NUMBER = re.compile(r"^(\d+(?:\.\d+)*\.|[a-zçğıöşü]\))[ \t]*\n+(?=\S)", re.MULTILINE)
+# Soft hyphen (U+00AD): an invisible break hint. At a line end it splits a word ("hay\xad\nvanlar").
+_SOFT_HYPHEN_BREAK = re.compile(r"\u00ad[ \t]*\n[ \t]*")
+# A lowercase word broken over two lines with a normal hyphen ("ola-\nrak").
+_HYPHEN_BREAK = re.compile(r"(?<=[a-zçğıöşâîû])-[ \t]*\n[ \t]*(?=[a-zçğıöşâîû])")
 
 # Repetition is only judged on documents with at least this many pages.
 _MIN_PAGES_FOR_REPEAT_DETECTION = 3
@@ -92,20 +96,27 @@ def lines_to_text(lines: list[Line]) -> str:
     return "\n".join(parts)
 
 
-def clean_text(text: str) -> str:
-    """Normalize the text of a single page.
+def clean_text(text: str, dehyphenate: bool = False) -> str:
+    r"""Normalize the text of a single page.
 
-    Steps: NFC normalization, private-use bullets to '•', collapsing spaces,
-    re-attaching numbering tokens ("2.1.", "a)") to the line that follows them
-    and squeezing runs of blank lines.
+    Steps: NFC normalization, joining words split by a soft hyphen at a line end and
+    dropping other soft hyphens, optionally joining words split by a normal hyphen at a
+    line end, private-use bullets to '•', collapsing spaces, re-attaching numbering tokens
+    ("2.1.", "a)") to the line that follows them and squeezing runs of blank lines.
 
     Args:
         text: Page text.
+        dehyphenate: Join "lowercase-<newline>lowercase" into one word. Right for typeset
+            books that hyphenate by syllable ("ola-\nrak"); wrong for documents whose line
+            ends fall on real compounds ("e-\ndevlet" in the ÖSYM guides), so it is opt-in.
 
     Returns:
         The cleaned text.
     """
     text = unicodedata.normalize("NFC", text)
+    text = _SOFT_HYPHEN_BREAK.sub("", text).replace("\u00ad", "")
+    if dehyphenate:
+        text = _HYPHEN_BREAK.sub("", text)
     text = _PRIVATE_USE_BULLETS.sub("•", text)
     text = "\n".join(_SPACES.sub(" ", line).strip() for line in text.splitlines())
     text = _DANGLING_NUMBER.sub(r"\1 ", text)

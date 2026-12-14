@@ -48,6 +48,7 @@ def main() -> None:
         max_cols=table_cfg["max_cols"], max_duplicate_ratio=table_cfg["max_duplicate_ratio"]
     )
 
+    dehyphenate = bool(ing.get("dehyphenate", False))  # off by default (ÖSYM guides)
     pdfs = sorted(raw_dir.glob("*.pdf"))
     logger.info("Found %d PDFs in %s (parser=%s)", len(pdfs), raw_dir, ing["parser"])
 
@@ -79,7 +80,7 @@ def main() -> None:
                 title=info.title,
                 year=info.year,
                 page=p.page,
-                text=clean_text(lines_to_text(p.lines)),
+                text=clean_text(lines_to_text(p.lines), dehyphenate=dehyphenate),
             )
             for p in raw_pages
         ]
