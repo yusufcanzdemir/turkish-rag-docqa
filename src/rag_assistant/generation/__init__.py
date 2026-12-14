@@ -5,11 +5,13 @@ from typing import Any
 from rag_assistant.generation.answer import LLM, Answer, RAGPipeline
 from rag_assistant.generation.ollama_client import OllamaClient
 from rag_assistant.generation.prompts import Turn
+from rag_assistant.generation.transformers_client import TransformersFewShotClient
 
 __all__ = ["LLM", "Answer", "RAGPipeline", "Turn", "build_llm"]
 
 LLMS: dict[str, type] = {
     "ollama": OllamaClient,
+    "transformers_fewshot": TransformersFewShotClient,  # base models, e.g. Bilge-9B-base (D-032)
 }
 
 

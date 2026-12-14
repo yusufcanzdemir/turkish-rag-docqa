@@ -17,6 +17,10 @@ snowballstemmer==3.1.1
 # --- Vector store ---
 chromadb==1.5.9
 
+# --- Base-model generation with transformers (Phase 13, Bilge-9B-base in 4 bit) ---
+accelerate==1.16.0
+bitsandbytes==0.51.0
+
 # --- Web API ---
 fastapi==0.143.0
 uvicorn==0.54.0

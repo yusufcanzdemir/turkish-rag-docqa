@@ -358,15 +358,23 @@ def build_llm_from_config(config: PipelineConfig) -> LLM:
     return build_llm(backend, **options)
 
 
-def build_rag_from_config(config: PipelineConfig) -> RAGPipeline:
-    """Create the full question-answering pipeline of a config."""
+def build_rag_from_config(
+    config: PipelineConfig, retriever: Retriever | None = None
+) -> RAGPipeline:
+    """Create the full question-answering pipeline of a config.
+
+    Args:
+        config: Pipeline config.
+        retriever: Use this retriever instead of the config's (e.g. none is needed when
+            replaying recorded contexts); None builds the config's retriever.
+    """
     retrieval = config["retrieval"]
     conversation = config.data.get("conversation", {})
     prompt = config["generation"].get("system_prompt", "default")
     if prompt not in SYSTEM_PROMPTS:
         raise ValueError(f"Unknown system prompt '{prompt}'. Available: {sorted(SYSTEM_PROMPTS)}")
     return RAGPipeline(
-        retriever=build_retriever_from_config(config),
+        retriever=retriever or build_retriever_from_config(config),
         llm=build_llm_from_config(config),
         top_k=retrieval["top_k"],
         min_score=retrieval["min_score"],
