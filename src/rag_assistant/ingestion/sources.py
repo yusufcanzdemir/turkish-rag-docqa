@@ -8,11 +8,19 @@ import yaml
 
 @dataclass(frozen=True)
 class SourceInfo:
-    """Metadata of one source document."""
+    """Metadata of one source document.
+
+    Attributes:
+        title: Document title shown in citations.
+        year: Publication year.
+        url: Download link.
+        sha256: Hash of the exact file version the evaluation set refers to.
+    """
 
     title: str
     year: int | None = None
     url: str | None = None
+    sha256: str | None = None
 
 
 def load_sources(path: Path) -> dict[str, SourceInfo]:

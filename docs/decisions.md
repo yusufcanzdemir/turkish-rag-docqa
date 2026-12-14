@@ -922,3 +922,124 @@ unanswerable.)
 **Consequence:** Bilge's generative model is not usable in this system without instruction
 tuning (e.g. a Turkish RAG fine-tune). The comparison method (replaying recorded contexts) is the
 cheapest fair way to test any future generator.
+
+## D-033: A second document set (MEB biology textbooks) as a separate config
+
+**Decision:** Three MEB biology textbooks (grades 9–11, tymm.meb.gov.tr) are added as a second
+document set with their own config, `configs/meb_biology.yaml`, instead of being added to the
+ÖSYM collection.
+
+- The config is a copy of the default (`final_struct_rerank.yaml`). Only these differ: the data
+  paths (`data/raw/meb`, `data/processed/meb`, `data/sources_meb.yaml`), `ingestion.dehyphenate`,
+  `generation.system_prompt: textbook` and a `ui:` section (title, intro, example questions).
+- A separate `processed_dir` gives the config its own chunks file and Chroma collection (both are
+  content-addressed), so the ÖSYM index, the 148-question evaluation and all earlier results are
+  unchanged.
+- Cleaning: soft hyphens (U+00AD) are always removed; a soft hyphen at a line end joins the word
+  (952 cases in the grade-9 book, none in the ÖSYM guides). Joining "lowercase-<newline>lowercase"
+  is opt-in (`dehyphenate`): the textbooks hyphenate by syllable ("ola-/rak", ~1,950 cases, all
+  but one sampled case syllable breaks), but the ÖSYM guides break lines at real compounds
+  ("e-/devlet", "kimya-/biyoloji"), so it stays off there.
+- `textbook` prompt: rules 1, 2, 6, 7 (context only, citations, exact refusal sentence, length)
+  are those of the ÖSYM prompt; the exam-specific rules become "keep to the textbook's terms" and
+  "no information about a similar concept instead of the one asked".
+- Saved conversations in the UI are stored per config (`conversations.v1:<config>`), so two
+  servers on the same address do not mix their chats.
+
+**Why:** Mixing the textbooks into the ÖSYM index would change retrieval for every evaluated
+question and make the results of Phases 6–13 incomparable. A separate config also shows that the
+config-driven design carries over to another document type without code changes beyond
+cleaning.
+
+**Status / limits:** Evaluated on a 21-question mini set (docs/experiments.md, Phase 14):
+9 of 16 answerable questions correct and 6 partial (10 after D-035; m003/m005 of the set corrected afterwards) (extra unsupported sentences), none wrong,
+5 of 5 unanswerable refused. Layer 1 (0.80, calibrated on ÖSYM) never fires on the textbooks:
+all top-1 scores are 0.81–0.90 and the unanswerable ones overlap the answerable ones, so the
+refusals come from the prompt (layer 2). Too few questions to recalibrate. Some headings
+in the grade-11 book have a dotless "I" in the PDF text layer ("BITKISEL HORMONLARIN"), so the
+section titles in citations show it too.
+
+## D-034: Users can upload their own PDF in the web UI
+
+**Decision:** The web UI accepts a PDF upload. Each upload gets its own folder
+(`data/uploads/<id>/`, id = first 12 hex digits of the file's SHA-256), a config generated from
+the running main config and its own Chroma collection. Questions are sent with the selected
+document id; the main collection stays the default.
+
+- Same pipeline, no new code path: the generated config only changes the data paths, turns
+  `dehyphenate` off (unknown document, real compounds possible), sets
+  `generation.system_prompt: document` and empties the example questions. Ingestion was moved
+  from `scripts/ingest.py` into `rag_assistant.ingestion.run` so the script and the server share
+  it (pages output byte-identical before and after).
+- Processing runs in a background thread, one upload at a time, after the main pipeline has
+  loaded; it reuses the loaded embedder and reranker (`ModelCache`), so an upload does not load
+  a second copy of E5-large. Embedding takes the same lock as answering.
+- The same file uploaded twice is recognised by its hash and not processed again. A failed
+  upload is kept with its error message and processed again when uploaded again; uploads that
+  were interrupted by a restart are marked failed at start-up.
+- Checks before any work: PDF signature, not encrypted, at most 50 MB and 300 pages. After text
+  extraction, fewer than 200 characters per page on average means a scanned PDF; it is rejected
+  with a message, because there is no OCR.
+- `document` prompt: the rules of the ÖSYM prompt (context only, citations, exact refusal
+  sentence) without exam-specific wording. Layer 1 keeps the 0.80 threshold.
+
+**Why:** A user-facing demo should work on any document without the command line, and the
+config-driven design makes that a matter of writing a config, not new retrieval code. Separate
+folders and collections keep the evaluated ÖSYM index unchanged.
+
+**Status / limits:** Tested end to end in a browser with a 38-page ÖSYM guide (38 pages, 187
+chunks, ready in 6 s on GPU; cited pages open in the PDF panel). Not evaluated with a question
+set: the 0.80 threshold and the prompt were calibrated on ÖSYM and may refuse more or less often
+on other documents. Uploads are stored only on the server's machine and are not authenticated;
+the server is meant to run locally.
+
+## D-035: A rejected follow-up rewrite falls back to "previous question + follow-up"
+
+**Decision:** If the rewritten follow-up is rejected by the guard (not a single question ending in
+"?", or too long), retrieval uses the most recent earlier question followed by the follow-up
+(and the quote, if any), e.g. "Bir nöron hangi temel kısımlardan oluşur? Bunlardan hangisi
+çekirdeği bulundurur?". Before, it used the follow-up alone.
+
+**Why:** A bare follow-up ("Bunlardan hangisi …?", "Peki kaç kişi alıyor?") has no topic, so
+retrieval finds unrelated pages and the model refuses (m015). The guard itself stays: a rejected
+rewrite may be an answer and may be invented (Phase 5). The fallback contains only the user's
+own words, so it cannot add invented content; the cost is a longer query whose earlier topic may
+dominate when the user changes topic, which only matters in the rare rejected case.
+
+**Status:** MEB mini set: m015 fixed, the other 20 verdicts unchanged (docs/experiments.md,
+Phase 14). ÖSYM: no rewrite of the 7 multi-turn questions is rejected, so the 148-question
+results are unchanged and were not re-run.
+
+## D-036: A source-support badge from the top reranker score, not a "confidence" score
+
+**Decision:** Every answer that is not a refusal gets a level from the reranker score of the best
+retrieved chunk: high (≥ 0.80), medium (0.15–0.80), low (< 0.15). The thresholds are in
+`reranking.support` of `final_struct_rerank.yaml` and `meb_biology.yaml` (uploads inherit them);
+without a reranker there is no badge, because RRF and cosine scores have other scales. The UI
+calls it "Kaynak desteği" and its tooltip says that high support does not guarantee a correct
+answer.
+
+**Evidence** (run `20261213-221132_final_struct_rerank_nogate_answers`, layer 1 off, 105
+answered questions, judge qwen3.5:9b; answering an unanswerable question counts as wrong):
+
+| band | answers | correct | partial | wrong |
+|---|---|---|---|---|
+| high (≥ 0.80) | 80 | 0.66 | 0.26 | 0.07 |
+| medium (0.15–0.80) | 19 | 0.37 | 0.26 | 0.32 (1 answer not judged) |
+| low (< 0.15) | 6 | 0.00 | 0.67 | 0.33 |
+
+The top reranker score separates correct from other answers with AUC 0.66; the dense cosine
+used by layer 1 only reaches 0.55. On the MEB set the 16 answered questions score 0.56–1.00
+(15 of 16 high) and the 5 unanswerable ones 0.002–0.17.
+
+**Why these thresholds and this wording:** 0.15 and 0.80 are the thresholds Phase 12 fitted as
+refusal gates (partial = 0 and partial = −1); they are reused, not fitted again on the bands
+above, but they come from the same 148 questions, so the table is in-sample. The signal is weak,
+so it is shown as how well the sources match, not as a probability that the answer is right,
+and the answer is still shown at every level (Phase 12: refusing on it does not pay off when
+partial answers count as useful).
+
+**Status:** Checked in the browser: "ALES eşit ağırlık … sözel testin ağırlığı" → high;
+"e-YDS sınavının ücreti" → medium (the answer gives the YDS/2 fee, a wrong exam); "normal kol
+saati de mi yasak" → low (the sources do not answer it).
+

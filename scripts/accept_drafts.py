@@ -10,6 +10,8 @@ are skipped. All drafts are checked against the processed pages first, like chec
 Usage:
     python scripts/accept_drafts.py --drafts data/eval/drafts/batch1.yaml --check-only
     python scripts/accept_drafts.py --drafts data/eval/drafts/batch1.yaml
+    python scripts/accept_drafts.py --drafts data/eval/drafts/meb_batch1.yaml \
+        --eval-set data/eval/meb_questions.yaml --pages-dir data/processed/meb/pages --id-prefix m
 """
 
 import argparse
@@ -46,9 +48,10 @@ _FIELD_ORDER = (
 )
 
 
-def next_id(existing: list[str]) -> int:
-    """Number after the highest "qNNN" id."""
-    numbers = [int(m.group(1)) for i in existing if (m := re.fullmatch(r"q(\d+)", i))]
+def next_id(existing: list[str], prefix: str = "q") -> int:
+    """Number after the highest "<prefix>NNN" id (e.g. q148 -> 149)."""
+    pattern = re.compile(rf"{re.escape(prefix)}(\d+)")
+    numbers = [int(m.group(1)) for i in existing if (m := pattern.fullmatch(i))]
     return max(numbers, default=0) + 1
 
 
@@ -66,6 +69,7 @@ def main() -> int:
     parser.add_argument("--eval-set", default="data/eval/questions.yaml", type=Path)
     parser.add_argument("--pages-dir", default="data/processed/pages", type=Path)
     parser.add_argument("--check-only", action="store_true", help="validate, do not merge")
+    parser.add_argument("--id-prefix", default="q", help="id prefix of the set (MEB set: m)")
     args = parser.parse_args()
 
     setup_logging()
@@ -95,7 +99,7 @@ def main() -> int:
 
     current = yaml.safe_load(args.eval_set.read_text(encoding="utf-8"))["questions"]
     known = {q["question"].strip() for q in current}
-    number = next_id([q["id"] for q in current])
+    number = next_id([q["id"] for q in current], args.id_prefix)
     items = []
     for draft, item in zip(drafts, plain, strict=True):
         if draft["review"] not in ("accepted", "edited"):
@@ -105,7 +109,11 @@ def main() -> int:
             continue
         notes = f"Draft {draft['id']} ({args.drafts.name}), review: {draft['review']}."
         # Drafts say origin: drafted; questions written by a person keep origin: human.
-        item = {**item, "id": f"q{number:03d}", "origin": item.get("origin", "drafted")}
+        item = {
+            **item,
+            "id": f"{args.id_prefix}{number:03d}",
+            "origin": item.get("origin", "drafted"),
+        }
         item["notes"] = f"{item['notes']} {notes}" if item.get("notes") else notes
         items.append(to_yaml_item(item))
         number += 1

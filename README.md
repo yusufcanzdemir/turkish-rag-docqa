@@ -119,6 +119,10 @@ Main findings:
 
 ## Setup
 
+**Quick start on another computer:** [prompt.md](prompt.md) is a step-by-step setup guide
+written for an AI coding assistant (or a person): install, data, checks and a smoke test.
+
+
 ```powershell
 # Windows (PowerShell)
 py -3.11 -m venv .venv
@@ -130,13 +134,25 @@ pip install -e .
 ```
 
 ```bash
-# Linux / macOS
+# Linux
 python3.11 -m venv .venv
 source .venv/bin/activate
 pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cu130   # or the CPU build
 pip install -r requirements.txt
 pip install -e .
 ```
+
+```bash
+# macOS (Apple silicon): the PyPI build of PyTorch includes the Apple GPU backend (MPS)
+python3.11 -m venv .venv
+source .venv/bin/activate
+pip install torch==2.14.1
+pip install -r requirements.txt   # bitsandbytes (Phase 13 experiment only) is skipped on macOS
+pip install -e .
+```
+
+`device: auto` in the configs picks an NVIDIA GPU (CUDA), else the Apple GPU (MPS), else the
+CPU. Half precision is used on CUDA only; on MPS and CPU the models run in float32.
 
 Without a system Python 3.11 (e.g. Ubuntu 22.04 ships 3.10), [uv](https://docs.astral.sh/uv/)
 can provide one without root rights:
@@ -155,6 +171,35 @@ Pull the default local LLM, and the judge model if you run the evaluation:
 ollama pull qwen3.5:4b
 ollama pull qwen3.5:9b   # LLM judge (see docs/decisions.md, D-016)
 ```
+
+### Ready-made data for another machine
+
+Building the index is the slow step without an NVIDIA GPU (E5-large on a 12-core CPU:
+~1.4 chunks/s, about 2.5 hours for the 12,063 ÖSYM chunks). `scripts/export_bundle.py` packs
+the processed text, the chunks and only the configs' collections of the vector index into one
+zip (~100 MB for the ÖSYM and MEB configs; vectors are copied, not recomputed):
+
+```bash
+python scripts/export_bundle.py --config configs/final_struct_rerank.yaml \
+    --config configs/meb_biology.yaml --out turkish-rag-data.zip
+# on the other machine, in the project root (PDFs still go into data/raw/):
+unzip turkish-rag-data.zip -d .
+```
+
+Checked in a clean copy of the repository: doctor.py passes, and retrieval on the 148 questions
+gives the same metrics (141 of 148 rankings identical; the rest differ where HNSW, an
+approximate search, orders near-equal scores differently after re-insertion).
+
+### Check the setup
+
+```bash
+python scripts/doctor.py
+```
+
+checks Python, the pinned packages, the device, Ollama and its model, the source PDFs (SHA-256
+against `data/sources.yaml`), the extracted pages, the chunks, the vector index and the
+Hugging Face model cache, and prints the command that fixes each problem. The web UI shows the
+same checks: click the status indicator at the top right (it opens by itself when a check fails).
 
 ## Usage
 
@@ -182,6 +227,42 @@ python scripts/ask.py "ALES eşit ağırlık puanında sözel testin ağırlığ
 #    progression, retrieval and answer runs, experiment matrices, abstention threshold,
 #    per-question comparison of up to 4 runs (shareable as #stats&compare=...), question set.
 uvicorn app.api:app
+```
+
+Conversations are saved in the browser (localStorage, one list per config) and can be reopened
+from the list on the left of the chat.
+
+Each answer shows a **source-support** badge (high / medium / low) from the reranker score of the
+best source. It says how well the sources match the question, not whether the answer is right:
+on the 148 ÖSYM questions, answers with high support were correct 66% of the time and wrong 7%;
+with medium support 37% and 32%; the 6 low-support answers were all partial or wrong (D-036).
+
+**Your own PDF:** click the assistant name at the top of the chat ("ÖSYM Kılavuz Asistanı ▾"),
+then drop a PDF into the dialog (or click to choose one). The server extracts, chunks and indexes
+it in the background with the same settings as the main config, in its own folder
+(`data/uploads/<id>/`, git-ignored) and its own Chroma collection; the main index is not touched.
+A 38-page guide is ready in ~6 s on a GPU (E5-large on CPU embeds ~1.4 chunks/s, so a
+100-page PDF takes a few minutes there). When it is ready the chat switches to it; the dialog
+switches back to the main collection or deletes an upload. Limits: 50 MB, 300 pages, and the PDF
+must have a text layer (scanned PDFs are rejected, there is no OCR). Uploads use a general
+`document` prompt with the same two-layer refusal (D-034).
+
+### Other documents: MEB biology textbooks
+
+The pipeline is not tied to ÖSYM: `configs/meb_biology.yaml` uses the same settings on three MEB
+biology textbooks (grades 9–11) with its own data folders, Chroma collection, prompt variant and
+UI texts (`ui:` section), so the ÖSYM index and results are untouched (D-033).
+On a 21-question mini set (`data/eval/meb_questions.yaml`) it answers 10 of 16 concept questions
+correctly and 6 partially (correct core, an extra unsupported sentence), none wrongly, and refuses
+all 5 unanswerable ones; hallucinated sentences 0.11 (docs/experiments.md, Phase 14).
+
+```bash
+# PDFs into data/raw/meb/ (see data/README.md), then:
+python scripts/ingest.py --config configs/meb_biology.yaml        # ~80 s
+python scripts/build_chunks.py --config configs/meb_biology.yaml
+python scripts/build_index.py --config configs/meb_biology.yaml   # 1,750 chunks, ~40 s on GPU
+python scripts/ask.py --config configs/meb_biology.yaml "Bitkiler kaç tür üremeye sahiptir?"
+RAG_CONFIG=configs/meb_biology.yaml uvicorn app.api:app
 ```
 
 ### Evaluation
@@ -254,7 +335,8 @@ Known limitations of the final system:
 - **Multi-hop questions**: programme conditions are numbers ("Bk. 320") explained ~400 pages
   later; the explanation is usually not retrieved (2 of 9 correct).
 - **Follow-up rewriting** can replace an entity of the new question with one from the
-  conversation (KPSS → YKS seen in the UI).
+  conversation (KPSS → YKS seen in the UI). When the rewrite is rejected (not a question), the
+  previous question is searched together with the follow-up (D-035).
 - **Fee tables** of foundation universities have no grid lines and are extracted as fragmented text.
 - **Evaluation**: 148 questions from one institution, 83 of them LLM-drafted and human-checked;
   no human labels for the extended-set answers; the LLM judge agrees only moderately with humans.

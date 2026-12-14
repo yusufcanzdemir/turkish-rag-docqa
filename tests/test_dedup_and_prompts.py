@@ -64,3 +64,14 @@ def test_pipeline_sends_the_configured_system_prompt() -> None:
     RAGPipeline(retriever, llm, system_prompt=SYSTEM_PROMPTS["strict"]).answer("soru")
 
     assert llm.messages[0][0] == {"role": "system", "content": SYSTEM_PROMPTS["strict"]}
+
+
+def test_textbook_prompt_keeps_citation_and_abstention_rules() -> None:
+    textbook = SYSTEM_PROMPTS["textbook"]
+    assert "ÖSYM" not in textbook and "MEB ders kitaplarına" in textbook
+    assert f'"{NO_ANSWER}"' in textbook
+    # Rules 1, 2 and 7 (context only, citations, length) are the same as in the ÖSYM prompt.
+    default_rules = {line[:2]: line for line in SYSTEM_PROMPT.splitlines() if line[:1].isdigit()}
+    textbook_rules = {line[:2]: line for line in textbook.splitlines() if line[:1].isdigit()}
+    for rule in ("1.", "2.", "7."):
+        assert textbook_rules[rule] == default_rules[rule]

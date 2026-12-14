@@ -53,6 +53,8 @@ picks the implementation.
 | `generation` | `LLM` | `OllamaClient`, `TransformersFewShotClient` (base models, few-shot prompt, D-032); prompts, citation resolution, two-layer abstention (`answer.py`) | `generation`, `conversation` |
 | `evaluation` | – | metrics, retrieval and answer evaluation, LLM judge, human review, threshold calibration, offline gate analysis, context replay for generator comparisons, run comparison, experiment matrix | – |
 
+`diagnostics.py` checks the setup (Python, packages, device, Ollama, PDFs, chunks, index, model cache) for `scripts/doctor.py` and the UI's system status panel (`/api/diagnostics`); `utils/device.py` resolves `device: auto` to CUDA, Apple MPS or CPU.
+
 `pipeline.py` builds every component from a config (`PipelineConfig`, `build_rag_from_config`)
 and names generated files by content: the chunks file after a hash of the processed pages, the
 `chunking` section and the chunking code; the Chroma collection after a hash of the index
@@ -87,9 +89,19 @@ settings share files; a changed setting never reuses stale ones (D-022).
 - `scripts/ask.py`: command-line question answering; `scripts/search.py`: retrieval only.
 - `app/api.py` (FastAPI): `POST /api/ask` (question, history, optional quote) returns the answer,
   citations with document, page, section and text, abstention reason and timings;
-  `GET /api/health`; `GET /pdf/{file}` serves the source PDFs; `/` is the web UI
+  `GET /api/health`; `GET /api/diagnostics` (setup checks); `GET /pdf/{file}` serves the source PDFs; `/` is the web UI
   (`app/static`) with conversation memory, quoting and a PDF side panel opening the cited page.
   The config is chosen with `RAG_CONFIG` (default `DEFAULT_CONFIG` in `pipeline.py`).
+- `AskResponse.support` (`high`, `medium`, `low` or null): band of the top reranker score,
+  thresholds in `reranking.support` of the config (D-036); the UI shows it as a badge under the
+  answer. Null when the answer is a refusal or the config has no reranker.
+- Uploaded PDFs (`src/rag_assistant/documents.py`, `DocumentStore`): `POST /api/documents`
+  (raw PDF body) stores the file under `data/uploads/<sha256[:12]>/`, writes a config derived from
+  the main one (own paths, `document` prompt) and runs ingest → chunk → index in a background
+  thread with the already loaded embedder (`ingestion/run.py` is the same code `scripts/ingest.py`
+  uses). `GET /api/documents` lists them with their stage; `POST /api/ask` takes
+  `document: <id>`; `DELETE /api/documents/<id>` drops the collection and the folder;
+  `GET /documents/<id>/pdf` serves the file for the PDF panel.
 - Statistics view of the web UI (left rail, `#stats`): `GET /api/stats` returns every finished run
   under `results/` (including matrix runs), the matrix tables, the abstention-signal reports, the
   labelled runs of `results/final/report_spec.yaml`, the question set and the drafts, read from

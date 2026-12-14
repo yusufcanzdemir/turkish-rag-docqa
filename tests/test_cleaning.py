@@ -96,3 +96,25 @@ def test_spaces_and_blank_lines_are_squeezed() -> None:
 
 def test_decomposed_characters_are_normalized() -> None:
     assert clean_text("İ") == "İ"
+
+
+def test_soft_hyphen_at_line_end_joins_the_word() -> None:
+    assert clean_text("omurgasız hay­\nvanlarda görülür") == "omurgasız hayvanlarda görülür"
+
+
+def test_soft_hyphen_inside_a_line_is_dropped() -> None:
+    assert clean_text("fotosen­tez") == "fotosentez"
+
+
+def test_hyphen_at_line_end_is_kept_by_default() -> None:
+    # ÖSYM guides break lines on real compounds ("e-devlet"), so nothing is joined by default.
+    assert clean_text("e-\ndevlet şifresi") == "e-\ndevlet şifresi"
+
+
+def test_dehyphenate_joins_syllable_breaks() -> None:
+    assert clean_text("ola-\nrak ve kaynak- \nlar", dehyphenate=True) == "olarak ve kaynaklar"
+
+
+def test_dehyphenate_leaves_capitals_and_digits_alone() -> None:
+    # "Türk-\nİslam" and "COVID-\n19" are real hyphens.
+    assert clean_text("Türk-\nİslam COVID-\n19", dehyphenate=True) == "Türk-\nİslam COVID-\n19"

@@ -1,6 +1,6 @@
 // Small SVG chart helpers for the statistics view (no external library, works offline).
 // Charts are drawn at the container's real pixel width and never scaled, so text stays sharp;
-// stats.js redraws them when the window is resized.
+// stats.js redraws them when their box changes width (ResizeObserver).
 // Colours: categorical slots validated for this dark surface (#0a0a0a) with the dataviz
 // validator (adjacent CVD dE >= 8.4, contrast >= 3:1); status colours come from the theme and
 // always carry a text label. Every mark has a hover tooltip.
@@ -55,8 +55,9 @@ const Charts = (() => {
     node.addEventListener("mouseleave", () => { tooltip.hidden = true; });
   }
 
+  // The box width; ``min`` only while the box is not laid out yet (hidden view).
   function widthOf(container, min) {
-    return Math.max(min, Math.floor(container.clientWidth || min));
+    return Math.floor(container.clientWidth) || min;
   }
 
   function svg(container, width, height) {

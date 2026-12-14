@@ -1,6 +1,7 @@
 """Vector store backed by a persistent local Chroma database."""
 
 import logging
+import threading
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
@@ -14,6 +15,28 @@ logger = logging.getLogger(__name__)
 
 # Chunk fields stored as Chroma metadata (chunk_id is the record id, text the document).
 _METADATA_FIELDS = ("source", "title", "year", "page", "section", "section_title")
+
+
+# chromadb (1.5.9) shares one "system" per database folder between clients and creates it without
+# a lock: two threads opening a client at the same time (the UI's pipeline loader and its setup
+# check at start-up) make one of them fail and drop the shared system, and the other then fails
+# with KeyError. Opening clients one at a time avoids it; using an open client is thread-safe.
+_CLIENT_LOCK = threading.Lock()
+
+
+def open_persistent_client(path: str | Path) -> Any:
+    """Open a persistent Chroma client (telemetry off), one thread at a time.
+
+    Imported here: chromadb takes seconds to import and is only needed with an index.
+    """
+    import chromadb
+    from chromadb.config import Settings
+
+    with _CLIENT_LOCK:
+        # Telemetry off: nothing about the local index is sent anywhere.
+        return chromadb.PersistentClient(
+            path=str(path), settings=Settings(anonymized_telemetry=False)
+        )
 
 
 def _to_metadata(chunk: Chunk) -> dict[str, Any]:
@@ -50,14 +73,7 @@ class ChromaStore:
         self.path = Path(path)
         self.collection_name = collection
         self.hnsw_ef_search = hnsw_ef_search
-        # Imported here: chromadb takes seconds to import and is only needed with an index.
-        import chromadb
-        from chromadb.config import Settings
-
-        # Telemetry off: nothing about the local index is sent anywhere.
-        self.client = chromadb.PersistentClient(
-            path=str(self.path), settings=Settings(anonymized_telemetry=False)
-        )
+        self.client = open_persistent_client(self.path)
         self.collection = self._get_or_create()
 
     def _get_or_create(self, metadata: dict[str, str] | None = None) -> Any:
@@ -113,3 +129,24 @@ class ChromaStore:
     def index_metadata(self) -> dict[str, str]:
         """Index-level information stored by ``reset``."""
         return dict(self.collection.metadata or {})
+
+    def drop(self) -> None:
+        """Delete the collection (the database folder stays)."""
+        if self.collection_name in [c.name for c in self.client.list_collections()]:
+            self.client.delete_collection(self.collection_name)
+
+    def get_embeddings(self, ids: list[str]) -> np.ndarray:
+        """Stored embeddings of the given chunk ids, in the order of ``ids``.
+
+        Raises:
+            KeyError: If an id is not in the collection.
+        """
+        found: dict[str, np.ndarray] = {}
+        batch = self.client.get_max_batch_size()
+        for start in range(0, len(ids), batch):
+            part = self.collection.get(ids=ids[start : start + batch], include=["embeddings"])
+            found.update(zip(part["ids"], part["embeddings"], strict=True))
+        missing = [i for i in ids if i not in found]
+        if missing:
+            raise KeyError(f"{len(missing)} ids not in the index, e.g. {missing[:3]}")
+        return np.asarray([found[i] for i in ids], dtype=np.float32)

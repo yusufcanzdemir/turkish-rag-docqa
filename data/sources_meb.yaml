@@ -1,0 +1,25 @@
+# Metadata of the MEB (Ministry of National Education) biology textbooks in data/raw/meb/,
+# used by configs/meb_biology.yaml. Keys are the file names exactly as downloaded from
+# tymm.meb.gov.tr ("PDF'i aç" on each book page). year is the year of the downloaded PDF
+# update; sha256 identifies the exact version (checked by scripts/doctor.py and the UI).
+#
+# Copyright: "Her hakkı saklıdır ve Millî Eğitim Bakanlığına aittir" (page 2 of each book).
+# The PDFs are only read locally; they are never committed or redistributed.
+
+biyoloji-dersi-9sinif-ders-kitabi_20261006_220008_456.pdf:
+  title: "Biyoloji 9. Sınıf Ders Kitabı (MEB)"
+  year: 2026
+  url: https://tymm.meb.gov.tr/assets/pdf/biyoloji-dersi-9sinif-ders-kitabi_20261006_220008_456.pdf
+  sha256: 6ba1b122ed5095c9aff26053cf48060fc409c74514a2adab322e366710e6fa0d
+
+biyoloji-dersi-10sinif-ders-kitabi_20261013_171142_303.pdf:
+  title: "Biyoloji 10. Sınıf Ders Kitabı (MEB)"
+  year: 2026
+  url: https://tymm.meb.gov.tr/assets/pdf/biyoloji-dersi-10sinif-ders-kitabi_20261013_171142_303.pdf
+  sha256: 273ef257569fda080003fd8c1b93f63794c3983294ff730b98eb617c4acd8fbf
+
+biyoloji-dersi-11sinif-ders-kitabi_20261004_221656_902.pdf:
+  title: "Biyoloji 11. Sınıf Ders Kitabı (MEB)"
+  year: 2026
+  url: https://tymm.meb.gov.tr/assets/pdf/biyoloji-dersi-11sinif-ders-kitabi_20261004_221656_902.pdf
+  sha256: 3c5a328edb58de286ec059c1e4371c2e2411b94b89e3a59b5be2eaed6433b65f

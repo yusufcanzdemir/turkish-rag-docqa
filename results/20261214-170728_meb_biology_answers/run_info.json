@@ -1,0 +1,22 @@
+{
+  "environment": {
+    "python": "3.11.18",
+    "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+    "git_commit": "8d40080a6be4b13d34fcb83926c3775769181c09",
+    "git_dirty": true,
+    "packages": {
+      "torch": "2.14.1",
+      "transformers": "5.24.1",
+      "sentence-transformers": "6.1.0",
+      "chromadb": "1.5.9",
+      "pymupdf": "1.28.2",
+      "bitsandbytes": "0.51.0"
+    },
+    "gpu": "NVIDIA GeForce RTX 5050 Laptop GPU"
+  },
+  "run": {
+    "eval_set": "data/eval/meb_questions.yaml",
+    "questions": 21,
+    "eval_set_sha1": "d23a657be2d1"
+  }
+}

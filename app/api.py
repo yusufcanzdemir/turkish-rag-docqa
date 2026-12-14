@@ -7,31 +7,42 @@ The config is chosen with the RAG_CONFIG environment variable
 (default: rag_assistant.pipeline.DEFAULT_CONFIG).
 """
 
+import html
 import logging
 import os
 import re
 import threading
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field, fields
 from pathlib import Path
 
 import httpx
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, HTMLResponse, Response
+from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from rag_assistant.diagnostics import Check, overall_status, run_checks
+from rag_assistant.documents import MAX_PAGES, MAX_UPLOAD_BYTES, DocumentStore, UploadError
 from rag_assistant.evaluation.dashboard import collect_dashboard, read_per_question
 from rag_assistant.generation import Answer, RAGPipeline, Turn
 from rag_assistant.ingestion.sources import load_sources
-from rag_assistant.pipeline import DEFAULT_CONFIG, PipelineConfig, build_rag_from_config
+from rag_assistant.pipeline import (
+    DEFAULT_CONFIG,
+    ModelCache,
+    PipelineConfig,
+    build_rag_from_config,
+    build_retriever_from_config,
+)
 from rag_assistant.utils.logging import setup_logging
 from rag_assistant.vectorstore import SearchResult
 
 logger = logging.getLogger(__name__)
 
 STATIC_DIR = Path(__file__).parent / "static"
+UPLOADS_DIR = Path("data/uploads")
 MAX_QUESTION_LENGTH = 500
 MAX_ANSWER_LENGTH = 4000
 MAX_HISTORY_TURNS = 10  # request limit; the pipeline uses only the most recent ones
@@ -57,6 +68,11 @@ class AskRequest(BaseModel):
         default=None,
         max_length=MAX_QUOTE_LENGTH,
         description="Text selected from an earlier answer that the question replies to",
+    )
+    document: str | None = Field(
+        default=None,
+        max_length=32,
+        description="Id of an uploaded document to ask about; None = the server's collection",
     )
 
 
@@ -90,6 +106,11 @@ class AskResponse(BaseModel):
     retrieved: list[SourceOut] = Field(description="All chunks given to the LLM")
     invalid_citations: list[int]
     timings: dict[str, float]
+    support: str | None = Field(
+        default=None,
+        description="How well the best source matches the question: high, medium, low; "
+        "None when abstaining or when the config sets no bands (D-036)",
+    )
 
 
 class HealthResponse(BaseModel):
@@ -102,7 +123,119 @@ class HealthResponse(BaseModel):
     detail: str | None = Field(default=None, description="Why the pipeline failed to load")
 
 
+class DocumentOut(BaseModel):
+    """An uploaded PDF and its processing state."""
+
+    id: str
+    title: str
+    filename: str
+    size: int
+    pages: int
+    created: float
+    status: str = Field(description="queued, extracting, chunking, indexing, ready or error")
+    detail: str | None
+    chunks: int | None
+    seconds: dict[str, float]
+
+
+class DocumentsResponse(BaseModel):
+    """The server's own collection and the uploaded documents."""
+
+    main: dict[str, str] = Field(description="id 'main' and the title of the server's collection")
+    uploads: list[DocumentOut]
+    max_mb: int
+    max_pages: int
+    enabled: bool = Field(description="False if this server cannot process uploads")
+
+
+class CheckOut(BaseModel):
+    """One setup check (see ``rag_assistant.diagnostics``)."""
+
+    key: str
+    title: str
+    status: str = Field(description="ok, warn or fail")
+    detail: str
+    fix: str | None = Field(description="Command or action that fixes the problem")
+
+
+class DiagnosticsResponse(BaseModel):
+    """All setup checks, in the order the setup steps are done."""
+
+    status: str = Field(description="Worst status of all checks: ok, warn or fail")
+    config: str
+    checks: list[CheckOut]
+
+
+def pipeline_check(state: "AppState") -> Check:
+    """Whether the models of the running server are loaded."""
+    title = "Modellerin yüklenmesi"
+    if state.load_error:
+        return Check(
+            "pipeline",
+            title,
+            "fail",
+            f"Yüklenemedi: {state.load_error}",
+            "Yukarıdaki hataları giderip sunucuyu yeniden başlatın (uvicorn app.api:app)",
+        )
+    if state.pipeline is None:
+        return Check("pipeline", title, "warn", "Yükleniyor (ilk açılışta birkaç dakika sürebilir)")
+    return Check("pipeline", title, "ok", f"Hazır (yapılandırma: {state.config_name})")
+
+
 # --- application ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class UiTexts:
+    """Texts of the web UI that depend on the document collection (``ui`` section of a config).
+
+    The defaults describe the ÖSYM guides; a config for other documents (e.g.
+    configs/meb_biology.yaml) overrides any of them.
+    """
+
+    title: str = "ÖSYM Doküman Asistanı"
+    brand: str = "ÖSYM Kılavuz Asistanı"
+    heading: str = "ÖSYM kılavuzlarına soru sor"
+    intro: str = (
+        "Cevaplar yalnızca kılavuzlardan üretilir ve her bilgi kaynağına bağlanır. "
+        "Cevap kılavuzlarda yoksa bunu açıkça söyler."
+    )
+    examples: tuple[str, ...] = (
+        "ALES eşit ağırlık puanında sözel testin ağırlığı kaç?",
+        "YKS'ye kimler başvurabilir?",
+        "Sınava giriş belgemi kaybedersem ne yapmalıyım?",
+        "Ortaöğretim başarı puanı nasıl hesaplanır?",
+    )
+
+    @classmethod
+    def from_config(cls, section: dict | None) -> "UiTexts":
+        """Defaults overridden by the keys of a config's ``ui`` section (unknown keys fail)."""
+        section = dict(section or {})
+        unknown = set(section) - {f.name for f in fields(cls)}
+        if unknown:
+            raise ValueError(f"Unknown ui keys: {sorted(unknown)}")
+        if "examples" in section:
+            section["examples"] = tuple(section["examples"])
+        return cls(**section)
+
+
+def render_page(page: str, ui: UiTexts, config_name: str) -> str:
+    """Fill the ``{{...}}`` placeholders of index.html (HTML-escaped)."""
+    examples = "\n".join(
+        f'            <button type="button" class="example">{html.escape(e)}</button>'
+        for e in ui.examples
+    )
+    values = {
+        "title": html.escape(ui.title),
+        "brand": html.escape(ui.brand),
+        "heading": html.escape(ui.heading),
+        "intro": html.escape(ui.intro),
+        "examples": examples,
+        "config": html.escape(config_name),
+    }
+    for key, value in values.items():
+        page = page.replace("{{" + key + "}}", value)
+    return page
 
 
 @dataclass
@@ -126,10 +259,23 @@ class AppState:
     drafts_dir: Path = Path("data/eval/drafts")
     loader: Callable[[], RAGPipeline] | None = None
     load_error: str | None = None
+    # Setup checks of /api/diagnostics; tests replace them.
+    diagnose: Callable[[], list[Check]] = lambda: []
+    ui: UiTexts = field(default_factory=UiTexts)
+    # Uploaded PDFs (None: uploads disabled). Their pipelines share the loaded models.
+    documents: DocumentStore | None = None
+    models: ModelCache | None = None
+    ready: threading.Event = field(default_factory=threading.Event)  # main pipeline loaded
+    processing: threading.Lock = field(default_factory=threading.Lock)  # one upload at a time
+    doc_pipelines: dict[str, RAGPipeline] = field(default_factory=dict)
+    # Hooks replaced in tests: process an upload / build the pipeline of an uploaded document.
+    process_upload: Callable[["AppState", str], None] | None = None
+    build_doc_pipeline: Callable[["AppState", str], RAGPipeline] | None = None
 
 
-def _source_out(number: int, result: SearchResult) -> SourceOut:
+def _source_out(number: int, result: SearchResult, document: str | None = None) -> SourceOut:
     chunk = result.chunk
+    base = f"/documents/{document}/pdf" if document else f"/pdf/{chunk.source}"
     return SourceOut(
         number=number,
         title=chunk.title,
@@ -139,12 +285,12 @@ def _source_out(number: int, result: SearchResult) -> SourceOut:
         section_title=chunk.section_title,
         score=round(result.score, 4),
         text=chunk.text,
-        pdf_url=f"/pdf/{chunk.source}#page={chunk.page}",
+        pdf_url=f"{base}#page={chunk.page}",
     )
 
 
-def to_response(answer: Answer) -> AskResponse:
-    """Convert a pipeline answer into the API response."""
+def to_response(answer: Answer, document: str | None = None) -> AskResponse:
+    """Convert a pipeline answer into the API response (PDF links of ``document``, if given)."""
     return AskResponse(
         question=answer.question,
         quote=answer.quote,
@@ -154,12 +300,13 @@ def to_response(answer: Answer) -> AskResponse:
         abstain_reason=answer.abstain_reason,
         truncated=bool(answer.llm and answer.llm.truncated),
         sources=[
-            _source_out(c.number, c.result)
+            _source_out(c.number, c.result, document)
             for c in sorted(answer.citations, key=lambda c: c.number)
         ],
-        retrieved=[_source_out(i, r) for i, r in enumerate(answer.retrieved, start=1)],
+        retrieved=[_source_out(i, r, document) for i, r in enumerate(answer.retrieved, start=1)],
         invalid_citations=answer.invalid_citations,
         timings={k: round(v, 3) for k, v in answer.timings.items()},
+        support=answer.support,
     )
 
 
@@ -171,9 +318,12 @@ def load_state(config_path: str) -> AppState:
     """
     config = PipelineConfig(config_path)
     paths, generation = config["paths"], config["generation"]
+    models = ModelCache()  # shared with the pipelines of uploaded documents
     return AppState(
         pipeline=None,
-        loader=lambda: build_rag_from_config(config),
+        loader=lambda: build_rag_from_config(
+            config, retriever=build_retriever_from_config(config, models)
+        ),
         config_name=config.name,
         raw_dir=Path(paths["raw_dir"]),
         pdf_files=set(load_sources(Path(paths["sources_file"]))),
@@ -181,6 +331,12 @@ def load_state(config_path: str) -> AppState:
         llm_model=generation["model"],
         lock=threading.Lock(),
         config_path=config.path,
+        diagnose=lambda: run_checks(config_path),
+        ui=UiTexts.from_config(config.data.get("ui")),
+        documents=DocumentStore(UPLOADS_DIR, config),
+        models=models,
+        process_upload=_process_upload,
+        build_doc_pipeline=_build_doc_pipeline,
     )
 
 
@@ -210,6 +366,33 @@ def _load_pipeline(state: AppState) -> None:
     except Exception as exc:  # shown in /api/health instead of killing the thread silently
         logger.exception("Could not load the pipeline")
         state.load_error = f"{type(exc).__name__}: {exc}"
+    finally:
+        state.ready.set()  # uploads wait for the models (or give up after a load error)
+
+
+def _process_upload(state: AppState, doc_id: str) -> None:
+    """Process an upload with the server's models (runs in a background thread)."""
+    state.ready.wait()
+    store = state.documents
+    if state.load_error or state.models is None:
+        store.mark_failed(doc_id, "Modeller yüklenemediği için işlenemedi.")
+        return
+    with state.processing:
+        config = PipelineConfig(store.config_path(doc_id))
+        with state.lock:  # the model cache is not thread-safe; loading is a no-op when cached
+            embedder = state.models.embedder(config)
+        store.process(doc_id, embedder, index_lock=state.lock)
+
+
+def _build_doc_pipeline(state: AppState, doc_id: str) -> RAGPipeline:
+    """Pipeline of an uploaded document; called with ``state.lock`` held."""
+    config = PipelineConfig(state.documents.config_path(doc_id))
+    retriever = build_retriever_from_config(config, state.models)
+    return build_rag_from_config(config, retriever=retriever)
+
+
+def _doc_out(doc) -> DocumentOut:
+    return DocumentOut(**doc.to_dict())
 
 
 def create_app(state_factory: Callable[[], AppState] | None = None) -> FastAPI:
@@ -229,6 +412,10 @@ def create_app(state_factory: Callable[[], AppState] | None = None) -> FastAPI:
             lambda: load_state(os.environ.get("RAG_CONFIG", DEFAULT_CONFIG))
         )
         state = app.state.rag = factory()
+        if state.documents is not None:
+            state.documents.recover()
+        if state.pipeline is not None or state.loader is None:
+            state.ready.set()
         if state.pipeline is None and state.loader is not None:
             logger.info("Loading config '%s' in the background ...", state.config_name)
             threading.Thread(target=_load_pipeline, args=(state,), daemon=True).start()
@@ -258,6 +445,17 @@ def create_app(state_factory: Callable[[], AppState] | None = None) -> FastAPI:
             detail=state.load_error,
         )
 
+    @app.get("/api/diagnostics")
+    def diagnostics(request: Request) -> DiagnosticsResponse:
+        """Setup checks with the command that fixes each problem (system status panel)."""
+        state: AppState = request.app.state.rag
+        checks = [*state.diagnose(), pipeline_check(state)]
+        return DiagnosticsResponse(
+            status=overall_status(checks),
+            config=state.config_name,
+            checks=[CheckOut(**c.to_dict()) for c in checks],
+        )
+
     @app.post("/api/ask")
     def ask(body: AskRequest, request: Request) -> AskResponse:
         """Answer a question with cited sources, or abstain."""
@@ -273,16 +471,112 @@ def create_app(state_factory: Callable[[], AppState] | None = None) -> FastAPI:
                 detail="Modeller yükleniyor, birkaç saniye sonra tekrar deneyin.",
                 headers={"Retry-After": "5"},
             )
+        document = body.document if body.document and body.document != "main" else None
+        if document:
+            _ready_document(state, document)
         # One request at a time: the models share a single GPU.
         with state.lock:
             try:
+                pipeline = state.pipeline
+                if document:
+                    pipeline = state.doc_pipelines.get(document)
+                    if pipeline is None:
+                        pipeline = state.build_doc_pipeline(state, document)
+                        state.doc_pipelines[document] = pipeline
                 history = [Turn(t.question, t.answer) for t in body.history]
                 quote = body.quote.strip() if body.quote and body.quote.strip() else None
-                answer = state.pipeline.answer(question, history, quote)
+                answer = pipeline.answer(question, history, quote)
             except RuntimeError as exc:
                 logger.error("LLM error: %s", exc)
                 raise HTTPException(status_code=503, detail=str(exc)) from exc
-        return to_response(answer)
+        return to_response(answer, document)
+
+    def _uploads(state: AppState) -> DocumentStore:
+        if state.documents is None:
+            raise HTTPException(status_code=404, detail="Bu sunucuda belge yükleme kapalı.")
+        return state.documents
+
+    def _ready_document(state: AppState, doc_id: str) -> None:
+        try:
+            doc = _uploads(state).get(doc_id)
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail="Belge bulunamadı.") from exc
+        if not doc.ready:
+            raise HTTPException(status_code=409, detail="Belge henüz hazır değil.")
+
+    @app.get("/api/documents")
+    def list_documents(request: Request) -> DocumentsResponse:
+        """The server's collection and the uploaded PDFs (newest first)."""
+        state: AppState = request.app.state.rag
+        uploads = state.documents.list() if state.documents else []
+        return DocumentsResponse(
+            main={"id": "main", "title": state.ui.brand},
+            uploads=[_doc_out(d) for d in uploads],
+            max_mb=MAX_UPLOAD_BYTES // 2**20,
+            max_pages=MAX_PAGES,
+            enabled=state.documents is not None,
+        )
+
+    @app.post("/api/documents", status_code=202)
+    async def upload_document(filename: str, request: Request) -> JSONResponse:
+        """Upload a PDF (request body = the file); processing runs in the background."""
+        state: AppState = request.app.state.rag
+        store = _uploads(state)
+        data = bytearray()
+        async for part in request.stream():
+            data.extend(part)
+            if len(data) > MAX_UPLOAD_BYTES:
+                raise HTTPException(
+                    status_code=413,
+                    detail=f"Dosya çok büyük (en fazla {MAX_UPLOAD_BYTES // 2**20} MB).",
+                )
+        try:
+            doc = await run_in_threadpool(store.create, bytes(data), filename)
+        except UploadError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        if doc.status == "queued" and state.process_upload is not None:
+            threading.Thread(target=state.process_upload, args=(state, doc.id), daemon=True).start()
+        code = 200 if doc.status == "ready" else 202
+        return JSONResponse(_doc_out(doc).model_dump(), status_code=code)
+
+    @app.get("/api/documents/{doc_id}")
+    def get_document(doc_id: str, request: Request) -> DocumentOut:
+        """Processing state of an upload (polled by the UI)."""
+        try:
+            return _doc_out(_uploads(request.app.state.rag).get(doc_id))
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail="Belge bulunamadı.") from exc
+
+    @app.delete("/api/documents/{doc_id}", status_code=204)
+    def delete_document(doc_id: str, request: Request) -> Response:
+        """Delete an upload with its index (not while it is being processed)."""
+        state: AppState = request.app.state.rag
+        store = _uploads(state)
+        try:
+            doc = store.get(doc_id)
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail="Belge bulunamadı.") from exc
+        if doc.status not in ("ready", "error"):
+            raise HTTPException(status_code=409, detail="Belge işlenirken silinemez.")
+        with state.lock:
+            state.doc_pipelines.pop(doc_id, None)
+            store.delete(doc_id)
+        return Response(status_code=204)
+
+    @app.get("/documents/{doc_id}/pdf", include_in_schema=False)
+    def document_pdf(doc_id: str, request: Request) -> FileResponse:
+        """Serve an uploaded PDF."""
+        store = _uploads(request.app.state.rag)
+        try:
+            doc = store.get(doc_id)
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail="PDF bulunamadı.") from exc
+        return FileResponse(
+            store.pdf_path(doc),
+            media_type="application/pdf",
+            filename=doc.filename,
+            content_disposition_type="inline",
+        )
 
     @app.get("/api/stats")
     def stats(request: Request) -> dict:
@@ -303,7 +597,7 @@ def create_app(state_factory: Callable[[], AppState] | None = None) -> FastAPI:
 
     @app.get("/pdf/{filename}", include_in_schema=False)
     def pdf(filename: str, request: Request) -> FileResponse:
-        """Serve a source PDF; only files listed in data/sources.yaml are allowed."""
+        """Serve a source PDF; only files listed in the config's sources file are allowed."""
         state: AppState = request.app.state.rag
         path = state.raw_dir / filename
         if filename not in state.pdf_files or not path.is_file():
@@ -314,13 +608,14 @@ def create_app(state_factory: Callable[[], AppState] | None = None) -> FastAPI:
         )
 
     @app.get("/", include_in_schema=False)
-    def index() -> HTMLResponse:
-        """Serve the web UI with versioned asset URLs (see ``versioned_assets``)."""
+    def index(request: Request) -> HTMLResponse:
+        """Serve the web UI: config texts filled in, versioned asset URLs."""
+        state: AppState = request.app.state.rag
         page = STATIC_DIR / "index.html"
         if not page.is_file():
             raise HTTPException(status_code=404, detail="UI not built yet; see /docs.")
-        html = versioned_assets(page.read_text(encoding="utf-8"))
-        return HTMLResponse(html, headers={"Cache-Control": "no-cache"})
+        text = render_page(page.read_text(encoding="utf-8"), state.ui, state.config_name)
+        return HTMLResponse(versioned_assets(text), headers={"Cache-Control": "no-cache"})
 
     @app.get("/favicon.ico", include_in_schema=False)
     def favicon() -> Response:

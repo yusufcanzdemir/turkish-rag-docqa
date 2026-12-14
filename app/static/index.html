@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ÖSYM Doküman Asistanı</title>
+  <title>{{title}}</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0a0a'/%3E%3Cpath d='M9 23V14M16 23V8M23 23v-6' stroke='%233fb950' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/static/style.css">
 </head>
-<body>
+<body data-config="{{config}}">
   <div class="app">
   <nav class="rail" aria-label="Görünümler">
     <button type="button" class="rail-button active" id="view-chat" data-view="chat"
@@ -21,13 +21,33 @@
   </nav>
 
   <div class="layout" id="layout">
+    <aside class="conv" id="conv" aria-label="Sohbet geçmişi">
+      <div class="conv-head">
+        <span class="conv-heading">Sohbetler</span>
+      </div>
+      <ol class="conv-list" id="conv-list"></ol>
+      <p class="conv-empty" id="conv-empty">Henüz kayıtlı sohbet yok.</p>
+      <p class="conv-note">Sohbetler yalnızca bu tarayıcıda saklanır.</p>
+    </aside>
+
     <main class="chat">
       <header class="topbar">
-        <div class="brand">ÖSYM Kılavuz Asistanı</div>
+        <div class="topbar-left">
+          <button class="icon-button" id="conv-toggle" type="button" aria-controls="conv"
+                  aria-expanded="false" title="Sohbet geçmişini aç/kapat">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+          </button>
+          <button type="button" class="doc-button" id="doc-button" aria-haspopup="dialog"
+                  aria-controls="docs" title="Belge seç veya PDF yükle">
+            <span class="brand" id="brand">{{brand}}</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+        </div>
         <div class="topbar-right">
-          <span class="status" id="status" title="Sistem durumu">
+          <button type="button" class="status" id="status" title="Sistem durumu (ayrıntılar için tıkla)"
+                  aria-haspopup="dialog" aria-controls="diag">
             <span class="status-dot"></span><span class="status-text">bağlanıyor</span>
-          </span>
+          </button>
           <button class="icon-button" id="new-chat" type="button" title="Yeni sohbet (geçmişi temizle)">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
           </button>
@@ -40,14 +60,10 @@
 
       <section class="messages" id="messages" aria-live="polite">
         <div class="empty" id="empty">
-          <h1>ÖSYM kılavuzlarına soru sor</h1>
-          <p>Cevaplar yalnızca kılavuzlardan üretilir ve her bilgi kaynağına bağlanır.
-             Cevap kılavuzlarda yoksa bunu açıkça söyler.</p>
+          <h1>{{heading}}</h1>
+          <p>{{intro}}</p>
           <div class="examples">
-            <button type="button" class="example">ALES eşit ağırlık puanında sözel testin ağırlığı kaç?</button>
-            <button type="button" class="example">YKS'ye kimler başvurabilir?</button>
-            <button type="button" class="example">Sınava giriş belgemi kaybedersem ne yapmalıyım?</button>
-            <button type="button" class="example">Ortaöğretim başarı puanı nasıl hesaplanır?</button>
+{{examples}}
           </div>
         </div>
       </section>
@@ -121,6 +137,48 @@
   </main>
   </div>
 
+  <dialog class="diag" id="diag" aria-labelledby="diag-title">
+    <header class="diag-head">
+      <div>
+        <h2 id="diag-title">Sistem durumu</h2>
+        <p class="diag-sub" id="diag-sub">Kurulum kontrol ediliyor…</p>
+      </div>
+      <div class="diag-actions">
+        <button type="button" class="icon-button" id="diag-refresh" title="Yeniden kontrol et">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4"/></svg>
+        </button>
+        <button type="button" class="icon-button" id="diag-close" title="Kapat">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+    </header>
+    <ol class="diag-list" id="diag-list"></ol>
+    <p class="diag-hint">Aynı kontroller komut satırında: <code>python scripts/doctor.py</code></p>
+  </dialog>
+
+  <dialog class="diag docs" id="docs" aria-labelledby="docs-title">
+    <header class="diag-head">
+      <div>
+        <h2 id="docs-title">Belgeler</h2>
+        <p class="diag-sub">Sorularını hangi belgelere soracağını seç ya da kendi PDF'ini yükle.</p>
+      </div>
+      <div class="diag-actions">
+        <button type="button" class="icon-button" id="docs-close" title="Kapat">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+    </header>
+    <ol class="docs-list" id="docs-list"></ol>
+    <label class="drop" id="drop">
+      <input type="file" id="file-input" accept="application/pdf,.pdf" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>
+      <span class="drop-title">PDF yükle</span>
+      <span class="drop-hint" id="drop-hint">Dosyayı buraya sürükle ya da tıkla</span>
+    </label>
+    <p class="diag-hint">Yüklenen belgeler yalnızca bu bilgisayarda işlenir ve saklanır
+      (<code>data/uploads/</code>). Metni seçilemeyen (taranmış) PDF'ler desteklenmez.</p>
+  </dialog>
+
   <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
 
   <template id="tpl-turn">
@@ -129,6 +187,7 @@
       <p class="turn-question"></p>
       <p class="turn-rewrite" hidden></p>
       <div class="turn-answer"></div>
+      <p class="turn-support" hidden><span class="support-dot"></span><span class="support-text"></span></p>
       <div class="turn-sources"></div>
       <p class="turn-meta"></p>
     </article>

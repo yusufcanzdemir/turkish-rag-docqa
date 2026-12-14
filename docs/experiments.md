@@ -791,3 +791,96 @@ Correct by question type (judge): table 23 / 3 / 3 of 51, factual 24 / 9 / 11 of
 - First v2 attempt ran out of GPU memory at a 3.6k-token prompt (KV cache ≈ 147 KB per token on
   top of 6.35 GiB weights); moving the embedding table to RAM fixed it without changing outputs
   (v1 replay of 4 questions reproduced token for token).
+
+## Phase 14: MEB biology textbooks, a second document set (2026-12-14)
+
+**Setup:** `configs/meb_biology.yaml` (D-033): the default configuration (structure-aware chunks,
+hybrid + bge reranker, qwen3.5:4b, layer-1 threshold 0.80) on three MEB biology textbooks
+(grades 9–11, 615 pages, 1,750 chunks) with the `textbook` prompt. Mini set
+`data/eval/meb_questions.yaml`: 21 questions, 16 answerable (10 factual, 4 list, 2 multi-turn)
+and 5 near-miss unanswerable; 4 written as format examples, 17 drafted by an LLM from verbatim
+evidence and accepted in review (`data/eval/drafts/meb_batch1.yaml`). Judge: qwen3.5:9b.
+
+Runs: `results/20261214-170511_meb_biology_retrieval`, `results/20261214-170728_meb_biology_answers`.
+
+| metric | MEB biology (21 q) | ÖSYM final (148 q, for orientation) |
+|---|---|---|
+| hit@1 / hit@5 (answerable) | 0.63 / 0.94 | – |
+| MRR@10 | 0.77 | – |
+| judge: correct / partial / wrong (answerable) | 9 / 6 / 0 of 16 | 59 / 30 / 9 of 123 |
+| correct, share of answerable | 0.56 | 0.48 |
+| strict accuracy (all key facts, gold cited) | 0.81 | 0.37 |
+| hallucinated sentences | 0.12 | 0.18 |
+| citation faithfulness | 0.90 | 0.79 |
+| answerable refused | 1 / 16 | 24 / 123 |
+| unanswerable refused | 5 / 5 (all by the LLM, layer 2) | 21 / 25 |
+| mean answer time | 5.2 s | 5.0 s |
+
+The two columns are not a fair comparison (21 easy concept questions vs. 148 questions with
+tables, near misses and multi-hop); they only show that the pipeline carries over.
+
+**Findings:**
+- **Concept questions work.** Every answered question has the right core answer (no "wrong"
+  verdict). All 6 "partial" verdicts come from one or two extra sentences the model adds beyond
+  the context, e.g. linking seed/seedless plants to reproduction (m001) or "the effects of
+  abscisic acid are not explained" (m002) — the textbook prompt's rule 1 is not always kept.
+  One extra sentence is a real error (m010: chemosynthesis described as "an oxidation reaction");
+  one "contradicted" verdict is a judge error (m003: the sentence is verbatim on p. 26).
+- **Layer 1 does not fire on textbook text.** All 21 top-1 dense scores lie between 0.809 and
+  0.902; the unanswerable ones (0.809–0.834) fall inside the answerable range (0.813–0.902).
+  Textbook prose about neighbouring topics is close to any biology question. Layer 2 (the prompt)
+  refused all 5 near misses. A sweep (`threshold_sweep.json`) shows 0.81 would catch 2 of 5 at no
+  cost here, but 21 questions are too few to move the threshold on the same set that measures it;
+  it stays 0.80.
+- **Follow-up rewriting failed once (m015).** "Bunlardan hangisi çekirdeği bulundurur?" after
+  "Bir nöron hangi temel kısımlardan oluşur?" was rewritten as a statement ("... soruluyor.");
+  the rewrite guard rejects outputs that are not questions, so retrieval used the bare follow-up,
+  found cell-nucleus pages and the model refused. Fixed afterwards (D-035, below).
+- **Evaluation-set issues, not system errors:** m005 ("Homeostazi nedir?") was answered correctly
+  from grade 11 p. 151, a page the set does not list as gold (grade 9 p. 38 only), hence the
+  retrieval miss; m003's key fact "olgunlaşmayı" is a word form the model did not use
+  ("olgunlaşmasını"). Left unchanged in this run; fixed afterwards (below).
+- Cleaning mattered: before the soft-hyphen fix the grade-9 text had 952 split words
+  ("hay- vanlarda") in exactly the chapters the concept questions come from.
+
+### Fallback for rejected follow-up rewrites (D-035)
+
+When the rewrite is rejected, retrieval now uses the previous question followed by the follow-up
+(the user's own words) instead of the bare follow-up. Run:
+`results/20261214-180029_meb_biology_answers` (judge qwen3.5:9b), same set and config.
+
+| metric (MEB, 21 q) | before | after |
+|---|---|---|
+| judge: correct / partial / wrong (answerable) | 9 / 6 / 0 | 10 / 6 / 0 |
+| strict accuracy | 0.81 | 0.88 |
+| answerable refused | 1 / 16 | 0 / 16 |
+| unanswerable refused | 5 / 5 | 5 / 5 |
+| hallucinated sentences | 0.12 | 0.11 |
+
+Only m015 changed: the query "Bir nöron hangi temel kısımlardan oluşur? Bunlardan hangisi
+çekirdeği bulundurur?" retrieves grade 11 p. 49 at rank 1 and the answer names the cell body.
+The other 20 verdicts are identical. ÖSYM set: the fallback only runs when a rewrite is rejected;
+all 7 multi-turn rewrites of the final run were accepted, and regenerating them with the current
+code gives the same 7 rewrites, so the 148-question results are unchanged by construction and
+were not re-run.
+
+### Evaluation-set fixes (m003, m005)
+
+After the run above, two items of the set were corrected (notes in `meb_questions.yaml`):
+m003's key fact became the stem "olgunlaş" (was "olgunlaşmayı"); m005 got grade 11 p. 151 as a
+second gold page, and its key fact "kontrol mekanizması", which only the grade-9 page uses, was
+replaced by "sabit", which both pages use. Runs: `results/20261214-181736_meb_biology_retrieval`,
+`results/20261214-182005_meb_biology_answers`.
+
+| metric (MEB, 21 q) | before the fixes | after |
+|---|---|---|
+| hit@1 / hit@5 | 0.63 / 0.94 | 0.69 / 1.00 |
+| MRR@10 | 0.77 | 0.83 |
+| strict accuracy | 0.88 | 1.00 |
+| judge: correct / partial / wrong | 10 / 6 / 0 | 10 / 6 / 0 |
+
+The answers and the judge verdicts are unchanged; only the rule-based measures moved. Strict
+accuracy 1.00 is optimistic: both items were corrected after seeing the system's answers, and
+the judge still marks 6 of 16 answers partial for extra unsupported sentences. The judge verdict
+is the better summary of this set.
+

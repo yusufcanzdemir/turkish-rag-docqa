@@ -93,7 +93,13 @@ def main() -> None:
         return
     # Interactive mode keeps the conversation so follow-up questions work.
     history: list[Turn] = []
-    while question := input("\nSoru (boş satır = çıkış): ").strip():
+    while True:
+        try:
+            question = input("\nSoru (boş satır = çıkış): ").strip()
+        except EOFError:  # Ctrl-D or the end of piped input
+            break
+        if not question:
+            break
         answer = ask(pipeline, question, args.show_context, history)
         if answer:
             history.append(Turn(question, answer.text))

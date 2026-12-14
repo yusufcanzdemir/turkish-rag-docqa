@@ -1,32 +1,39 @@
 # Metadata of the source PDFs in data/raw/ (embedded PDF metadata is unreliable).
-# Keys are the file names exactly as downloaded from ÖSYM.
+# Keys are the file names exactly as downloaded from ÖSYM. sha256 identifies the exact version
+# the evaluation set refers to (checked by scripts/doctor.py and the UI's system status panel).
 
 basvuru_kilavuz06022026.pdf:
   title: "2026 Yükseköğretim Kurumları Sınavı (YKS) Kılavuzu"
   year: 2026
-  url: null
+  url: https://dokuman.osym.gov.tr/pdfdokuman/2026/YKS/basvuru_kilavuz06022026.pdf
+  sha256: 67c0aba07a942365e8ee059ef1c63a91151a3b02267d463c58681dd9ce6603c1
 
 basvuru-kilavuzu-pijez5-06105839.pdf:
   title: "2026 Akademik Personel ve Lisansüstü Eğitimi Giriş Sınavı (ALES) Başvuru Kılavuzu"
   year: 2026
-  url: null
+  url: https://dokuman.osym.gov.tr/web/2026/10/basvuru-kilavuzu-pijez5-06105839.pdf
+  sha256: d23dee610ca07ed93e0c584bb33bf20aee1f802d7ed8e876ace1f7e0872c3bc1
 
 basvuru-kilavuzu-8g5h1l-29160339.pdf:
   title: "2026 Yabancı Dil Bilgisi Seviye Tespit Sınavı (YDS/2) Kılavuzu"
   year: 2026
-  url: null
+  url: https://dokuman.osym.gov.tr/web/2026/9/basvuru-kilavuzu-8g5h1l-29160339.pdf
+  sha256: 7ed36205b285b9a5dc1f92b5b10ee92ab46cd689a64715ca8e9803a8739f9460
 
 basvuru-kilavuzu-7oeck0-08135106.pdf:
   title: "2026 YÖK Öncelikli Alanlardaki Doktora Programlarına Öğrenci Seçme Sınavı (YÖK-YKDS) Kılavuzu"
   year: 2026
-  url: null
+  url: https://dokuman.osym.gov.tr/web/2026/10/basvuru-kilavuzu-7oeck0-08135106.pdf
+  sha256: 53d8fee35bcbe39fab3cc1936e8bceff6af070c3647f49434e738283188e5088
 
 bm_yk26d06022026.pdf:
   title: "ÖSYM Başvuru Merkezleri"
   year: 2026
-  url: null
+  url: https://dokuman.osym.gov.tr/pdfdokuman/2026/YKS/bm_yk26d06022026.pdf
+  sha256: bc4cfd04edaa85928d196566d71b1c608523cbffdd262a589b5b519886fde43b
 
 2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf:
   title: "2026 YKS Yükseköğretim Programları ve Kontenjanları Kılavuzu"
   year: 2026
   url: https://dokuman.osym.gov.tr/web/2026/8/2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf
+  sha256: 7fc4d65a33328782bdd6737df0c777492ceb4353e1d3de15980d826b39b7309b

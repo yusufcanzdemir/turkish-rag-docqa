@@ -31,7 +31,7 @@ questions:
 | `type` | yes | One of the question types below |
 | `answerable` | yes | `true` if the documents contain the answer |
 | `reference_answer` | if answerable | The correct answer, in a full sentence |
-| `key_facts` | if answerable | Short phrases **copied from the document** that a correct answer must contain (numbers, dates, names). Used for a cheap correctness check and verified against the gold pages. |
+| `key_facts` | if answerable | Short phrases **copied from the document** that a correct answer must contain (numbers, dates, names). Used for a cheap correctness check and verified against the gold pages. Matching is by substring, so prefer the stem of an inflected word ("olgunlaş", not "olgunlaşmayı"). |
 | `gold_sources` | if answerable | `{file, page}` pairs. Any of them counts as a hit for Recall@k and MRR. |
 | `history` | `multi_turn` only | Earlier user questions of the conversation |
 | `notes` | no | Free text |
@@ -58,6 +58,23 @@ questions:
   line breaks, so copying a phrase across a line break in the PDF is fine.
 - A warning (not an error) is shown when a gold page contains none of the key facts; this usually
   means a wrong page number in a list of several sources.
+
+## MEB biology set
+
+`meb_questions.yaml` is a separate mini set (ids `m001`, ...) for the MEB biology textbooks
+(`configs/meb_biology.yaml`, D-033): simple concept questions written by hand from the running
+text of the books, plus unanswerable ones (topics the books do not cover, details they leave
+out). Same format and rules; always pass both paths:
+
+```bash
+python scripts/check_eval_set.py --eval-set data/eval/meb_questions.yaml --config configs/meb_biology.yaml
+python scripts/search.py --config configs/meb_biology.yaml "fotosentez nerede gerçekleşir" -k 5   # find the page
+python scripts/eval_retrieval.py --config configs/meb_biology.yaml --eval-set data/eval/meb_questions.yaml
+python scripts/eval_answers.py --config configs/meb_biology.yaml --eval-set data/eval/meb_questions.yaml
+```
+
+Page numbers are PDF page numbers (the viewer's numbering); in these books they match the
+printed page numbers.
 
 ## Drafted questions (Phase 9.5)
 
