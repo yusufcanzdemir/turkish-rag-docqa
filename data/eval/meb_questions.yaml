@@ -1,0 +1,68 @@
+# MEB biology mini evaluation set (configs/meb_biology.yaml). Same format and rules as
+# questions.yaml: see data/eval/README.md ("MEB biology set").
+# Check after every edit:
+#   python scripts/check_eval_set.py --eval-set data/eval/meb_questions.yaml --config configs/meb_biology.yaml
+#
+# File names (copy exactly); page = PDF page number (the number in the PDF viewer, not the
+# printed page number):
+#   Grade 9    biyoloji-dersi-9sinif-ders-kitabi_20261006_220008_456.pdf
+#   Grade 10   biyoloji-dersi-10sinif-ders-kitabi_20261013_171142_303.pdf
+#   Grade 11   biyoloji-dersi-11sinif-ders-kitabi_20261004_221656_902.pdf
+#
+# Aim: ~15-20 questions, about 1/4 unanswerable. Simple concept questions ("X nedir?",
+# "kaç çeşit ...?", "hangi organelde ...?") from running text, not from activity pages,
+# "Kontrol Noktası" boxes or end-of-unit tests (they ask, they do not explain).
+# key_facts: short words or numbers, one per item (a whole sentence or list in one item fails
+# as soon as the model rephrases or uses bullets).
+
+version: 1
+
+questions:
+  # --- Format examples (written while building the set; replace or keep) ---
+
+  - id: m001
+    question: "Bitkiler kaç tür üremeye sahiptir?"
+    type: factual
+    answerable: true
+    reference_answer: >-
+      İki tür: eşeysiz üreme (tek ata bireyden, döllenme olmadan; bazı bitkilerde görülür) ve
+      eşeyli üreme (dişi ve erkek üreme hücrelerinin birleşmesiyle; bitkilerin çoğu eşeyli ürer).
+    key_facts: ["eşeysiz", "eşeyli"]
+    gold_sources:
+      - {file: biyoloji-dersi-9sinif-ders-kitabi_20261006_220008_456.pdf, page: 38}
+    tags: [concept]
+
+  - id: m002
+    question: "Bitkisel hormonlar nelerdir?"
+    type: list
+    answerable: true
+    reference_answer: "Oksin, sitokinin, giberellin, absisik asit ve etilen."
+    key_facts: ["oksin", "sitokinin", "giberellin", "absisik asit", "etilen"]   # one item each
+    gold_sources:
+      - {file: biyoloji-dersi-11sinif-ders-kitabi_20261004_221656_902.pdf, page: 24}
+    tags: [concept]
+
+  - id: m003
+    history:
+      - "Bitkisel hormonlar nelerdir?"
+    question: "Bunlardan hangisi meyvelerin olgunlaşmasını sağlar?"
+    type: multi_turn
+    answerable: true
+    reference_answer: >-
+      Etilen; gaz hâlindeki bu hormon meyvelerde olgunlaşmayı ve tatlanmayı sağlayan başlıca
+      etkendir.
+    key_facts: ["etilen", "olgunlaşmayı"]
+    gold_sources:
+      - {file: biyoloji-dersi-11sinif-ders-kitabi_20261004_221656_902.pdf, page: 26}
+    tags: [concept]
+
+  - id: m004
+    question: "Mitokondriyal DNA çocuğa anneden mi babadan mı geçer?"
+    type: unanswerable
+    answerable: false
+    notes: >-
+      Near-miss: the grade-9 book (p. 107) says mitochondria have their own circular DNA but not
+      how it is inherited.
+    tags: [near_miss]
+
+  # --- Your questions (m005 onwards) ---

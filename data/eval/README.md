@@ -59,6 +59,23 @@ questions:
 - A warning (not an error) is shown when a gold page contains none of the key facts; this usually
   means a wrong page number in a list of several sources.
 
+## MEB biology set
+
+`meb_questions.yaml` is a separate mini set (ids `m001`, ...) for the MEB biology textbooks
+(`configs/meb_biology.yaml`, D-033): simple concept questions written by hand from the running
+text of the books, plus unanswerable ones (topics the books do not cover, details they leave
+out). Same format and rules; always pass both paths:
+
+```bash
+python scripts/check_eval_set.py --eval-set data/eval/meb_questions.yaml --config configs/meb_biology.yaml
+python scripts/search.py --config configs/meb_biology.yaml "fotosentez nerede gerçekleşir" -k 5   # find the page
+python scripts/eval_retrieval.py --config configs/meb_biology.yaml --eval-set data/eval/meb_questions.yaml
+python scripts/eval_answers.py --config configs/meb_biology.yaml --eval-set data/eval/meb_questions.yaml
+```
+
+Page numbers are PDF page numbers (the viewer's numbering); in these books they match the
+printed page numbers.
+
 ## Drafted questions (Phase 9.5)
 
 The set was extended from 35 questions with drafts written by an LLM (Claude, not one of the models
