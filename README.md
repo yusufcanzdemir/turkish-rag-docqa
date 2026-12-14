@@ -232,6 +232,16 @@ uvicorn app.api:app
 Conversations are saved in the browser (localStorage, one list per config) and can be reopened
 from the list on the left of the chat.
 
+**Your own PDF:** click the assistant name at the top of the chat ("ÖSYM Kılavuz Asistanı ▾"),
+then drop a PDF into the dialog (or click to choose one). The server extracts, chunks and indexes
+it in the background with the same settings as the main config, in its own folder
+(`data/uploads/<id>/`, git-ignored) and its own Chroma collection; the main index is not touched.
+A 38-page guide is ready in ~6 s on a GPU (E5-large on CPU embeds ~1.4 chunks/s, so a
+100-page PDF takes a few minutes there). When it is ready the chat switches to it; the dialog
+switches back to the main collection or deletes an upload. Limits: 50 MB, 300 pages, and the PDF
+must have a text layer (scanned PDFs are rejected, there is no OCR). Uploads use a general
+`document` prompt with the same two-layer refusal (D-034).
+
 ### Other documents: MEB biology textbooks
 
 The pipeline is not tied to ÖSYM: `configs/meb_biology.yaml` uses the same settings on three MEB

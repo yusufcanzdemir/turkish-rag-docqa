@@ -92,6 +92,13 @@ settings share files; a changed setting never reuses stale ones (D-022).
   `GET /api/health`; `GET /api/diagnostics` (setup checks); `GET /pdf/{file}` serves the source PDFs; `/` is the web UI
   (`app/static`) with conversation memory, quoting and a PDF side panel opening the cited page.
   The config is chosen with `RAG_CONFIG` (default `DEFAULT_CONFIG` in `pipeline.py`).
+- Uploaded PDFs (`src/rag_assistant/documents.py`, `DocumentStore`): `POST /api/documents`
+  (raw PDF body) stores the file under `data/uploads/<sha256[:12]>/`, writes a config derived from
+  the main one (own paths, `document` prompt) and runs ingest → chunk → index in a background
+  thread with the already loaded embedder (`ingestion/run.py` is the same code `scripts/ingest.py`
+  uses). `GET /api/documents` lists them with their stage; `POST /api/ask` takes
+  `document: <id>`; `DELETE /api/documents/<id>` drops the collection and the folder;
+  `GET /documents/<id>/pdf` serves the file for the PDF panel.
 - Statistics view of the web UI (left rail, `#stats`): `GET /api/stats` returns every finished run
   under `results/` (including matrix runs), the matrix tables, the abstention-signal reports, the
   labelled runs of `results/final/report_spec.yaml`, the question set and the drafts, read from

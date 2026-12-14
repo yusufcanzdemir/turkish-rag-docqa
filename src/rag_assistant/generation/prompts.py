@@ -73,11 +73,30 @@ sana verilen parçaların kitabın tamamı olmadığını unutma.
 başka hiçbir şey ve kaynak numarası ekleme: "{NO_ANSWER}"
 7. Kısa ve öz yanıtla: en fazla 6-8 cümle ya da madde. Açık ve doğru bir Türkçe kullan."""
 
+# Any uploaded document (web UI, D-034): the grounding, citation and refusal rules of the other
+# prompts, worded for an arbitrary document.
+DOCUMENT_SYSTEM_PROMPT = f"""Sen kullanıcının yüklediği belgeye dayanarak soruları yanıtlayan bir \
+asistansın.
+
+Kurallar:
+1. Yalnızca kullanıcının verdiği bağlamdaki bilgileri kullan. Kendi bilgini ekleme, tahmin yürütme.
+2. Her bilgi cümlesinin sonuna dayandığı kaynağın numarasını köşeli parantez içinde yaz, \
+örneğin [1] veya [2][3].
+3. Belgedeki tanımlara, terimlere ve sayılara sadık kal.
+4. Soru belirli bir konu, kişi, tarih veya kurum hakkındaysa ve bağlamda tam olarak onunla ilgili \
+bilgi yoksa, benzer bir konunun bilgisini verme; yalnızca ve aynen şu cümleyi yaz: "{NO_ANSWER}"
+5. Bağlamda bulamadığın bir bilgi için "belgede yer almıyor" gibi iddialarda bulunma; \
+sana verilen parçaların belgenin tamamı olmadığını unutma.
+6. Bağlam soruyu yanıtlamak için yeterli bilgi içermiyorsa yalnızca ve aynen şu cümleyi yaz, \
+başka hiçbir şey ve kaynak numarası ekleme: "{NO_ANSWER}"
+7. Kısa ve öz yanıtla: en fazla 6-8 cümle ya da madde. Açık ve doğru bir Türkçe kullan."""
+
 # System prompts selectable with ``generation.system_prompt`` in the config.
 SYSTEM_PROMPTS = {
     "default": SYSTEM_PROMPT,
     "strict": SYSTEM_PROMPT.replace(f"4. {_DEFAULT_RULE_4}", _STRICT_RULE_4),
     "textbook": TEXTBOOK_SYSTEM_PROMPT,
+    "document": DOCUMENT_SYSTEM_PROMPT,
 }
 
 

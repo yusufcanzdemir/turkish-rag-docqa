@@ -959,3 +959,37 @@ refusals come from the prompt (layer 2). Too few questions to recalibrate. Some 
 in the grade-11 book have a dotless "I" in the PDF text layer ("BITKISEL HORMONLARIN"), so the
 section titles in citations show it too.
 
+## D-034: Users can upload their own PDF in the web UI
+
+**Decision:** The web UI accepts a PDF upload. Each upload gets its own folder
+(`data/uploads/<id>/`, id = first 12 hex digits of the file's SHA-256), a config generated from
+the running main config and its own Chroma collection. Questions are sent with the selected
+document id; the main collection stays the default.
+
+- Same pipeline, no new code path: the generated config only changes the data paths, turns
+  `dehyphenate` off (unknown document, real compounds possible), sets
+  `generation.system_prompt: document` and empties the example questions. Ingestion was moved
+  from `scripts/ingest.py` into `rag_assistant.ingestion.run` so the script and the server share
+  it (pages output byte-identical before and after).
+- Processing runs in a background thread, one upload at a time, after the main pipeline has
+  loaded; it reuses the loaded embedder and reranker (`ModelCache`), so an upload does not load
+  a second copy of E5-large. Embedding takes the same lock as answering.
+- The same file uploaded twice is recognised by its hash and not processed again. A failed
+  upload is kept with its error message and processed again when uploaded again; uploads that
+  were interrupted by a restart are marked failed at start-up.
+- Checks before any work: PDF signature, not encrypted, at most 50 MB and 300 pages. After text
+  extraction, fewer than 200 characters per page on average means a scanned PDF; it is rejected
+  with a message, because there is no OCR.
+- `document` prompt: the rules of the ÖSYM prompt (context only, citations, exact refusal
+  sentence) without exam-specific wording. Layer 1 keeps the 0.80 threshold.
+
+**Why:** A user-facing demo should work on any document without the command line, and the
+config-driven design makes that a matter of writing a config, not new retrieval code. Separate
+folders and collections keep the evaluated ÖSYM index unchanged.
+
+**Status / limits:** Tested end to end in a browser with a 38-page ÖSYM guide (38 pages, 187
+chunks, ready in 6 s on GPU; cited pages open in the PDF panel). Not evaluated with a question
+set: the 0.80 threshold and the prompt were calibrated on ÖSYM and may refuse more or less often
+on other documents. Uploads are stored only on the server's machine and are not authenticated;
+the server is meant to run locally.
+

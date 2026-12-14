@@ -45,3 +45,6 @@ desktop.ini
 
 # --- Local university submission files (templates, personal data) ---
 selçuk/
+
+# --- Uploaded PDFs (web UI) ---
+data/uploads/

@@ -60,3 +60,7 @@ class VectorStore(Protocol):
     def index_metadata(self) -> dict[str, str]:
         """Index-level information stored by ``reset``."""
         ...
+
+    def drop(self) -> None:
+        """Delete the whole index (e.g. of a removed upload)."""
+        ...

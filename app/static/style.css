@@ -684,3 +684,43 @@ table.compare td.rank, table.compare td.cell-status { text-align: center; font-w
 .conv-delete:hover { color: var(--red); background: var(--surface-2); }
 .conv-empty, .conv-note { margin: 0; padding: 4px 18px 12px; color: var(--faint); font-size: 12.5px; }
 .conv-note { padding-top: 10px; border-top: 1px solid var(--border); }
+
+/* --- documents: picker in the top bar, dialog with uploads ---------------------------------- */
+.doc-button {
+  display: flex; align-items: center; gap: 6px; min-width: 0; max-width: 46vw; padding: 4px 8px;
+  background: none; border: 1px solid transparent; border-radius: 6px; cursor: pointer;
+}
+.doc-button:hover, .doc-button:focus-visible { border-color: var(--border-strong); }
+.doc-button .brand { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.doc-button svg { flex: none; width: 14px; height: 14px; stroke: var(--muted); fill: none; stroke-width: 2; }
+.docs-list { list-style: none; margin: 0; padding: 8px 20px; overflow-y: auto; max-height: 48vh; }
+.doc-item {
+  display: flex; align-items: center; gap: 12px; padding: 10px 12px; margin: 4px 0;
+  border: 1px solid var(--border); border-radius: 8px;
+}
+.doc-item.selectable { cursor: pointer; }
+.doc-item.selectable:hover { border-color: var(--border-strong); background: var(--surface-2); }
+.doc-item.active { border-color: rgba(63, 185, 80, 0.45); background: var(--green-soft); }
+.doc-body { flex: 1; min-width: 0; }
+.doc-title { margin: 0; font-weight: 600; font-size: 14px; overflow-wrap: anywhere; }
+.doc-meta { margin: 2px 0 0; color: var(--muted); font: 12px var(--mono); }
+.doc-item.error .doc-meta { color: var(--red); font-family: var(--font); }
+.doc-progress { height: 4px; margin-top: 8px; background: var(--border); border-radius: 2px; overflow: hidden; }
+.doc-progress span { display: block; height: 100%; background: var(--green); transition: width 0.4s ease; }
+.doc-delete {
+  flex: none; display: grid; place-items: center; width: 28px; height: 28px; padding: 0;
+  background: none; border: 1px solid transparent; border-radius: 6px; cursor: pointer;
+}
+.doc-delete:hover { border-color: var(--border-strong); }
+.doc-delete svg { width: 14px; height: 14px; stroke: var(--muted); fill: none; stroke-width: 2; }
+.drop {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 8px 20px 4px;
+  padding: 18px; border: 1px dashed var(--border-strong); border-radius: 10px; cursor: pointer;
+  color: var(--muted); text-align: center;
+}
+.drop:hover, .drop.over { border-color: var(--green); color: var(--text); background: var(--green-soft); }
+.drop svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; }
+.drop-title { font-weight: 600; color: var(--text); }
+.drop-hint { font-size: 13px; }
+.drop.error .drop-hint { color: var(--red); }
+.conv-doc { display: block; color: var(--green); font: 11px var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

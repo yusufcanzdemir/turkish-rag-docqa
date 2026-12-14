@@ -212,7 +212,9 @@ async function ask(question) {
     const response = await fetch("/api/ask", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question, quote, history: history.slice(-HISTORY_SENT) }),
+      body: JSON.stringify({
+        question, quote, history: history.slice(-HISTORY_SENT), document: currentDoc.id,
+      }),
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
@@ -386,6 +388,7 @@ function saveTurn(question, quote, data) {
     current = {
       id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
       title: (quote ? `"${quote}" ${question}` : question).slice(0, 80),
+      document: { id: currentDoc.id, title: currentDoc.title },
       turns: [],
     };
   }
@@ -419,7 +422,14 @@ function renderConversationList() {
     const date = document.createElement("span");
     date.className = "conv-date";
     date.textContent = `${formatDate(conversation.updated)} · ${conversation.turns.length} soru`;
-    open.append(title, date);
+    open.append(title);
+    if (conversation.document && conversation.document.id !== "main") {
+      const doc = document.createElement("span");
+      doc.className = "conv-doc";
+      doc.textContent = conversation.document.title;
+      open.append(doc);
+    }
+    open.append(date);
     open.addEventListener("click", () => openConversation(conversation.id));
     const remove = document.createElement("button");
     remove.type = "button";
@@ -445,7 +455,7 @@ function resetChat() {
 function startNewConversation() {
   current = null;
   resetChat();
-  messages.append(emptyState.cloneNode(true));
+  messages.append(emptyFor(currentDoc));
   renderConversationList();
   input.focus();
 }
@@ -454,6 +464,9 @@ function openConversation(id) {
   if (busy) return;
   const conversation = conversations.find((c) => c.id === id);
   if (!conversation) return;
+  // A conversation belongs to a document: switch to it before showing the turns.
+  const doc = conversation.document || MAIN_DOC;
+  if (doc.id !== currentDoc.id) selectDocument(doc, { newChat: false });
   current = conversation;
   resetChat();
   for (const saved of conversation.turns) {
@@ -500,6 +513,209 @@ document.addEventListener("click", (event) => {
 });
 setConversationListOpen(storageGet(CONV_OPEN_KEY) === "1");
 renderConversationList();
+
+// --- documents: the server's collection or an uploaded PDF ---------------------------------
+
+const MAIN_DOC = { id: "main", title: $("brand").textContent };
+const DOC_KEY = `selectedDocument:${document.body.dataset.config || "default"}`;
+const STAGE_TEXT = {
+  queued: "Sırada",
+  extracting: "Metin çıkarılıyor",
+  chunking: "Parçalara bölünüyor",
+  indexing: "İndeksleniyor",
+  ready: "Hazır",
+  error: "Hata",
+};
+const STAGE_PROGRESS = { queued: 5, extracting: 30, chunking: 60, indexing: 85, ready: 100 };
+const docsDialog = $("docs");
+const drop = $("drop");
+let currentDoc = MAIN_DOC;
+let documentsInfo = { uploads: [], max_mb: 50, max_pages: 300, enabled: true };
+let autoSelect = null;  // id of the upload to switch to once it is ready
+let pollTimer = null;
+
+function emptyFor(doc) {
+  const node = emptyState.cloneNode(true);
+  if (doc.id !== "main") {
+    node.querySelector("h1").textContent = `“${doc.title}” belgesine soru sor`;
+    node.querySelector("p").textContent =
+      "Cevaplar yalnızca yüklediğin belgeden üretilir ve her bilgi kaynak sayfasına bağlanır. " +
+      "Cevap belgede yoksa bunu açıkça söyler.";
+    node.querySelector(".examples")?.remove();
+  }
+  return node;
+}
+
+function selectDocument(doc, { newChat = true } = {}) {
+  currentDoc = { id: doc.id, title: doc.title };
+  $("brand").textContent = doc.title;
+  storageSet(DOC_KEY, JSON.stringify(currentDoc));
+  if (newChat) startNewConversation();
+  renderDocuments();
+}
+
+function documentMeta(doc) {
+  if (doc.status === "error") return doc.detail || "İşlenemedi.";
+  if (doc.status !== "ready") return `${STAGE_TEXT[doc.status] || doc.status}… (${doc.pages} sayfa)`;
+  const seconds = Object.values(doc.seconds || {}).reduce((a, b) => a + b, 0);
+  return `${doc.pages} sayfa · ${doc.chunks} parça · ${seconds.toFixed(0)} sn'de hazırlandı`;
+}
+
+function documentItem(doc, { main = false } = {}) {
+  const item = document.createElement("li");
+  const selectable = main || doc.status === "ready";
+  item.className = `doc-item ${doc.status || "ready"}${selectable ? " selectable" : ""}` +
+    `${currentDoc.id === doc.id ? " active" : ""}`;
+  const body = document.createElement("div");
+  body.className = "doc-body";
+  const title = document.createElement("p");
+  title.className = "doc-title";
+  title.textContent = doc.title;
+  const meta = document.createElement("p");
+  meta.className = "doc-meta";
+  meta.textContent = main ? "Sunucunun belge koleksiyonu" : documentMeta(doc);
+  body.append(title, meta);
+  if (!main && doc.status !== "ready" && doc.status !== "error") {
+    const bar = document.createElement("div");
+    bar.className = "doc-progress";
+    const fill = document.createElement("span");
+    fill.style.width = `${STAGE_PROGRESS[doc.status] || 5}%`;
+    bar.append(fill);
+    body.append(bar);
+  }
+  item.append(body);
+  if (selectable) {
+    item.tabIndex = 0;
+    const choose = () => { selectDocument(main ? MAIN_DOC : doc); docsDialog.close(); };
+    item.addEventListener("click", choose);
+    item.addEventListener("keydown", (event) => { if (event.key === "Enter") choose(); });
+  }
+  if (!main && (doc.status === "ready" || doc.status === "error")) {
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "doc-delete";
+    remove.title = "Belgeyi sil";
+    remove.setAttribute("aria-label", "Belgeyi sil");
+    remove.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    remove.addEventListener("click", (event) => { event.stopPropagation(); deleteDocument(doc); });
+    item.append(remove);
+  }
+  return item;
+}
+
+function renderDocuments() {
+  const uploads = documentsInfo.uploads || [];
+  $("docs-list").replaceChildren(
+    documentItem(MAIN_DOC, { main: true }),
+    ...uploads.map((doc) => documentItem(doc)),
+  );
+  drop.hidden = !documentsInfo.enabled;
+}
+
+async function loadDocuments() {
+  clearTimeout(pollTimer);
+  try {
+    const response = await fetch("/api/documents");
+    if (!response.ok) return;
+    documentsInfo = await response.json();
+  } catch {
+    return;
+  }
+  const uploads = documentsInfo.uploads || [];
+  const waiting = uploads.find((d) => d.id === autoSelect);
+  if (waiting && waiting.status === "ready") {
+    autoSelect = null;
+    selectDocument(waiting);
+    docsDialog.close();
+  } else if (waiting && waiting.status === "error") {
+    autoSelect = null;
+  }
+  // The selected upload was deleted elsewhere: back to the server's collection.
+  if (currentDoc.id !== "main" && !uploads.some((d) => d.id === currentDoc.id && d.status === "ready")) {
+    selectDocument(MAIN_DOC, { newChat: !current });
+  }
+  renderDocuments();
+  if (uploads.some((d) => d.status !== "ready" && d.status !== "error")) {
+    pollTimer = setTimeout(loadDocuments, 1000);
+  }
+}
+
+function setDropHint(text, isError = false) {
+  $("drop-hint").textContent = text;
+  drop.classList.toggle("error", isError);
+}
+
+async function uploadFile(file) {
+  if (!file) return;
+  const limit = documentsInfo.max_mb || 50;
+  if (!/\.pdf$/i.test(file.name) && file.type !== "application/pdf") {
+    setDropHint("Yalnızca PDF dosyaları yüklenebilir.", true);
+    return;
+  }
+  if (file.size > limit * 1024 * 1024) {
+    setDropHint(`Dosya çok büyük (en fazla ${limit} MB).`, true);
+    return;
+  }
+  setDropHint(`Yükleniyor: ${file.name}…`);
+  try {
+    const response = await fetch(`/api/documents?filename=${encodeURIComponent(file.name)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/pdf" },
+      body: file,
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      setDropHint(typeof data.detail === "string" ? data.detail : "Yükleme başarısız.", true);
+      return;
+    }
+    setDropHint("Dosyayı buraya sürükle ya da tıkla");
+    autoSelect = data.id;
+    await loadDocuments();
+  } catch {
+    setDropHint("Sunucuya ulaşılamadı.", true);
+  }
+}
+
+async function deleteDocument(doc) {
+  if (!window.confirm(`"${doc.title}" belgesi ve indeksi silinsin mi?`)) return;
+  const response = await fetch(`/api/documents/${doc.id}`, { method: "DELETE" }).catch(() => null);
+  if (!response || !response.ok) {
+    const data = response ? await response.json().catch(() => ({})) : {};
+    window.alert(typeof data.detail === "string" ? data.detail : "Belge silinemedi.");
+    return;
+  }
+  if (currentDoc.id === doc.id) selectDocument(MAIN_DOC);
+  await loadDocuments();
+}
+
+$("doc-button").addEventListener("click", () => {
+  if (!docsDialog.open) docsDialog.showModal();
+  loadDocuments();
+});
+$("docs-close").addEventListener("click", () => docsDialog.close());
+docsDialog.addEventListener("click", (event) => {
+  if (event.target === docsDialog) docsDialog.close();
+});
+$("file-input").addEventListener("change", (event) => {
+  uploadFile(event.target.files[0]);
+  event.target.value = "";
+});
+drop.addEventListener("dragover", (event) => { event.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+drop.addEventListener("drop", (event) => {
+  event.preventDefault();
+  drop.classList.remove("over");
+  uploadFile(event.dataTransfer.files[0]);
+});
+
+// Restore the document chosen last time (checked against the server's list).
+try {
+  const stored = JSON.parse(storageGet(DOC_KEY) || "null");
+  if (stored && stored.id && stored.id !== "main") {
+    selectDocument(stored);
+  }
+} catch { /* ignore a broken value */ }
+loadDocuments();
 
 // --- health indicator ----------------------------------------------------------------------
 

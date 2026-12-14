@@ -271,3 +271,94 @@ def test_diagnostics_reports_loading_and_ready_pipeline(tmp_path: Path) -> None:
         assert loading.get("/api/diagnostics").json()["checks"][-1]["status"] == "warn"
     with _client(tmp_path) as ready:
         assert ready.get("/api/diagnostics").json()["status"] == "ok"
+
+
+# --- uploaded documents --------------------------------------------------------------------
+
+
+def _upload_client(tmp_path: Path) -> tuple[TestClient, FakePipeline]:
+    import yaml
+    from tests.test_documents import FakeEmbedder
+
+    from rag_assistant.documents import DocumentStore
+    from rag_assistant.pipeline import PipelineConfig
+
+    base = yaml.safe_load(Path("configs/meb_biology.yaml").read_text(encoding="utf-8"))
+    base["vectorstore"]["path"] = (tmp_path / "chroma").as_posix()
+    config_file = tmp_path / "base.yaml"
+    config_file.write_text(yaml.safe_dump(base, allow_unicode=True), encoding="utf-8")
+    doc_pipeline = FakePipeline()
+    state = _state(
+        tmp_path,
+        FakePipeline(),
+        documents=DocumentStore(tmp_path / "uploads", PipelineConfig(config_file)),
+        process_upload=lambda st, doc_id: st.documents.process(doc_id, FakeEmbedder()),
+        build_doc_pipeline=lambda st, doc_id: doc_pipeline,
+    )
+    return TestClient(create_app(lambda: state)), doc_pipeline
+
+
+def _wait_ready(client: TestClient, doc_id: str) -> dict:
+    import time
+
+    for _ in range(100):
+        doc = client.get(f"/api/documents/{doc_id}").json()
+        if doc["status"] in ("ready", "error"):
+            return doc
+        time.sleep(0.05)
+    raise AssertionError("upload not processed")
+
+
+def test_upload_process_ask_and_delete(tmp_path: Path) -> None:
+    from tests.test_documents import make_pdf
+
+    client, doc_pipeline = _upload_client(tmp_path)
+    with client:
+        listed = client.get("/api/documents").json()
+        assert listed["main"] == {"id": "main", "title": "ÖSYM Kılavuz Asistanı"}
+        assert listed["uploads"] == [] and listed["enabled"] is True
+
+        data = make_pdf()
+        response = client.post("/api/documents?filename=Notlar.pdf", content=data)
+        assert response.status_code == 202
+        doc_id = response.json()["id"]
+        # Asking before processing has finished is refused.
+        early = client.post("/api/ask", json={"question": "x", "document": doc_id})
+        assert early.status_code in (200, 409)
+
+        doc = _wait_ready(client, doc_id)
+        assert doc["status"] == "ready" and doc["chunks"] > 0
+
+        body = client.post("/api/ask", json={"question": "Fotosentez?", "document": doc_id})
+        assert body.status_code == 200
+        assert body.json()["sources"][0]["pdf_url"] == f"/documents/{doc_id}/pdf#page=26"
+        assert len(doc_pipeline.histories) >= 1
+        pdf = client.get(f"/documents/{doc_id}/pdf")
+        assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF-")
+
+        # Uploading the same file again returns the ready document without reprocessing.
+        again = client.post("/api/documents?filename=kopya.pdf", content=data)
+        assert again.status_code == 200 and again.json()["id"] == doc_id
+
+        assert client.delete(f"/api/documents/{doc_id}").status_code == 204
+        assert client.get(f"/api/documents/{doc_id}").status_code == 404
+        assert client.get("/api/documents").json()["uploads"] == []
+
+
+def test_upload_rejects_non_pdf_and_unknown_documents(tmp_path: Path) -> None:
+    client, _ = _upload_client(tmp_path)
+    with client:
+        bad = client.post("/api/documents?filename=a.pdf", content=b"not a pdf")
+        assert bad.status_code == 422 and "PDF değil" in bad.json()["detail"]
+        missing = client.post("/api/ask", json={"question": "x", "document": "0123456789ab"})
+        assert missing.status_code == 404
+        traversal = client.get("/api/documents/..%2F..%2Fetc")
+        assert traversal.status_code == 404
+        # The server's own collection is used for document "main".
+        main = client.post("/api/ask", json={"question": "x", "document": "main"})
+        assert main.json()["sources"][0]["pdf_url"] == "/pdf/ales.pdf#page=26"
+
+
+def test_uploads_disabled_without_a_store(client: TestClient) -> None:
+    assert client.get("/api/documents").json()["enabled"] is False
+    assert client.post("/api/documents?filename=a.pdf", content=b"%PDF-").status_code == 404

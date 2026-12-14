@@ -130,6 +130,11 @@ class ChromaStore:
         """Index-level information stored by ``reset``."""
         return dict(self.collection.metadata or {})
 
+    def drop(self) -> None:
+        """Delete the collection (the database folder stays)."""
+        if self.collection_name in [c.name for c in self.client.list_collections()]:
+            self.client.delete_collection(self.collection_name)
+
     def get_embeddings(self, ids: list[str]) -> np.ndarray:
         """Stored embeddings of the given chunk ids, in the order of ``ids``.
 
