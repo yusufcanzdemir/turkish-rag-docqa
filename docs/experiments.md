@@ -884,3 +884,65 @@ accuracy 1.00 is optimistic: both items were corrected after seeing the system's
 the judge still marks 6 of 16 answers partial for extra unsupported sentences. The judge verdict
 is the better summary of this set.
 
+
+## Phase 15: Two more instruction-tuned generators (2026-12-14)
+
+Question: does another instruction-tuned open model, of the same size or larger and with Turkish
+among its languages, answer better than `qwen3.5:4b` on the same contexts? Decision: D-037 (no).
+
+### Setup
+
+- `configs/gemma3_4b.yaml` (`gemma3:4b`, Google, Gemma Terms of Use) and
+  `configs/aya_expanse_8b.yaml` (`aya-expanse:8b`, Cohere, CC BY-NC 4.0, Turkish among its 23
+  languages): copies of `final_struct_rerank.yaml` that differ only in `generation.model` (and
+  `rewrite_followups: false`, since a replay uses the recorded rewrites). Same strict prompt,
+  `temperature 0`, `seed 42`, `num_ctx 8192`, `think: false` (accepted by both models).
+- `scripts/replay_answers.py` on `results/20261213-221132_final_struct_rerank_nogate_answers`
+  (layer 1 at 0.80 on the recorded scores): all 148 contexts identical to the qwen reference run
+  `results/20261213-210012_final_struct_rerank_answers`. Same machine (RTX 5050 8 GB), Ollama
+  for all three; both new models run 100 % on the GPU (aya 6.3 GB loaded). Judge `qwen3.5:9b`.
+- Smoke test (5 questions) before the full runs: answers in Turkish, citation markers in the
+  expected format (`[1, 2]` is parsed), exact refusal sentence.
+
+### Results
+
+Runs: `results/20261214-193327_gemma3_4b_answers`, `results/20261214-195254_aya_expanse_8b_answers`;
+comparison: `results/comparisons/20261214-201912_phase15_llms/comparison.md`.
+
+| generator | correct / partial / wrong (judge, of 123) | correct share | strict acc. | key facts | answerable refused | unanswerable refused | gold cited | answers without citation | halluc. sentences | citation faithf. | utility | mean s |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| qwen3.5:4b | **59** / 30 / 9 | **0.48** | **0.37** | 0.45 | 0.20 | **21/25** | **0.88** | **0.00** | **0.18** | **0.79** | **+46** | 5.0 |
+| gemma3:4b | 34 / 27 / 21 | 0.28 | 0.34 | 0.43 | 0.33 | 18/25 | 0.78 | 0.00 | 0.42 | 0.50 | +6 | **3.4** |
+| aya-expanse:8b | 42 / 43 / 24 | 0.34 | 0.30 | **0.51** | **0.11** | 11/25 | 0.53 | 0.32 | 0.37 | 0.54 | +4 | 8.3 |
+
+Utility as in D-031 (+1 correct, 0 refused or partial, -1 wrong or answered although
+unanswerable). qwen: 1 answer not judged (q055, context limit).
+
+- **Significance** (McNemar, exact, on judge "correct" over the 123 answerable questions): qwen
+  alone 31 vs gemma alone 6 (p = 4e-5); qwen alone 28 vs aya alone 11 (p = 0.01). On strict
+  accuracy (rules, judge-free) the differences are not significant: 16 vs 13 (p = 0.71) and
+  23 vs 15 (p = 0.26).
+- Correct by type (judge, qwen / gemma / aya): table 23 / 12 / 17 of 51, factual 24 / 15 / 19 of
+  48, list 4 / 3 / 4 of 9, multi-turn 4 / 3 / 1 of 7, ambiguous 4 / 1 / 1 of 8.
+
+### Observations
+
+- **Two different failure modes.** gemma3:4b is too cautious where it should answer and not
+  cautious enough where it should refuse: it refuses 41 answerable questions (10 of them answered
+  correctly by qwen) but answers 7 unanswerable ones (q028, q029, q030, q062, q135, q138, q140).
+  aya-expanse:8b answers almost everything: fewest false refusals (14) and the highest key-fact
+  recall, but it refused only 5 of the 19 unanswerable questions that passed layer 1 (11/25 in
+  total) and gave no citation marker in 32 % of its answers.
+- **Judge-free measures point the same way** (strict accuracy, refusals, gold cited, citations
+  missing), although strict accuracy alone does not separate the models significantly: the gap in
+  the judge's "correct" comes mostly from extra sentences outside the context (aya adds closing
+  remarks such as "this is stated in section 3.9", gemma lists unrelated rows), which the judge
+  marks unsupported.
+- **Judge check** (the judge is a Qwen model, D-016): answers that the rules count as correct,
+  qwen's version judged correct but the other model's not: 8 for gemma, 10 for aya. Reading them,
+  most verdicts are justified (gemma q015 lists four unrelated addresses; aya q024 invents
+  "1 hour before" rules), a few are strict (aya q058: a correct one-line fee answer marked partial
+  for a trailing "*Kaynak: [1], [3]*" line). Counting all of them as correct would still leave
+  both models behind qwen (42 and 52 vs 59).
+- **Latency:** gemma3:4b is the fastest generator tried (3.4 s), aya-expanse:8b the slowest
+  Ollama model (8.3 s; 8B parameters).

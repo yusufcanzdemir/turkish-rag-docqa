@@ -1043,3 +1043,42 @@ partial answers count as useful).
 "e-YDS sınavının ücreti" → medium (the answer gives the YDS/2 fee, a wrong exam); "normal kol
 saati de mi yasak" → low (the sources do not answer it).
 
+
+## D-037: qwen3.5:4b stays the generator after comparing gemma3:4b and aya-expanse:8b
+
+**Date:** 2026-12-14
+
+**Decision:** `qwen3.5:4b` stays the generator of the default configuration. Two other
+instruction-tuned open-weight models that fit the 8 GB GPU, `gemma3:4b` (same size, another
+family) and `aya-expanse:8b` (larger, multilingual with Turkish), answer fewer questions correctly
+and refuse unanswerable questions less reliably. Their configs (`configs/gemma3_4b.yaml`,
+`configs/aya_expanse_8b.yaml`) stay for later comparisons.
+
+**Method:** the replay of D-032: both models get exactly the 148 recorded contexts, scores and
+rewritten questions of the no-gate run of the final config, with layer 1 at 0.80 on the recorded
+scores, so only the generator differs. Same machine and Ollama as the qwen reference run, same
+strict prompt and decoding settings, judge `qwen3.5:9b`. Non-Qwen models were chosen on purpose,
+so that a Qwen judge cannot explain a result in qwen's favour away; licenses read from the Ollama
+registry (Gemma Terms of Use; CC BY-NC 4.0). Both are open weights, not OSI open source.
+
+**Why** (148 questions, details in experiments.md, Phase 15):
+
+| generator | correct (judge, of 123) | strict acc. | answerable refused | unanswerable refused | halluc. sentences | utility | mean s |
+|---|---|---|---|---|---|---|---|
+| qwen3.5:4b | **59 (0.48)** | **0.37** | 0.20 | **21/25** | **0.18** | **+46** | 5.0 |
+| gemma3:4b | 34 (0.28) | 0.34 | 0.33 | 18/25 | 0.42 | +6 | **3.4** |
+| aya-expanse:8b | 42 (0.34) | 0.30 | **0.11** | 11/25 | 0.37 | +4 | 8.3 |
+
+- Judge "correct": qwen better than gemma (31 vs 6 questions, McNemar p = 4e-5) and than aya
+  (28 vs 11, p = 0.01). Rule-based strict accuracy alone does not separate them (p = 0.71, 0.26).
+- The judge-free measures agree on the direction: gemma refuses a third of the answerable
+  questions yet answers 7 unanswerable ones; aya refuses only 11 of 25 unanswerable questions and
+  cites no source in 32 % of its answers. For an assistant whose point is "cite or say I don't
+  know", these matter more than the strict-accuracy tie.
+- Judge bias was checked: the rule-correct answers the judge did not accept (8 gemma, 10 aya)
+  are mostly real problems (extra unsupported sentences); even counting all as correct, both
+  stay behind qwen.
+
+**Consequence:** with three instruction-tuned generators and one base model compared on the same
+contexts, the generator choice (D-029) is no longer a single-model assumption. A larger model
+than 8B cannot be tested on this GPU without offloading to the CPU.
