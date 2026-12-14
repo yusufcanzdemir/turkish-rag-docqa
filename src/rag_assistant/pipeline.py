@@ -9,11 +9,9 @@ everything its vectors depend on. Configs with the same settings share these fil
 their names, and a changed setting leads to a new file instead of a stale one (D-022).
 """
 
-import gc
 import hashlib
 import json
 import logging
-import sys
 from dataclasses import asdict
 from functools import lru_cache
 from pathlib import Path
@@ -36,6 +34,7 @@ from rag_assistant.retrieval import (
     TurkishTokenizer,
 )
 from rag_assistant.utils.config import load_config
+from rag_assistant.utils.gpu import free_gpu_memory
 from rag_assistant.vectorstore import VectorStore, build_vector_store
 
 # Config used by the UI and the scripts when none is given: the final configuration
@@ -264,10 +263,7 @@ def build_bm25_from_config(config: PipelineConfig) -> BM25Retriever:
 
 def _free_gpu_memory() -> None:
     """Release cached GPU memory after a model was dropped (no-op without torch/CUDA)."""
-    gc.collect()
-    torch = sys.modules.get("torch")
-    if torch is not None and torch.cuda.is_available():
-        torch.cuda.empty_cache()
+    free_gpu_memory()
 
 
 class ModelCache:

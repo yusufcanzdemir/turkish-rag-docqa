@@ -223,6 +223,7 @@ uvicorn app.api:app                                   # then open http://127.0.0
 | `python3.11: command not found` | Use uv (Step 2) |
 | Very slow answers (> 30 s) | Running on CPU; expected without a GPU. Apple silicon uses the GPU automatically |
 | Port 8000 in use | `uvicorn app.api:app --port 8001` |
+| "GPU belleği yetmedi" in the UI | Another model holds the GPU (often `qwen3.5:9b` after an evaluation run; Ollama keeps it ~5 min). Check with `ollama ps`, stop it with `ollama stop qwen3.5:9b` or wait; the next question loads the models again, no restart needed |
 
 More detail: `README.md` (setup, usage, results) and `docs/` (architecture, decisions,
 experiments).
