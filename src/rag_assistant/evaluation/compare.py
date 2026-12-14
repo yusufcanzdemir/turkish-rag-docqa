@@ -152,7 +152,8 @@ def correctness_changes(before: Run, after: Run, judge: str) -> dict[str, list[s
         if record["abstained"]:
             return "abstained"
         judged = _judge_records(run, judge).get(qid)
-        return judged["correctness"] if judged else "?"
+        # "?" when not judged, or when the judge's output was invalid (correctness None).
+        return (judged or {}).get("correctness") or "?"
 
     order = {"correct": 3, "partial": 2, "abstained": 1, "incorrect": 0, "?": -1}
     better, worse = [], []
