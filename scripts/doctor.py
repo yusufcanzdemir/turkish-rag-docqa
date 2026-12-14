@@ -29,8 +29,10 @@ def main() -> int:
         if check.fix and check.status != "ok":
             sys.stdout.write(f"        -> {check.fix}\n")
     status = overall_status(checks)
+    # The UI reads its config from RAG_CONFIG; only a non-default config needs it.
+    env = "" if args.config == DEFAULT_CONFIG else f"RAG_CONFIG={args.config} "
     summary = {
-        "ok": "Her şey hazır: uvicorn app.api:app ile arayüzü başlatın.",
+        "ok": f"Her şey hazır: {env}uvicorn app.api:app ile arayüzü başlatın.",
         "warn": "Sistem çalışır; uyarılara bakın.",
         "fail": "Eksikler var: yukarıdaki komutları sırayla çalıştırın.",
     }[status]

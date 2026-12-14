@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ÖSYM Doküman Asistanı</title>
+  <title>{{title}}</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0a0a'/%3E%3Cpath d='M9 23V14M16 23V8M23 23v-6' stroke='%233fb950' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/static/style.css">
 </head>
-<body>
+<body data-config="{{config}}">
   <div class="app">
   <nav class="rail" aria-label="Görünümler">
     <button type="button" class="rail-button active" id="view-chat" data-view="chat"
@@ -37,7 +37,7 @@
                   aria-expanded="false" title="Sohbet geçmişini aç/kapat">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
           </button>
-          <div class="brand">ÖSYM Kılavuz Asistanı</div>
+          <div class="brand">{{brand}}</div>
         </div>
         <div class="topbar-right">
           <button type="button" class="status" id="status" title="Sistem durumu (ayrıntılar için tıkla)"
@@ -56,14 +56,10 @@
 
       <section class="messages" id="messages" aria-live="polite">
         <div class="empty" id="empty">
-          <h1>ÖSYM kılavuzlarına soru sor</h1>
-          <p>Cevaplar yalnızca kılavuzlardan üretilir ve her bilgi kaynağına bağlanır.
-             Cevap kılavuzlarda yoksa bunu açıkça söyler.</p>
+          <h1>{{heading}}</h1>
+          <p>{{intro}}</p>
           <div class="examples">
-            <button type="button" class="example">ALES eşit ağırlık puanında sözel testin ağırlığı kaç?</button>
-            <button type="button" class="example">YKS'ye kimler başvurabilir?</button>
-            <button type="button" class="example">Sınava giriş belgemi kaybedersem ne yapmalıyım?</button>
-            <button type="button" class="example">Ortaöğretim başarı puanı nasıl hesaplanır?</button>
+{{examples}}
           </div>
         </div>
       </section>

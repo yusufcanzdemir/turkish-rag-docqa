@@ -207,6 +207,24 @@ python scripts/ask.py "ALES eşit ağırlık puanında sözel testin ağırlığ
 uvicorn app.api:app
 ```
 
+Conversations are saved in the browser (localStorage, one list per config) and can be reopened
+from the list on the left of the chat.
+
+### Other documents: MEB biology textbooks
+
+The pipeline is not tied to ÖSYM: `configs/meb_biology.yaml` uses the same settings on three MEB
+biology textbooks (grades 9–11) with its own data folders, Chroma collection, prompt variant and
+UI texts (`ui:` section), so the ÖSYM index and results are untouched (D-033).
+
+```bash
+# PDFs into data/raw/meb/ (see data/README.md), then:
+python scripts/ingest.py --config configs/meb_biology.yaml        # ~80 s
+python scripts/build_chunks.py --config configs/meb_biology.yaml
+python scripts/build_index.py --config configs/meb_biology.yaml   # 1,750 chunks, ~40 s on GPU
+python scripts/ask.py --config configs/meb_biology.yaml "Bitkiler kaç tür üremeye sahiptir?"
+RAG_CONFIG=configs/meb_biology.yaml uvicorn app.api:app
+```
+
 ### Evaluation
 
 The evaluation set and its format are described in [data/eval/README.md](data/eval/README.md).

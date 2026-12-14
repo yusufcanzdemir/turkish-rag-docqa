@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from app.api import AppState, create_app
+from app.api import AppState, UiTexts, create_app
 from rag_assistant.chunking.base import Chunk
 from rag_assistant.generation.answer import Answer
 from rag_assistant.generation.citations import Citation
@@ -144,6 +144,28 @@ def test_ui_and_static_files_are_served(client: TestClient) -> None:
     assert css.status_code == 200 and css.headers["cache-control"] == "no-cache"
     assert client.get("/static/app.js").status_code == 200
     assert client.get("/favicon.ico").status_code == 204
+    # Default texts describe the ÖSYM guides; every placeholder is filled.
+    assert "<h1>ÖSYM kılavuzlarına soru sor</h1>" in page.text
+    assert 'data-config="test"' in page.text and "{{" not in page.text
+    assert page.text.count('class="example"') == 4
+
+
+def test_ui_texts_come_from_the_config_and_are_escaped(tmp_path: Path) -> None:
+    ui = UiTexts.from_config(
+        {"heading": "Biyoloji <kitapları>", "examples": ["Refleks nedir?", "A & B?"]}
+    )
+    state = _state(tmp_path, FakePipeline(), ui=ui)
+    with TestClient(create_app(lambda: state)) as client:
+        page = client.get("/").text
+    assert "<h1>Biyoloji &lt;kitapları&gt;</h1>" in page
+    assert '<button type="button" class="example">A &amp; B?</button>' in page
+    assert page.count('class="example"') == 2
+    assert "<title>ÖSYM Doküman Asistanı</title>" in page  # keys not given keep the default
+
+
+def test_unknown_ui_key_is_rejected() -> None:
+    with pytest.raises(ValueError, match="headline"):
+        UiTexts.from_config({"headline": "x"})
 
 
 def test_history_is_passed_to_the_pipeline_and_rewrite_returned(tmp_path: Path) -> None:

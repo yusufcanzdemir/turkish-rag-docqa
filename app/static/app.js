@@ -343,7 +343,8 @@ messages.addEventListener("click", (event) => {
 
 // Conversations live in this browser only. A saved turn keeps the answer and its cited sources
 // (enough to show it again), not the full text of every retrieved chunk.
-const CONVERSATIONS_KEY = "conversations.v1";
+// One list per config: an ÖSYM and a textbook server on the same address keep separate chats.
+const CONVERSATIONS_KEY = `conversations.v1:${document.body.dataset.config || "default"}`;
 const CONV_OPEN_KEY = "conversationListOpen";
 const MAX_CONVERSATIONS = 50;
 const emptyState = $("empty").cloneNode(true);

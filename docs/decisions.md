@@ -922,3 +922,38 @@ unanswerable.)
 **Consequence:** Bilge's generative model is not usable in this system without instruction
 tuning (e.g. a Turkish RAG fine-tune). The comparison method (replaying recorded contexts) is the
 cheapest fair way to test any future generator.
+
+## D-033: A second document set (MEB biology textbooks) as a separate config
+
+**Decision:** Three MEB biology textbooks (grades 9–11, tymm.meb.gov.tr) are added as a second
+document set with their own config, `configs/meb_biology.yaml`, instead of being added to the
+ÖSYM collection.
+
+- The config is a copy of the default (`final_struct_rerank.yaml`). Only these differ: the data
+  paths (`data/raw/meb`, `data/processed/meb`, `data/sources_meb.yaml`), `ingestion.dehyphenate`,
+  `generation.system_prompt: textbook` and a `ui:` section (title, intro, example questions).
+- A separate `processed_dir` gives the config its own chunks file and Chroma collection (both are
+  content-addressed), so the ÖSYM index, the 148-question evaluation and all earlier results are
+  unchanged.
+- Cleaning: soft hyphens (U+00AD) are always removed; a soft hyphen at a line end joins the word
+  (952 cases in the grade-9 book, none in the ÖSYM guides). Joining "lowercase-<newline>lowercase"
+  is opt-in (`dehyphenate`): the textbooks hyphenate by syllable ("ola-/rak", ~1,950 cases, all
+  but one sampled case syllable breaks), but the ÖSYM guides break lines at real compounds
+  ("e-/devlet", "kimya-/biyoloji"), so it stays off there.
+- `textbook` prompt: rules 1, 2, 6, 7 (context only, citations, exact refusal sentence, length)
+  are those of the ÖSYM prompt; the exam-specific rules become "keep to the textbook's terms" and
+  "no information about a similar concept instead of the one asked".
+- Saved conversations in the UI are stored per config (`conversations.v1:<config>`), so two
+  servers on the same address do not mix their chats.
+
+**Why:** Mixing the textbooks into the ÖSYM index would change retrieval for every evaluated
+question and make the results of Phases 6–13 incomparable. A separate config also shows that the
+config-driven design carries over to another document type without code changes beyond
+cleaning.
+
+**Status / limits:** Checked on a handful of concept questions (plant reproduction → grade 9
+p. 38, Calvin cycle, plant hormones, reflex; off-topic questions refused by layer 1). The 0.80
+threshold was calibrated on ÖSYM text and is not yet validated on the textbooks. Some headings
+in the grade-11 book have a dotless "I" in the PDF text layer ("BITKISEL HORMONLARIN"), so the
+section titles in citations show it too.
+

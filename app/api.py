@@ -7,13 +7,14 @@ The config is chosen with the RAG_CONFIG environment variable
 (default: rag_assistant.pipeline.DEFAULT_CONFIG).
 """
 
+import html
 import logging
 import os
 import re
 import threading
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field, fields
 from pathlib import Path
 
 import httpx
@@ -140,6 +141,59 @@ def pipeline_check(state: "AppState") -> Check:
 # --- application ---------------------------------------------------------------------------
 
 
+@dataclass(frozen=True)
+class UiTexts:
+    """Texts of the web UI that depend on the document collection (``ui`` section of a config).
+
+    The defaults describe the ÖSYM guides; a config for other documents (e.g.
+    configs/meb_biology.yaml) overrides any of them.
+    """
+
+    title: str = "ÖSYM Doküman Asistanı"
+    brand: str = "ÖSYM Kılavuz Asistanı"
+    heading: str = "ÖSYM kılavuzlarına soru sor"
+    intro: str = (
+        "Cevaplar yalnızca kılavuzlardan üretilir ve her bilgi kaynağına bağlanır. "
+        "Cevap kılavuzlarda yoksa bunu açıkça söyler."
+    )
+    examples: tuple[str, ...] = (
+        "ALES eşit ağırlık puanında sözel testin ağırlığı kaç?",
+        "YKS'ye kimler başvurabilir?",
+        "Sınava giriş belgemi kaybedersem ne yapmalıyım?",
+        "Ortaöğretim başarı puanı nasıl hesaplanır?",
+    )
+
+    @classmethod
+    def from_config(cls, section: dict | None) -> "UiTexts":
+        """Defaults overridden by the keys of a config's ``ui`` section (unknown keys fail)."""
+        section = dict(section or {})
+        unknown = set(section) - {f.name for f in fields(cls)}
+        if unknown:
+            raise ValueError(f"Unknown ui keys: {sorted(unknown)}")
+        if "examples" in section:
+            section["examples"] = tuple(section["examples"])
+        return cls(**section)
+
+
+def render_page(page: str, ui: UiTexts, config_name: str) -> str:
+    """Fill the ``{{...}}`` placeholders of index.html (HTML-escaped)."""
+    examples = "\n".join(
+        f'            <button type="button" class="example">{html.escape(e)}</button>'
+        for e in ui.examples
+    )
+    values = {
+        "title": html.escape(ui.title),
+        "brand": html.escape(ui.brand),
+        "heading": html.escape(ui.heading),
+        "intro": html.escape(ui.intro),
+        "examples": examples,
+        "config": html.escape(config_name),
+    }
+    for key, value in values.items():
+        page = page.replace("{{" + key + "}}", value)
+    return page
+
+
 @dataclass
 class AppState:
     """Objects shared by all requests.
@@ -163,6 +217,7 @@ class AppState:
     load_error: str | None = None
     # Setup checks of /api/diagnostics; tests replace them.
     diagnose: Callable[[], list[Check]] = lambda: []
+    ui: UiTexts = field(default_factory=UiTexts)
 
 
 def _source_out(number: int, result: SearchResult) -> SourceOut:
@@ -219,6 +274,7 @@ def load_state(config_path: str) -> AppState:
         lock=threading.Lock(),
         config_path=config.path,
         diagnose=lambda: run_checks(config_path),
+        ui=UiTexts.from_config(config.data.get("ui")),
     )
 
 
@@ -352,7 +408,7 @@ def create_app(state_factory: Callable[[], AppState] | None = None) -> FastAPI:
 
     @app.get("/pdf/{filename}", include_in_schema=False)
     def pdf(filename: str, request: Request) -> FileResponse:
-        """Serve a source PDF; only files listed in data/sources.yaml are allowed."""
+        """Serve a source PDF; only files listed in the config's sources file are allowed."""
         state: AppState = request.app.state.rag
         path = state.raw_dir / filename
         if filename not in state.pdf_files or not path.is_file():
@@ -363,13 +419,14 @@ def create_app(state_factory: Callable[[], AppState] | None = None) -> FastAPI:
         )
 
     @app.get("/", include_in_schema=False)
-    def index() -> HTMLResponse:
-        """Serve the web UI with versioned asset URLs (see ``versioned_assets``)."""
+    def index(request: Request) -> HTMLResponse:
+        """Serve the web UI: config texts filled in, versioned asset URLs."""
+        state: AppState = request.app.state.rag
         page = STATIC_DIR / "index.html"
         if not page.is_file():
             raise HTTPException(status_code=404, detail="UI not built yet; see /docs.")
-        html = versioned_assets(page.read_text(encoding="utf-8"))
-        return HTMLResponse(html, headers={"Cache-Control": "no-cache"})
+        text = render_page(page.read_text(encoding="utf-8"), state.ui, state.config_name)
+        return HTMLResponse(versioned_assets(text), headers={"Cache-Control": "no-cache"})
 
     @app.get("/favicon.ico", include_in_schema=False)
     def favicon() -> Response:

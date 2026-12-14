@@ -48,6 +48,35 @@ sha256sum data/raw/*.pdf          # Linux
 shasum -a 256 data/raw/*.pdf      # macOS
 ```
 
+## MEB biology textbooks (second document set)
+
+`configs/meb_biology.yaml` runs the same pipeline on three textbooks of the Turkish Ministry of
+National Education (MEB), published as PDFs on [tymm.meb.gov.tr](https://tymm.meb.gov.tr)
+("Türkiye Yüzyılı Maarif Modeli", Ortaöğretim). Download them into **`data/raw/meb/`** (scripted
+downloads work here); their metadata is in [`sources_meb.yaml`](sources_meb.yaml). The ÖSYM
+evaluation set does not use them.
+
+| File name | Title | Pages | Book page | SHA-256 |
+|-----------|-------|-------|-----------|---------|
+| `biyoloji-dersi-9sinif-ders-kitabi_20261006_220008_456.pdf` | Biyoloji 9. Sınıf Ders Kitabı (updated 2026-10-06) | 184 | [kitap/36](https://tymm.meb.gov.tr/kitap/36/biyoloji-dersi-9sinif-ders-kitabi) | `6ba1b122ed5095c9aff26053cf48060fc409c74514a2adab322e366710e6fa0d` |
+| `biyoloji-dersi-10sinif-ders-kitabi_20261013_171142_303.pdf` | Biyoloji 10. Sınıf Ders Kitabı (updated 2026-10-13) | 192 | [kitap/71](https://tymm.meb.gov.tr/kitap/71/biyoloji-dersi-10sinif-ders-kitabi) | `273ef257569fda080003fd8c1b93f63794c3983294ff730b98eb617c4acd8fbf` |
+| `biyoloji-dersi-11sinif-ders-kitabi_20261004_221656_902.pdf` | Biyoloji 11. Sınıf Ders Kitabı (updated 2026-10-04) | 239 | [kitap/400](https://tymm.meb.gov.tr/kitap/400/biyoloji-dersi-11sinif-ders-kitabi) | `3c5a328edb58de286ec059c1e4371c2e2411b94b89e3a59b5be2eaed6433b65f` |
+
+```bash
+mkdir -p data/raw/meb && cd data/raw/meb
+for f in biyoloji-dersi-9sinif-ders-kitabi_20261006_220008_456 \
+         biyoloji-dersi-10sinif-ders-kitabi_20261013_171142_303 \
+         biyoloji-dersi-11sinif-ders-kitabi_20261004_221656_902; do
+  curl -fLO "https://tymm.meb.gov.tr/assets/pdf/$f.pdf"
+done
+```
+
+MEB replaces a book's PDF under a new file name when it updates the book; the hashes identify
+the versions used here.
+
 ## Licensing
 
 All documents remain the property of ÖSYM and are used here for academic research purposes only.
+The MEB textbooks state "Her hakkı saklıdır ve Millî Eğitim Bakanlığına aittir" (all rights
+reserved by the Ministry); they are only read locally and are neither committed nor
+redistributed.
