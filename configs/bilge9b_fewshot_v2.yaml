@@ -84,6 +84,7 @@ generation:
   repetition_penalty: 1.0          # >1 would also penalise copying facts from the context
   exemplars: v2                    # worked-example set (generation/fewshot.py EXEMPLAR_SETS)
   repetition_window: 80            # stop when the last 80 characters repeat earlier text
+  embeddings_on_cpu: true          # 1.1 GiB embedding table in RAM (exact lookup): longer prompts fit
   seed: 42
   system_prompt: strict            # ignored by a base model; kept for the pipeline
 

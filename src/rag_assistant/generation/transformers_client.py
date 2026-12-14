@@ -41,6 +41,9 @@ class TransformersFewShotClient:
         exemplars: Name of the worked-example set (``fewshot.EXEMPLAR_SETS``).
         repetition_window: Stop and cut a loop when the last this many characters already
             occurred in the answer (``fewshot.trim_repetition``); 0 disables it.
+        embeddings_on_cpu: Keep the input embedding table (144k x 4096 bf16, 1.1 GiB) in CPU
+            memory and look tokens up there. The lookup is exact, so answers are unchanged, and
+            prompts of ~4.5k tokens fit on an 8 GB GPU instead of ~3k.
         seed: Random seed (decoding is greedy; set for completeness).
     """
 
@@ -55,6 +58,7 @@ class TransformersFewShotClient:
         stop: list[str] | tuple[str, ...] = DEFAULT_STOP,
         exemplars: str = "v1",
         repetition_window: int = 0,
+        embeddings_on_cpu: bool = False,
         seed: int = 42,
     ) -> None:
         """Load the tokenizer and the (quantized) model."""
@@ -87,6 +91,12 @@ class TransformersFewShotClient:
         start = time.perf_counter()
         self.tokenizer = AutoTokenizer.from_pretrained(model, revision=revision)
         self.model = AutoModelForCausalLM.from_pretrained(model, **options).eval()
+        if embeddings_on_cpu:
+            if self.model.config.tie_word_embeddings:  # the table is also the output layer
+                raise ValueError("embeddings_on_cpu needs untied input/output embeddings")
+            inner = self.model.get_decoder()
+            inner.embed_tokens = _cpu_embedding(inner.embed_tokens, device)
+            torch.cuda.empty_cache()
         logger.info("Loaded %s (%s) in %.0f s", model, quantization, time.perf_counter() - start)
 
     def chat(self, messages: list[dict[str, str]]) -> LLMResponse:
@@ -154,3 +164,26 @@ class _StopAfterStart:
         done = done or trim_repetition(answer, self.repetition_window)[1]
         # One flag per sequence, as transformers expects (batch size is 1 here).
         return torch.full((input_ids.shape[0],), done, dtype=torch.bool, device=input_ids.device)
+
+
+def _cpu_embedding(embedding: Any, device: str) -> Any:
+    """Replace an embedding layer by a lookup in a CPU copy of its table.
+
+    The table is kept out of the module's parameters, so ``model.device`` (used by ``generate``
+    to place its tensors) stays the GPU. The original layer's accelerate hook is not kept.
+    """
+    import torch
+
+    table = embedding.weight.detach().to("cpu")
+    padding_idx = embedding.padding_idx
+
+    class CpuEmbedding(torch.nn.Module):
+        def __init__(self) -> None:
+            super().__init__()
+            self._table = (table,)  # a tuple, so that it is not registered as a parameter
+
+        def forward(self, input_ids: Any) -> Any:
+            vectors = torch.nn.functional.embedding(input_ids.cpu(), self._table[0], padding_idx)
+            return vectors.to(device)
+
+    return CpuEmbedding()
