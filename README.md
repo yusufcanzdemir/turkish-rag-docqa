@@ -9,7 +9,8 @@ This capstone project develops a Retrieval-Augmented Generation (RAG) assistant 
 
 ✅ **All phases done** · evaluation set extended to 148 questions and the final configuration
 re-chosen on it (2026-12, D-029); TÜBİTAK's Bilge-embedding-1B evaluated against it (2026-12,
-D-030). Remaining ideas are listed under [Limitations and future work](#limitations-and-future-work).
+D-030) and the layer-1 gate re-checked with cross-validation (D-031). Remaining ideas are listed
+under [Limitations and future work](#limitations-and-future-work).
 
 **Final configuration** (`configs/final_struct_rerank.yaml`, default of the UI and scripts, D-029):
 structure-aware chunks that start with the document title and section heading,
@@ -194,6 +195,8 @@ python scripts/compare_runs.py --name my_comparison     --retrieval results/<ts>
 python scripts/run_matrix.py --matrix configs/matrix/phase8_check.yaml
 # Abstention signal: does the reranker score separate unanswerable questions better than cosine?
 python scripts/compare_gate_signals.py --name my_signals     --runs results/<ts>_rerank_bge_retrieval results/<ts>_rerank_qwen_retrieval
+# Layer-1 gate choice with cross-validation, from one answers run made with min_score 0 (D-031)
+python scripts/analyze_gate.py --run results/<ts>_final_struct_rerank_nogate_answers
 # Final report: tables and charts from labelled runs of all phases
 python scripts/final_report.py --spec results/final/report_spec.yaml
 # Extending the question set: seeded page sample, LLM drafts, human review, merge (D-026)
@@ -206,6 +209,8 @@ Experiment configs: `baseline` (dense), `bm25_*` (stemming variants), `hybrid`, 
 20), `final` / `final_strict` (titled chunks, deduplicated results; default prompt / strict prompt),
 `final_rerank` / `final_struct_rerank` (`final_strict` + bge re-ranking; with structure-aware chunks:
 the current default, D-029);
+`final_struct_rerank_nogate` (layer 1 off, for the offline gate analysis, D-031), `bilge_embed`
+(Bilge-embedding-1B instead of E5-large, D-030);
 experiment matrices (chunking, document titles, embedding models, re-ranking, `final_check`) in
 `configs/matrix/`. Each is a copy of `baseline.yaml` that differs only in its `retrieval` (and `reranking`)
 section. Chunks files and indexes are named after the settings they depend on, so configs with
@@ -219,9 +224,10 @@ Known limitations of the final system:
   refused; the 4 answered ones are all near misses (e.g. the e-YDS fee answered with the YDS/2 fee).
   Honest "soft refusals" ("2026 scores are not given; in 2025 ...") count as answers in the
   rule-based check.
-- **Threshold**: the 0.80 layer-1 threshold (calibrated on 35 questions) refuses 5 colloquial
-  questions written without Turkish characters; 0.79 looks better on the extended set but needs a
-  separate validation set (D-029).
+- **Threshold**: the 0.80 layer-1 threshold refuses 5 colloquial answerable questions, but the
+  LLM would answer only one of them correctly; offline, with cross-validation, the gate is
+  accuracy-neutral and no other gate does better on held-out questions (D-031). It stays because
+  it skips the LLM for clearly off-topic questions.
 - **Tables and reasoning**: the 4B model sometimes reads the wrong cell or a similar row, or
   miscalculates (ages, dates), even when the right page is in the context.
 - **Multi-hop questions**: programme conditions are numbers ("Bk. 320") explained ~400 pages
@@ -242,8 +248,10 @@ Future work:
 - Validation set for the threshold; a code check that the exam, year and university of the
   question appear in the context (near misses) and survive the follow-up rewrite.
 - A coordinate-based parser for the fee tables; condition-aware retrieval for multi-hop questions.
-- The reranker score as abstention signal (AUC 0.77 vs 0.68–0.70 for the dense cosine, D-030),
-  combined with the dense score.
+- An abstention signal about the answer rather than the retrieval: a reranker-score gate
+  separates unanswerable questions better (AUC 0.80) but does not predict harmful answers and
+  gains nothing on held-out questions (D-031); the remaining errors are misread tables and near
+  misses on a correctly retrieved context.
 - Bilge-9B-base is a base model (no instruction tuning); a Turkish RAG fine-tune of it, or of the
   announced Bilge-1B, could replace the generator once it fits the GPU.
 

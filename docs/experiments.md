@@ -691,3 +691,50 @@ Clearly off-topic questions (weather, capital city, recipe, football, Python, Bi
 Near misses: "KPSS 2026 başvuruları" E5 0.87 / Bilge 0.55, "Ehliyet sınavı kaç soru?" 0.82 / 0.48.
 The Bilge config therefore runs without layer 1; the prompt refused 21 of 25 unanswerable
 questions, as many as E5 with both layers.
+
+---
+
+## Phase 12: Choosing the layer-1 gate offline (2026-12-14)
+
+Question: is the reranker score (or a combination with the dense cosine) a better layer-1
+signal than the dense cosine? Decision: D-031 (no change).
+
+### Setup
+
+- Answer records now store the ranking score of every retrieved chunk (`scores`; the reranker
+  score with re-ranking on) next to the dense gate score (`top_score`).
+- `results/20261213-221132_final_struct_rerank_nogate_answers`: final config with
+  `min_score: 0` (layer 1 off), judge `qwen3.5:9b`. Without layer 1 the LLM still refused 21/25
+  unanswerable questions, including all 6 the 0.80 gate refuses.
+- Validity of the offline simulation: the 137 questions that pass the 0.80 gate have identical
+  answers in the gated run (`20261213-210012`) and the no-gate run, and identical answers got
+  identical judge verdicts (103/103). On one machine, generation and judge are deterministic.
+- `scripts/analyze_gate.py`: utility +1 correct / 0 refused or partial / -1 wrong or answered
+  although unanswerable; stratified 5-fold CV × 50 repeats (seed 42). Report:
+  `results/comparisons/20261214-104810_phase12_gate/gate_analysis.md`.
+
+### Results
+
+| gate | held-out utility | gain vs none | repeats with gain | refused (mean) | in-sample |
+|---|---|---|---|---|---|
+| none | +46.0 | – | – | 0 | +46 |
+| dense ≥ 0.80 (current) | +46.0 | ±0 | – | 11 | +46 |
+| dense, fitted | +43.2 | -2.8 [-4, -1] | 0 % | 22.5 | +47 |
+| rerank, fitted | +45.8 | -0.2 [-3, +2] | 32 % | 33.0 | +49 |
+| dense OR rerank | +44.6 | -1.4 [-4, +2] | 16 % | 35.1 | +48 |
+| logistic (dense + logit rerank) | +44.3 | -1.7 [-5, 0] | 0 % | 8.1 | +47 |
+
+With partially correct answers scored -1 (baseline +16): rerank fitted +23.4 (gain +7.4
+[+4, +10], 100 % of repeats, 61 questions refused), dense fitted +19.2, OR +22.1, logistic +11.1.
+
+### Why the reranker does not help
+
+| signal | AUC answerable vs unanswerable | AUC harmless vs harmful answer |
+|---|---|---|
+| dense cosine | 0.695 | 0.491 |
+| reranker score | 0.795 | 0.534 |
+
+The 14 harmful answers: 10 wrong answers to answerable questions and 4 answered unanswerable
+questions (q029 e-YDS fee, q031 2026 minimum score, q063 KPSS, q139 second-shift fees). Their
+reranker scores range from 0.12 to 0.995; 7 are above 0.9 (right context, table misread or near
+miss). Layer 2 already handles the cases a retrieval score can see.
