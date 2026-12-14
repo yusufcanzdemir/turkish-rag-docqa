@@ -119,6 +119,10 @@ Main findings:
 
 ## Setup
 
+**Quick start on another computer:** [prompt.md](prompt.md) is a step-by-step setup guide
+written for an AI coding assistant (or a person): install, data, checks and a smoke test.
+
+
 ```powershell
 # Windows (PowerShell)
 py -3.11 -m venv .venv
@@ -167,6 +171,24 @@ Pull the default local LLM, and the judge model if you run the evaluation:
 ollama pull qwen3.5:4b
 ollama pull qwen3.5:9b   # LLM judge (see docs/decisions.md, D-016)
 ```
+
+### Ready-made data for another machine
+
+Building the index is the slow step without an NVIDIA GPU (E5-large on a 12-core CPU:
+~1.4 chunks/s, about 2.5 hours for the 12,063 ÖSYM chunks). `scripts/export_bundle.py` packs
+the processed text, the chunks and only the configs' collections of the vector index into one
+zip (~100 MB for the ÖSYM and MEB configs; vectors are copied, not recomputed):
+
+```bash
+python scripts/export_bundle.py --config configs/final_struct_rerank.yaml \
+    --config configs/meb_biology.yaml --out turkish-rag-data.zip
+# on the other machine, in the project root (PDFs still go into data/raw/):
+unzip turkish-rag-data.zip -d .
+```
+
+Checked in a clean copy of the repository: doctor.py passes, and retrieval on the 148 questions
+gives the same metrics (141 of 148 rankings identical; the rest differ where HNSW, an
+approximate search, orders near-equal scores differently after re-insertion).
 
 ### Check the setup
 

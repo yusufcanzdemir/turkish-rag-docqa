@@ -263,7 +263,7 @@ def check_hf_models(config: PipelineConfig) -> Check:
             "Embedding / reranker modelleri",
             WARN,
             "Henüz indirilmemiş: " + ", ".join(missing),
-            "İlk çalıştırmada Hugging Face'ten otomatik indirilir (internet gerekir, ~2-3 GB)",
+            "İlk çalıştırmada Hugging Face'ten otomatik indirilir (internet gerekir, ~4,5 GB)",
         )
     return Check("hf_models", "Embedding / reranker modelleri", OK, ", ".join(n for n, _ in models))
 
