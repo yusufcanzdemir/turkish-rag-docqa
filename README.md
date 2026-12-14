@@ -9,8 +9,8 @@ This capstone project develops a Retrieval-Augmented Generation (RAG) assistant 
 
 ✅ **All phases done** · evaluation set extended to 148 questions and the final configuration
 re-chosen on it (2026-12, D-029); TÜBİTAK's Bilge-embedding-1B evaluated against it (2026-12,
-D-030), the layer-1 gate re-checked with cross-validation (D-031) and Bilge-9B-base tried as a
-few-shot generator (D-032). Remaining ideas are listed
+D-030), the layer-1 gate re-checked with cross-validation (D-031), Bilge-9B-base tried as a
+few-shot generator (D-032) and two more instruction-tuned generators compared (D-037). Remaining ideas are listed
 under [Limitations and future work](#limitations-and-future-work).
 
 **Final configuration** (`configs/final_struct_rerank.yaml`, default of the UI and scripts, D-029):
@@ -69,6 +69,22 @@ config retrieved, so only the generator differs (148 questions, judge `qwen3.5:9
 
 The gap is significant (McNemar p ≈ 5e-8); tables are the weakest point (3 of 51 correct, qwen
 23). Without instruction tuning the model is not a usable generator here (D-032).
+
+### Other instruction-tuned generators
+
+The same replay with two non-Qwen models that fit the 8 GB GPU (`configs/gemma3_4b.yaml`,
+`configs/aya_expanse_8b.yaml`; open weights, Gemma Terms of Use and CC BY-NC 4.0):
+
+| Generator | Correct (judge) | Hallucinated sentences | Strict acc. | Answerable refused | Unanswerable refused | Mean latency |
+|---|---|---|---|---|---|---|
+| qwen3.5:4b (default) | 0.48 | 0.18 | 0.37 | 0.20 | 21/25 | 5.0 s |
+| gemma3:4b | 0.28 | 0.42 | 0.34 | 0.33 | 18/25 | 3.4 s |
+| aya-expanse:8b | 0.34 | 0.37 | 0.30 | 0.11 | 11/25 | 8.3 s |
+
+qwen is ahead on the judge's verdicts (McNemar p = 4e-5 and 0.01); strict accuracy alone does not
+separate the three. gemma refuses a third of the answerable questions but answers 7 unanswerable
+ones; aya answers almost everything, refuses only 11 of 25 unanswerable questions and cites no
+source in 32 % of its answers. qwen3.5:4b stays (D-037).
 
 ### Results on the first set (35 questions: 25 answerable, 10 unanswerable)
 
@@ -312,7 +328,8 @@ Experiment configs: `baseline` (dense), `bm25_*` (stemming variants), `hybrid`, 
 the current default, D-029);
 `final_struct_rerank_nogate` (layer 1 off, for the offline gate analysis, D-031), `bilge_embed`
 (Bilge-embedding-1B instead of E5-large, D-030), `bilge9b_fewshot` / `bilge9b_fewshot_v2`
-(Bilge-9B-base as a few-shot generator, used with `replay_answers.py`, D-032);
+(Bilge-9B-base as a few-shot generator, used with `replay_answers.py`, D-032), `gemma3_4b` /
+`aya_expanse_8b` (other Ollama generators, also with `replay_answers.py`, D-037);
 experiment matrices (chunking, document titles, embedding models, re-ranking, `final_check`) in
 `configs/matrix/`. Each is a copy of `baseline.yaml` that differs only in its `retrieval` (and `reranking`)
 section. Chunks files and indexes are named after the settings they depend on, so configs with
@@ -357,7 +374,8 @@ Future work:
   misses on a correctly retrieved context.
 - Bilge-9B-base runs in 4 bit on the 8 GB GPU but, prompted few-shot, answers 0.15 of the
   questions correctly (qwen3.5:4b 0.48, D-032); an instruction-tuned or Turkish RAG fine-tuned
-  Bilge model could be compared with `replay_answers.py`.
+  Bilge model could be compared with `replay_answers.py`. gemma3:4b and aya-expanse:8b, both
+  instruction-tuned, also stay behind qwen3.5:4b (D-037); models larger than 8B do not fit the GPU.
 
 ## Development
 
