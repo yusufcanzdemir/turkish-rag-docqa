@@ -61,3 +61,26 @@ def test_hnsw_ef_search_is_set_on_new_collections(tmp_path: Path) -> None:
     store.reset()
 
     assert store.collection.configuration_json["hnsw"]["ef_search"] == 500
+
+
+def test_clients_opened_from_parallel_threads_all_work(tmp_path: Path) -> None:
+    # Regression: the UI opens the index (pipeline loader) and the setup check at the same time;
+    # unsynchronised, chromadb failed with KeyError in one thread and AttributeError in the other.
+    import threading
+
+    from rag_assistant.vectorstore.chroma_store import open_persistent_client
+
+    errors: list[str] = []
+
+    def open_and_list() -> None:
+        try:
+            open_persistent_client(tmp_path / "db").list_collections()
+        except Exception as exc:  # collected and asserted below
+            errors.append(f"{type(exc).__name__}: {exc}")
+
+    threads = [threading.Thread(target=open_and_list) for _ in range(4)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert errors == []

@@ -227,12 +227,9 @@ def check_index(config: PipelineConfig, config_arg: str) -> Check:
         return Check("index", "Vektör indeksi", FAIL, "Önce parçalar oluşturulmalı", fix)
     if not store_dir.is_dir():
         return Check("index", "Vektör indeksi", FAIL, f"{store_dir}/ bulunamadı", fix)
-    import chromadb
-    from chromadb.config import Settings
+    from rag_assistant.vectorstore.chroma_store import open_persistent_client
 
-    client = chromadb.PersistentClient(
-        path=str(store_dir), settings=Settings(anonymized_telemetry=False)
-    )
+    client = open_persistent_client(store_dir)  # locked: the UI loads the pipeline meanwhile
     names = {c if isinstance(c, str) else c.name for c in client.list_collections()}
     if config.index_name not in names:
         return Check("index", "Vektör indeksi", FAIL, "Bu yapılandırmanın indeksi yok", fix)
