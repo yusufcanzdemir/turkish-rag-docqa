@@ -5,6 +5,8 @@ import re
 
 import numpy as np
 
+from rag_assistant.utils.device import resolve_device
+
 logger = logging.getLogger(__name__)
 
 # torch and sentence-transformers take ~15 s to import; they are imported when the first model
@@ -71,7 +73,7 @@ class SentenceTransformerEmbedder:
         revision: Commit hash of the model repository (pinned for reproducibility).
         query_prefix: Text prepended to every query.
         passage_prefix: Text prepended to every passage.
-        device: "cuda", "cpu" or "auto" (CUDA if available).
+        device: "cuda", "mps", "cpu" or "auto" (see ``utils.device.resolve_device``).
         batch_size: Number of texts encoded per forward pass.
         fp16: Run the model in half precision on CUDA (ignored on CPU). Measured on E5-large:
             3.3x faster, cosine similarity to fp32 vectors >= 0.9997.
@@ -108,10 +110,7 @@ class SentenceTransformerEmbedder:
             raise ValueError("Choose either fp16 or bf16, not both")
         if trust_remote_code and not revision:
             raise ValueError(f"{model_name}: trust_remote_code needs a pinned revision")
-        if device == "auto":
-            import torch
-
-            device = "cuda" if torch.cuda.is_available() else "cpu"
+        device = resolve_device(device)
 
         self.model_name = model_name
         self.query_prefix = query_prefix

@@ -19,7 +19,7 @@ chromadb==1.5.9
 
 # --- Base-model generation with transformers (Phase 13, Bilge-9B-base in 4 bit) ---
 accelerate==1.16.0
-bitsandbytes==0.51.0
+bitsandbytes==0.51.0; sys_platform != "darwin"   # CUDA-only use here; not needed on macOS
 
 # --- Web API ---
 fastapi==0.143.0

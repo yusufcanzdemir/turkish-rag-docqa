@@ -2,6 +2,8 @@
 
 import logging
 
+from rag_assistant.utils.device import resolve_device
+
 logger = logging.getLogger(__name__)
 
 # Imported on first use (slow import, see embedding.sentence_transformer). Tests replace this.
@@ -28,7 +30,7 @@ class CrossEncoderReranker:
     Args:
         model_name: Hugging Face model id.
         revision: Commit hash of the model repository (pinned for reproducibility).
-        device: "cuda", "cpu" or "auto" (CUDA if available).
+        device: "cuda", "mps", "cpu" or "auto" (see ``utils.device.resolve_device``).
         batch_size: Pairs scored per forward pass.
         max_length: Max tokens per (query, passage) pair; longer pairs are truncated.
         fp16: Run the model in half precision on CUDA (ignored on CPU).
@@ -46,8 +48,7 @@ class CrossEncoderReranker:
         """Load the model."""
         import torch
 
-        if device == "auto":
-            device = "cuda" if torch.cuda.is_available() else "cpu"
+        device = resolve_device(device)
 
         self.model_name = model_name
         self.batch_size = batch_size
