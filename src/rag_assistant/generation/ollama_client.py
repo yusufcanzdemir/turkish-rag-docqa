@@ -27,6 +27,14 @@ class LLMResponse:
     truncated: bool = False
 
 
+class LLMUnavailableError(RuntimeError):
+    """The LLM server is not reachable or answered with an error.
+
+    A ``RuntimeError`` subclass, so callers that catch ``RuntimeError`` keep working; the API
+    uses the subclass to tell an unreachable LLM apart from other errors (e.g. GPU memory).
+    """
+
+
 class OllamaClient:
     """Call ``POST /api/chat`` of a local Ollama server.
 
@@ -87,7 +95,7 @@ class OllamaClient:
             The model's answer.
 
         Raises:
-            RuntimeError: If the server is not reachable or returns an error.
+            LLMUnavailableError: If the server is not reachable or returns an error.
         """
         payload: dict[str, Any] = {
             "model": self.model,
@@ -102,11 +110,11 @@ class OllamaClient:
         try:
             response = self._http.post("/api/chat", json=payload)
         except httpx.ConnectError as exc:
-            raise RuntimeError(
+            raise LLMUnavailableError(
                 f"Ollama is not reachable at {self.host}. Start it with `ollama serve`."
             ) from exc
         if response.status_code != httpx.codes.OK:
-            raise RuntimeError(f"Ollama error {response.status_code}: {response.text}")
+            raise LLMUnavailableError(f"Ollama error {response.status_code}: {response.text}")
 
         data = response.json()
         return LLMResponse(

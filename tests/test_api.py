@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 
 from app.api import AppState, UiTexts, create_app
 from rag_assistant.chunking.base import Chunk
+from rag_assistant.generation import LLMUnavailableError
 from rag_assistant.generation.answer import Answer
 from rag_assistant.generation.citations import Citation
 from rag_assistant.generation.ollama_client import LLMResponse
@@ -32,8 +33,12 @@ def _result(page: int) -> SearchResult:
     return SearchResult(chunk=chunk, score=0.891234)
 
 
+class OutOfMemoryError(RuntimeError):
+    """Stands in for torch.OutOfMemoryError (matched by name, as in the API)."""
+
+
 class FakePipeline:
-    def __init__(self, error: str | None = None) -> None:
+    def __init__(self, error: str | Exception | None = None) -> None:
         self.error = error
         self.histories: list[list] = []
         self.quotes: list[str | None] = []
@@ -43,8 +48,10 @@ class FakePipeline:
     ) -> Answer:
         self.histories.append(history or [])
         self.quotes.append(quote)
+        if isinstance(self.error, Exception):
+            raise self.error
         if self.error:
-            raise RuntimeError(self.error)
+            raise LLMUnavailableError(self.error)
         retrieved = [_result(26), _result(4)]
         return Answer(
             question=question,
@@ -108,7 +115,25 @@ def test_llm_errors_become_503(tmp_path: Path) -> None:
     with _client(tmp_path, FakePipeline(error="Ollama is not reachable")) as c:
         response = c.post("/api/ask", json={"question": "Soru?"})
     assert response.status_code == 503
-    assert "Ollama" in response.json()["detail"]
+    assert response.json()["detail"].startswith("Dil modeline ulaşılamadı. Ollama")
+
+
+def test_gpu_out_of_memory_is_not_reported_as_llm_error(tmp_path: Path) -> None:
+    error = OutOfMemoryError("CUDA out of memory. Tried to allocate 40.00 MiB.")
+    with _client(tmp_path, FakePipeline(error=error)) as c:
+        response = c.post("/api/ask", json={"question": "Soru?"})
+    assert response.status_code == 503
+    detail = response.json()["detail"]
+    assert detail.startswith("GPU belleği yetmedi") and "Dil modeli" not in detail
+    assert "Tried to allocate" not in detail  # technical text only in the log
+    assert response.headers["Retry-After"] == "30"
+
+
+def test_other_errors_become_500_with_a_message(tmp_path: Path) -> None:
+    with _client(tmp_path, FakePipeline(error=ValueError("bozuk parça"))) as c:
+        response = c.post("/api/ask", json={"question": "Soru?"})
+    assert response.status_code == 500
+    assert response.json()["detail"] == "Cevap üretilemedi (ValueError: bozuk parça)."
 
 
 def test_listed_pdf_is_served_inline(client: TestClient) -> None:
@@ -248,6 +273,54 @@ def test_failed_load_is_reported(tmp_path: Path) -> None:
         assert health["status"] == "error"
         assert health["detail"] == "OSError: index not found"
         assert c.post("/api/ask", json={"question": "Soru?"}).status_code == 500
+
+
+def _wait_for(condition, seconds: float = 3.0) -> None:
+    for _ in range(int(seconds / 0.02)):
+        if condition():
+            return
+        threading.Event().wait(0.02)
+    raise AssertionError("condition not reached")
+
+
+def test_load_that_ran_out_of_gpu_memory_is_retried_on_the_next_question(tmp_path: Path) -> None:
+    attempts = []
+
+    def loader() -> FakePipeline:
+        attempts.append(1)
+        if len(attempts) == 1:  # another model still holds the GPU
+            raise OutOfMemoryError("CUDA out of memory. Tried to allocate 490.00 MiB.")
+        return FakePipeline()
+
+    state = _state(tmp_path, None, loader=loader)
+    with TestClient(create_app(lambda: state)) as c:
+        _wait_for(lambda: state.load_error is not None)
+        health = c.get("/api/health").json()
+        assert health["status"] == "error" and health["detail"].startswith("GPU belleği yetmedi")
+
+        response = c.post("/api/ask", json={"question": "Soru?"})  # starts a second attempt
+        assert response.status_code == 503
+        assert "yeniden yükleniyor" in response.json()["detail"]
+        assert "Tried to allocate" not in response.json()["detail"]
+
+        _wait_for(lambda: state.pipeline is not None)
+        assert c.post("/api/ask", json={"question": "Soru?"}).status_code == 200
+    assert len(attempts) == 2
+
+
+def test_permanent_load_errors_are_not_retried(tmp_path: Path) -> None:
+    attempts = []
+
+    def loader() -> FakePipeline:
+        attempts.append(1)
+        raise OSError("index not found")
+
+    state = _state(tmp_path, None, loader=loader)
+    with TestClient(create_app(lambda: state)) as c:
+        _wait_for(lambda: state.load_error is not None)
+        for _ in range(2):
+            assert c.post("/api/ask", json={"question": "Soru?"}).status_code == 500
+    assert len(attempts) == 1
 
 
 def test_diagnostics_lists_setup_checks_and_pipeline_state(tmp_path: Path) -> None:

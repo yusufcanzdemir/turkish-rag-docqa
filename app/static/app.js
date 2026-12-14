@@ -246,10 +246,9 @@ async function ask(question) {
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
+      // The server sends a complete message (models loading, GPU memory, LLM unreachable, ...).
       const detail = typeof data.detail === "string" ? data.detail : "İstek geçersiz.";
-      // 503 + Retry-After: the models are still loading (the detail says so); other 503s: Ollama.
-      const llmDown = response.status === 503 && !response.headers.has("Retry-After");
-      renderError(turn, llmDown ? `Dil modeline ulaşılamadı. ${detail}` : detail);
+      renderError(turn, detail);
     } else {
       renderResult(turn, data);
       history.push(historyEntry(question, quote, data.answer));

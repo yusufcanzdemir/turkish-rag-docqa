@@ -32,6 +32,7 @@ import yaml
 from rag_assistant.embedding.base import Embedder
 from rag_assistant.ingestion.run import ingest_all
 from rag_assistant.pipeline import PipelineConfig, build_chunks, build_index
+from rag_assistant.utils.gpu import GPU_MEMORY_MESSAGE, free_gpu_memory, is_gpu_out_of_memory
 
 logger = logging.getLogger(__name__)
 
@@ -318,7 +319,12 @@ class DocumentStore:
             doc = replace(doc, status="error", detail=str(exc))
         except Exception as exc:  # shown in the UI; the server keeps running
             logger.exception("Processing upload %s failed", doc_id)
-            doc = replace(doc, status="error", detail=f"İşlenemedi: {type(exc).__name__}: {exc}")
+            if is_gpu_out_of_memory(exc):
+                free_gpu_memory()
+                detail = GPU_MEMORY_MESSAGE
+            else:
+                detail = f"İşlenemedi: {type(exc).__name__}: {exc}"
+            doc = replace(doc, status="error", detail=detail)
         self._save(doc)
         return doc
 

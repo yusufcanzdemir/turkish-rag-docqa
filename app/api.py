@@ -27,7 +27,7 @@ from pydantic import BaseModel, Field
 from rag_assistant.diagnostics import Check, overall_status, run_checks
 from rag_assistant.documents import MAX_PAGES, MAX_UPLOAD_BYTES, DocumentStore, UploadError
 from rag_assistant.evaluation.dashboard import collect_dashboard, read_per_question
-from rag_assistant.generation import Answer, RAGPipeline, Turn
+from rag_assistant.generation import Answer, LLMUnavailableError, RAGPipeline, Turn
 from rag_assistant.ingestion.sources import load_sources
 from rag_assistant.pipeline import (
     DEFAULT_CONFIG,
@@ -36,6 +36,7 @@ from rag_assistant.pipeline import (
     build_rag_from_config,
     build_retriever_from_config,
 )
+from rag_assistant.utils.gpu import GPU_MEMORY_MESSAGE, free_gpu_memory, is_gpu_out_of_memory
 from rag_assistant.utils.logging import setup_logging
 from rag_assistant.vectorstore import SearchResult
 
@@ -259,6 +260,9 @@ class AppState:
     drafts_dir: Path = Path("data/eval/drafts")
     loader: Callable[[], RAGPipeline] | None = None
     load_error: str | None = None
+    # True when loading failed because the GPU was full: the next question tries again.
+    load_retryable: bool = False
+    loading: bool = False  # a background load is running
     # Setup checks of /api/diagnostics; tests replace them.
     diagnose: Callable[[], list[Check]] = lambda: []
     ui: UiTexts = field(default_factory=UiTexts)
@@ -307,6 +311,26 @@ def to_response(answer: Answer, document: str | None = None) -> AskResponse:
         invalid_citations=answer.invalid_citations,
         timings={k: round(v, 3) for k, v in answer.timings.items()},
         support=answer.support,
+    )
+
+
+def _answer_error(exc: Exception) -> HTTPException:
+    """HTTP error for a failure while answering, with a complete Turkish message for the UI.
+
+    503 for a temporary condition (GPU memory full, LLM server unreachable), 500 otherwise.
+    """
+    if is_gpu_out_of_memory(exc):
+        logger.error("GPU out of memory while answering: %s", exc)
+        free_gpu_memory()
+        return HTTPException(
+            status_code=503, detail=GPU_MEMORY_MESSAGE, headers={"Retry-After": "30"}
+        )
+    if isinstance(exc, LLMUnavailableError):
+        logger.error("LLM error: %s", exc)
+        return HTTPException(status_code=503, detail=f"Dil modeline ulaşılamadı. {exc}")
+    logger.exception("Answering failed")
+    return HTTPException(
+        status_code=500, detail=f"Cevap üretilemedi ({type(exc).__name__}: {exc})."
     )
 
 
@@ -365,9 +389,32 @@ def _load_pipeline(state: AppState) -> None:
         logger.info("Ready: config '%s'", state.config_name)
     except Exception as exc:  # shown in /api/health instead of killing the thread silently
         logger.exception("Could not load the pipeline")
-        state.load_error = f"{type(exc).__name__}: {exc}"
+        if is_gpu_out_of_memory(exc):
+            # Often temporary (another model still on the GPU): ask() starts a new attempt.
+            free_gpu_memory()
+            state.load_error, state.load_retryable = GPU_MEMORY_MESSAGE, True
+        else:
+            state.load_error = f"{type(exc).__name__}: {exc}"
     finally:
+        state.loading = False
         state.ready.set()  # uploads wait for the models (or give up after a load error)
+
+
+_LOAD_START_LOCK = threading.Lock()
+
+
+def _start_loading(state: AppState) -> None:
+    """Load the pipeline in a background thread (at start-up, or again after a GPU-memory error)."""
+    with _LOAD_START_LOCK:
+        if state.loader is None or state.pipeline is not None or state.loading:
+            return
+        if state.load_error and not state.load_retryable:
+            return  # a permanent error (bad config, missing index): fix it and restart
+        state.loading = True
+        state.load_error, state.load_retryable = None, False
+        state.ready.clear()
+        logger.info("Loading config '%s' in the background ...", state.config_name)
+        threading.Thread(target=_load_pipeline, args=(state,), daemon=True).start()
 
 
 def _process_upload(state: AppState, doc_id: str) -> None:
@@ -417,8 +464,7 @@ def create_app(state_factory: Callable[[], AppState] | None = None) -> FastAPI:
         if state.pipeline is not None or state.loader is None:
             state.ready.set()
         if state.pipeline is None and state.loader is not None:
-            logger.info("Loading config '%s' in the background ...", state.config_name)
-            threading.Thread(target=_load_pipeline, args=(state,), daemon=True).start()
+            _start_loading(state)
         yield
 
     app = FastAPI(title="Turkish RAG Document Assistant", version="0.1.0", lifespan=lifespan)
@@ -463,6 +509,13 @@ def create_app(state_factory: Callable[[], AppState] | None = None) -> FastAPI:
         question = body.question.strip()
         if not question:
             raise HTTPException(status_code=422, detail="Soru boş olamaz.")
+        if state.load_error and state.load_retryable:
+            _start_loading(state)
+            raise HTTPException(
+                status_code=503,
+                detail=f"{GPU_MEMORY_MESSAGE} Modeller yeniden yükleniyor.",
+                headers={"Retry-After": "10"},
+            )
         if state.load_error:
             raise HTTPException(status_code=500, detail=f"Model yüklenemedi: {state.load_error}")
         if state.pipeline is None:
@@ -486,9 +539,8 @@ def create_app(state_factory: Callable[[], AppState] | None = None) -> FastAPI:
                 history = [Turn(t.question, t.answer) for t in body.history]
                 quote = body.quote.strip() if body.quote and body.quote.strip() else None
                 answer = pipeline.answer(question, history, quote)
-            except RuntimeError as exc:
-                logger.error("LLM error: %s", exc)
-                raise HTTPException(status_code=503, detail=str(exc)) from exc
+            except Exception as exc:  # turned into a message the UI can show as is
+                raise _answer_error(exc) from exc
         return to_response(answer, document)
 
     def _uploads(state: AppState) -> DocumentStore:

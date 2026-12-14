@@ -92,6 +92,10 @@ settings share files; a changed setting never reuses stale ones (D-022).
   `GET /api/health`; `GET /api/diagnostics` (setup checks); `GET /pdf/{file}` serves the source PDFs; `/` is the web UI
   (`app/static`) with conversation memory, quoting and a PDF side panel opening the cited page.
   The config is chosen with `RAG_CONFIG` (default `DEFAULT_CONFIG` in `pipeline.py`).
+- Errors of `/api/ask` carry a complete Turkish message the UI shows as is: 503 while the models
+  load, 503 when the GPU is out of memory (if this happens while loading, the next question
+  starts a new load, so a model that Ollama unloads later does not need a server restart),
+  503 when Ollama is unreachable (`LLMUnavailableError`), 500 for anything else.
 - `AskResponse.support` (`high`, `medium`, `low` or null): band of the top reranker score,
   thresholds in `reranking.support` of the config (D-036); the UI shows it as a badge under the
   answer. Null when the answer is a refusal or the config has no reranker.

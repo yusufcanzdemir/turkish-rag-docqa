@@ -134,3 +134,18 @@ def test_interrupted_processing_is_marked_failed(store: DocumentStore) -> None:
 def test_ids_are_validated_before_use_in_paths(store: DocumentStore) -> None:
     with pytest.raises(KeyError):
         store.folder("../../etc")
+
+
+def test_gpu_out_of_memory_during_upload_gets_a_clear_message(store: DocumentStore) -> None:
+    class OutOfMemoryError(RuntimeError):
+        """Stands in for torch.OutOfMemoryError (matched by name)."""
+
+    class FullGpuEmbedder(FakeEmbedder):
+        def embed_passages(self, texts: list[str]) -> np.ndarray:
+            raise OutOfMemoryError("CUDA out of memory. Tried to allocate 40.00 MiB.")
+
+    doc = store.create(make_pdf(), "notlar.pdf")
+    store.process(doc.id, FullGpuEmbedder())
+    failed = store.get(doc.id)
+    assert failed.status == "error"
+    assert failed.detail.startswith("GPU belleği yetmedi")
