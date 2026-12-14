@@ -738,3 +738,56 @@ The 14 harmful answers: 10 wrong answers to answerable questions and 4 answered 
 questions (q029 e-YDS fee, q031 2026 minimum score, q063 KPSS, q139 second-shift fees). Their
 reranker scores range from 0.12 to 0.995; 7 are above 0.9 (right context, table misread or near
 miss). Layer 2 already handles the cases a retrieval score can see.
+
+## Phase 13: Bilge-9B-base as the generator, few-shot (2026-12-14)
+
+Question: can TÜBİTAK BİLGEM's Turkish base model replace `qwen3.5:4b` as the generator when it
+is prompted with worked examples? Decision: D-032 (no).
+
+### Setup
+
+- Model: `BILGEM-AI/Bilge-9B-base` at commit `80a1afc`, transformers 5.24.1, bitsandbytes 0.51.0
+  NF4 4-bit with bf16 compute; input embeddings in RAM (`embeddings_on_cpu`, identical outputs).
+  GPU memory 5.3 GiB static, 6.2 GiB for the longest prompt (3.6k tokens), RTX 8 GB.
+- Prompt: `generation/fewshot.py`; header + worked examples + real context and question +
+  `Cevap:`. Example chunks: not gold pages, not retrieved for any question in the no-gate run.
+  - v1 (`configs/bilge9b_fewshot.yaml`): 3 examples (2 cited answers, refusal last).
+  - v2 (`configs/bilge9b_fewshot_v2.yaml`): 5 examples (4 cited answers, two of them tables,
+    refusal in the middle) and a stop on a repeated 80-character span.
+- Replay of `results/20261213-221132_final_struct_rerank_nogate_answers` (same chunks, scores
+  and rewritten questions; layer 1 at 0.80 on the recorded dense scores). Reference:
+  `results/20261213-210012_final_struct_rerank_answers` (qwen3.5:4b, same contexts and layer-1
+  decisions). Judge `qwen3.5:9b` for all three.
+- Smoke test (6 questions) before the full runs: the plain completion of "Türkiye'nin
+  başkenti" continues as a news text; with one example the model answered but rarely cited.
+
+### Results
+
+Runs: `results/20261214-113215_bilge9b_fewshot_answers` (v1),
+`results/20261214-131909_bilge9b_fewshot_v2_answers` (v2); comparison:
+`results/comparisons/*_phase13_bilge9b/comparison.md`.
+
+| generator | correct (judge) | answered: correct | halluc. sentences | answers with halluc. | cited sentences supported | strict acc. | key facts | answerable refused | unanswerable refused | mean s |
+|---|---|---|---|---|---|---|---|---|---|---|
+| qwen3.5:4b | 0.48 | 0.60 | 0.18 | 0.43 | 0.79 | 0.37 | 0.45 | 0.20 | 21/25 | 5.0 |
+| Bilge v1 | 0.15 | 0.39 | 0.55 | 0.52 | 0.42 | 0.05 | 0.19 | 0.60 | 24/25 | 5.0 |
+| Bilge v2 | 0.15 | 0.23 | 0.43 | 0.69 | 0.22 | 0.08 | 0.24 | 0.34 | 19/25 | 6.0 |
+
+Correct by question type (judge): table 23 / 3 / 3 of 51, factual 24 / 9 / 11 of 48, list
+4 / 2 / 3 of 9, multi-turn 4 / 3 / 1 of 7, ambiguous 4 / 2 / 1 of 8 (qwen / v1 / v2).
+
+### Observations
+
+- v1 refused 69 answerable questions itself (plus 5 by layer 1), 23 of which qwen answered with
+  all key facts: the short refusal of the last example is the easiest continuation.
+- v1 looped until the 512-token limit in 7 answers (e.g. "Kimlik Kartı'nın aslı, ..."); v2's
+  repetition stop cut 6 loops and no answer hit the limit.
+- v2 answered 32 more answerable questions, but none of them correctly on balance: correct
+  answers stayed at 19, wrong ones went from 21 to 41, and 6 unanswerable questions were answered
+  (v1: 1). More examples taught the format (66 of 87 answers cite a source) but not faithful
+  reading: many cited sentences contradict the cited chunk.
+- Tables are where the base model fails most (3 of 51), the question type qwen handles almost
+  as well as prose.
+- First v2 attempt ran out of GPU memory at a 3.6k-token prompt (KV cache ≈ 147 KB per token on
+  top of 6.35 GiB weights); moving the embedding table to RAM fixed it without changing outputs
+  (v1 replay of 4 questions reproduced token for token).
