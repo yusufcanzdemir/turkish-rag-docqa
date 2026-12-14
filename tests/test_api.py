@@ -225,3 +225,27 @@ def test_failed_load_is_reported(tmp_path: Path) -> None:
         assert health["status"] == "error"
         assert health["detail"] == "OSError: index not found"
         assert c.post("/api/ask", json={"question": "Soru?"}).status_code == 500
+
+
+def test_diagnostics_lists_setup_checks_and_pipeline_state(tmp_path: Path) -> None:
+    from rag_assistant.diagnostics import Check
+
+    checks = [
+        Check("ollama", "Ollama", "ok", "hazır"),
+        Check("index", "İndeks", "fail", "yok", "python scripts/build_index.py --config x"),
+    ]
+    state = _state(tmp_path, None, diagnose=lambda: checks, load_error="RuntimeError: boş")
+    with TestClient(create_app(lambda: state)) as client:
+        data = client.get("/api/diagnostics").json()
+
+    assert data["status"] == "fail"
+    assert [c["key"] for c in data["checks"]] == ["ollama", "index", "pipeline"]
+    assert data["checks"][1]["fix"] == "python scripts/build_index.py --config x"
+    assert data["checks"][2]["status"] == "fail" and "boş" in data["checks"][2]["detail"]
+
+
+def test_diagnostics_reports_loading_and_ready_pipeline(tmp_path: Path) -> None:
+    with TestClient(create_app(lambda: _state(tmp_path, None))) as loading:
+        assert loading.get("/api/diagnostics").json()["checks"][-1]["status"] == "warn"
+    with _client(tmp_path) as ready:
+        assert ready.get("/api/diagnostics").json()["status"] == "ok"

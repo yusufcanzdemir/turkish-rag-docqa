@@ -53,6 +53,8 @@ picks the implementation.
 | `generation` | `LLM` | `OllamaClient`, `TransformersFewShotClient` (base models, few-shot prompt, D-032); prompts, citation resolution, two-layer abstention (`answer.py`) | `generation`, `conversation` |
 | `evaluation` | – | metrics, retrieval and answer evaluation, LLM judge, human review, threshold calibration, offline gate analysis, context replay for generator comparisons, run comparison, experiment matrix | – |
 
+`diagnostics.py` checks the setup (Python, packages, device, Ollama, PDFs, chunks, index, model cache) for `scripts/doctor.py` and the UI's system status panel (`/api/diagnostics`); `utils/device.py` resolves `device: auto` to CUDA, Apple MPS or CPU.
+
 `pipeline.py` builds every component from a config (`PipelineConfig`, `build_rag_from_config`)
 and names generated files by content: the chunks file after a hash of the processed pages, the
 `chunking` section and the chunking code; the Chroma collection after a hash of the index
@@ -87,7 +89,7 @@ settings share files; a changed setting never reuses stale ones (D-022).
 - `scripts/ask.py`: command-line question answering; `scripts/search.py`: retrieval only.
 - `app/api.py` (FastAPI): `POST /api/ask` (question, history, optional quote) returns the answer,
   citations with document, page, section and text, abstention reason and timings;
-  `GET /api/health`; `GET /pdf/{file}` serves the source PDFs; `/` is the web UI
+  `GET /api/health`; `GET /api/diagnostics` (setup checks); `GET /pdf/{file}` serves the source PDFs; `/` is the web UI
   (`app/static`) with conversation memory, quoting and a PDF side panel opening the cited page.
   The config is chosen with `RAG_CONFIG` (default `DEFAULT_CONFIG` in `pipeline.py`).
 - Statistics view of the web UI (left rail, `#stats`): `GET /api/stats` returns every finished run

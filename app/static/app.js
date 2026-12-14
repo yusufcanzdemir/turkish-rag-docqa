@@ -367,5 +367,91 @@ async function checkHealth() {
   setTimeout(checkHealth, next);
 }
 
+// --- system status panel (setup checks, /api/diagnostics) ----------------------------------
+
+const diag = $("diag");
+const DIAG_ICON = { ok: "✓", warn: "!", fail: "✕" };
+const DIAG_SUMMARY = {
+  ok: "Her şey hazır.",
+  warn: "Sistem çalışır; uyarılara bakın.",
+  fail: "Eksikler var: önerilen komutları sırayla çalıştırın, sonra yeniden kontrol edin.",
+};
+
+function renderCheck(check) {
+  const item = document.createElement("li");
+  item.className = `diag-item ${check.status}`;
+  const icon = document.createElement("span");
+  icon.className = "diag-icon";
+  icon.textContent = DIAG_ICON[check.status] || "?";
+  const body = document.createElement("div");
+  body.className = "diag-body";
+  const title = document.createElement("p");
+  title.className = "diag-title";
+  title.textContent = check.title;
+  const detail = document.createElement("p");
+  detail.className = "diag-detail";
+  detail.textContent = check.detail;
+  body.append(title, detail);
+  if (check.fix && check.status !== "ok") {
+    const fix = document.createElement("div");
+    fix.className = "diag-fix";
+    const code = document.createElement("code");
+    code.textContent = check.fix;
+    const copy = document.createElement("button");
+    copy.type = "button";
+    copy.className = "diag-copy";
+    copy.textContent = "kopyala";
+    copy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(check.fix);
+        copy.textContent = "kopyalandı";
+      } catch {
+        copy.textContent = "kopyalanamadı";
+      }
+      setTimeout(() => { copy.textContent = "kopyala"; }, 1500);
+    });
+    fix.append(code, copy);
+    body.append(fix);
+  }
+  item.append(icon, body);
+  return item;
+}
+
+async function loadDiagnostics() {
+  const list = $("diag-list");
+  const sub = $("diag-sub");
+  sub.textContent = "Kurulum kontrol ediliyor…";
+  try {
+    const response = await fetch("/api/diagnostics");
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
+    list.replaceChildren(...data.checks.map(renderCheck));
+    sub.textContent = `${DIAG_SUMMARY[data.status] || ""} Yapılandırma: ${data.config}`;
+    return data;
+  } catch (error) {
+    list.replaceChildren();
+    sub.textContent = `Kontroller alınamadı (${error.message}). Sunucu çalışıyor mu?`;
+    return null;
+  }
+}
+
+function openDiagnostics() {
+  if (!diag.open) diag.showModal();
+  loadDiagnostics();
+}
+
+$("status").addEventListener("click", openDiagnostics);
+$("diag-refresh").addEventListener("click", loadDiagnostics);
+$("diag-close").addEventListener("click", () => diag.close());
+diag.addEventListener("click", (event) => {
+  if (event.target === diag) diag.close();  // click on the backdrop
+});
+
+// On a new machine something is usually missing: open the panel by itself if a check fails.
+(async () => {
+  const data = await loadDiagnostics();
+  if (data && data.status === "fail" && !diag.open) diag.showModal();
+})();
+
 checkHealth();
 input.focus();

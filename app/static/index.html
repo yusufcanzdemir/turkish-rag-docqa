@@ -25,9 +25,10 @@
       <header class="topbar">
         <div class="brand">ÖSYM Kılavuz Asistanı</div>
         <div class="topbar-right">
-          <span class="status" id="status" title="Sistem durumu">
+          <button type="button" class="status" id="status" title="Sistem durumu (ayrıntılar için tıkla)"
+                  aria-haspopup="dialog" aria-controls="diag">
             <span class="status-dot"></span><span class="status-text">bağlanıyor</span>
-          </span>
+          </button>
           <button class="icon-button" id="new-chat" type="button" title="Yeni sohbet (geçmişi temizle)">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
           </button>
@@ -120,6 +121,25 @@
     <div class="stats-body" id="stats-body"></div>
   </main>
   </div>
+
+  <dialog class="diag" id="diag" aria-labelledby="diag-title">
+    <header class="diag-head">
+      <div>
+        <h2 id="diag-title">Sistem durumu</h2>
+        <p class="diag-sub" id="diag-sub">Kurulum kontrol ediliyor…</p>
+      </div>
+      <div class="diag-actions">
+        <button type="button" class="icon-button" id="diag-refresh" title="Yeniden kontrol et">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4"/></svg>
+        </button>
+        <button type="button" class="icon-button" id="diag-close" title="Kapat">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+    </header>
+    <ol class="diag-list" id="diag-list"></ol>
+    <p class="diag-hint">Aynı kontroller komut satırında: <code>python scripts/doctor.py</code></p>
+  </dialog>
 
   <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
 

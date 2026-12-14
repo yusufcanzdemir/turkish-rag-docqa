@@ -22,6 +22,7 @@ from fastapi.responses import FileResponse, HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from rag_assistant.diagnostics import Check, overall_status, run_checks
 from rag_assistant.evaluation.dashboard import collect_dashboard, read_per_question
 from rag_assistant.generation import Answer, RAGPipeline, Turn
 from rag_assistant.ingestion.sources import load_sources
@@ -102,6 +103,40 @@ class HealthResponse(BaseModel):
     detail: str | None = Field(default=None, description="Why the pipeline failed to load")
 
 
+class CheckOut(BaseModel):
+    """One setup check (see ``rag_assistant.diagnostics``)."""
+
+    key: str
+    title: str
+    status: str = Field(description="ok, warn or fail")
+    detail: str
+    fix: str | None = Field(description="Command or action that fixes the problem")
+
+
+class DiagnosticsResponse(BaseModel):
+    """All setup checks, in the order the setup steps are done."""
+
+    status: str = Field(description="Worst status of all checks: ok, warn or fail")
+    config: str
+    checks: list[CheckOut]
+
+
+def pipeline_check(state: "AppState") -> Check:
+    """Whether the models of the running server are loaded."""
+    title = "Modellerin yüklenmesi"
+    if state.load_error:
+        return Check(
+            "pipeline",
+            title,
+            "fail",
+            f"Yüklenemedi: {state.load_error}",
+            "Yukarıdaki hataları giderip sunucuyu yeniden başlatın (uvicorn app.api:app)",
+        )
+    if state.pipeline is None:
+        return Check("pipeline", title, "warn", "Yükleniyor (ilk açılışta birkaç dakika sürebilir)")
+    return Check("pipeline", title, "ok", f"Hazır (yapılandırma: {state.config_name})")
+
+
 # --- application ---------------------------------------------------------------------------
 
 
@@ -126,6 +161,8 @@ class AppState:
     drafts_dir: Path = Path("data/eval/drafts")
     loader: Callable[[], RAGPipeline] | None = None
     load_error: str | None = None
+    # Setup checks of /api/diagnostics; tests replace them.
+    diagnose: Callable[[], list[Check]] = lambda: []
 
 
 def _source_out(number: int, result: SearchResult) -> SourceOut:
@@ -181,6 +218,7 @@ def load_state(config_path: str) -> AppState:
         llm_model=generation["model"],
         lock=threading.Lock(),
         config_path=config.path,
+        diagnose=lambda: run_checks(config_path),
     )
 
 
@@ -256,6 +294,17 @@ def create_app(state_factory: Callable[[], AppState] | None = None) -> FastAPI:
             llm_model=state.llm_model,
             llm_reachable=reachable,
             detail=state.load_error,
+        )
+
+    @app.get("/api/diagnostics")
+    def diagnostics(request: Request) -> DiagnosticsResponse:
+        """Setup checks with the command that fixes each problem (system status panel)."""
+        state: AppState = request.app.state.rag
+        checks = [*state.diagnose(), pipeline_check(state)]
+        return DiagnosticsResponse(
+            status=overall_status(checks),
+            config=state.config_name,
+            checks=[CheckOut(**c.to_dict()) for c in checks],
         )
 
     @app.post("/api/ask")

@@ -130,13 +130,25 @@ pip install -e .
 ```
 
 ```bash
-# Linux / macOS
+# Linux
 python3.11 -m venv .venv
 source .venv/bin/activate
 pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cu130   # or the CPU build
 pip install -r requirements.txt
 pip install -e .
 ```
+
+```bash
+# macOS (Apple silicon): the PyPI build of PyTorch includes the Apple GPU backend (MPS)
+python3.11 -m venv .venv
+source .venv/bin/activate
+pip install torch==2.14.1
+pip install -r requirements.txt   # bitsandbytes (Phase 13 experiment only) is skipped on macOS
+pip install -e .
+```
+
+`device: auto` in the configs picks an NVIDIA GPU (CUDA), else the Apple GPU (MPS), else the
+CPU. Half precision is used on CUDA only; on MPS and CPU the models run in float32.
 
 Without a system Python 3.11 (e.g. Ubuntu 22.04 ships 3.10), [uv](https://docs.astral.sh/uv/)
 can provide one without root rights:
@@ -155,6 +167,17 @@ Pull the default local LLM, and the judge model if you run the evaluation:
 ollama pull qwen3.5:4b
 ollama pull qwen3.5:9b   # LLM judge (see docs/decisions.md, D-016)
 ```
+
+### Check the setup
+
+```bash
+python scripts/doctor.py
+```
+
+checks Python, the pinned packages, the device, Ollama and its model, the source PDFs (SHA-256
+against `data/sources.yaml`), the extracted pages, the chunks, the vector index and the
+Hugging Face model cache, and prints the command that fixes each problem. The web UI shows the
+same checks: click the status indicator at the top right (it opens by itself when a check fails).
 
 ## Usage
 

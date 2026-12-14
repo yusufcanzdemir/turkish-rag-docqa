@@ -76,7 +76,12 @@ svg {
 .brand { font-size: 14px; font-weight: 500; color: var(--muted); letter-spacing: 0.2px; }
 .topbar-right { display: flex; align-items: center; gap: 12px; }
 
-.status { display: flex; align-items: center; gap: 7px; font: 12px var(--mono); color: var(--muted); }
+.status {
+  display: flex; align-items: center; gap: 7px; padding: 4px 8px;
+  font: 12px var(--mono); color: var(--muted);
+  background: none; border: 1px solid transparent; border-radius: 6px; cursor: pointer;
+}
+.status:hover, .status:focus-visible { border-color: var(--border-strong); color: var(--text); }
 .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); }
 .status.ok .status-dot { background: var(--green); }
 .status.degraded .status-dot { background: var(--amber); }
@@ -584,3 +589,47 @@ table.compare td.rank, table.compare td.cell-status { text-align: center; font-w
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .split { grid-template-columns: 1fr; }
 }
+
+/* --- system status panel ------------------------------------------------------------------ */
+.diag {
+  width: min(640px, 92vw);
+  max-height: 86vh;
+  padding: 0;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+}
+.diag::backdrop { background: rgba(0, 0, 0, 0.6); }
+.diag-head {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
+  padding: 18px 20px 12px; border-bottom: 1px solid var(--border);
+}
+.diag-head h2 { margin: 0; font-size: 17px; }
+.diag-sub { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+.diag-actions { display: flex; gap: 4px; }
+.diag-list { list-style: none; margin: 0; padding: 8px 20px; overflow-y: auto; max-height: 64vh; }
+.diag-item { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.diag-item:last-child { border-bottom: none; }
+.diag-icon {
+  flex: none; display: grid; place-items: center; width: 22px; height: 22px; margin-top: 1px;
+  border-radius: 50%; font: 12px/1 var(--mono); color: var(--bg);
+}
+.diag-item.ok .diag-icon { background: var(--green); }
+.diag-item.warn .diag-icon { background: var(--amber); }
+.diag-item.fail .diag-icon { background: var(--red); }
+.diag-body { min-width: 0; flex: 1; }
+.diag-title { margin: 0; font-weight: 600; font-size: 14px; }
+.diag-detail { margin: 2px 0 0; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.diag-fix {
+  display: flex; align-items: center; gap: 8px; margin-top: 6px; padding: 6px 8px;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px;
+}
+.diag-fix code { flex: 1; font: 12px var(--mono); color: var(--green); overflow-wrap: anywhere; }
+.diag-copy {
+  flex: none; padding: 2px 8px; font: 11px var(--mono); color: var(--muted);
+  background: none; border: 1px solid var(--border-strong); border-radius: 5px; cursor: pointer;
+}
+.diag-copy:hover { color: var(--text); }
+.diag-hint { margin: 0; padding: 10px 20px 16px; color: var(--faint); font-size: 12px; }
+.diag-hint code { font-family: var(--mono); color: var(--muted); }
