@@ -1,0 +1,29 @@
+# Follow-up rewriting cases (D-039), measured with scripts/eval_rewrites.py.
+# The history question is answered by the pipeline itself (as in the web UI), then only the
+# last question is rewritten. kind:
+#   follow_up     needs the history; the recorded multi-turn questions of questions.yaml
+#   switch        names a new subject; the query must keep `subject`, not the earlier one
+#   same_subject  names the subject of the history again; the rewrite should be accepted
+# `subject`: names the final query must contain (prefix match, as in choose_query).
+cases:
+  - {id: f-q003, kind: follow_up, history: ["ALES'te hangi puan türleri var?"], question: "Bunlardan sayısal puanda sayısal testin ağırlığı ne?", subject: [ALES]}
+  - {id: f-q025, kind: follow_up, history: ["YDS/2 ne zaman yapılacak?"], question: "Başvurular ne zaman bitiyor?", subject: [YDS]}
+  - {id: f-q026, kind: follow_up, history: ["YKS'de sınav ücreti ne kadar?"], question: "Peki üç oturumun hepsine girersem toplam ne kadar öderim?", subject: [YKS]}
+  - {id: f-q145, kind: follow_up, history: ["KTÜ Yönetim Bilişim Sistemleri'nin taban puanı ne?"], question: "Peki kaç kişi alıyor?", subject: [KTÜ]}
+  - {id: f-q146, kind: follow_up, history: ["Koç Üniversitesi İngilizce elektrik-elektronik mühendisliğinin taban puanı nedir?"], question: "Orada hazırlık okumak zorunlu mu?", subject: [Koç]}
+  - {id: f-q147, kind: follow_up, history: ["Diş hekimliğini tercih etmek için başarı sırası şartı nedir?"], question: "Ya eczacılık için?", subject: [Eczacılık]}
+  - {id: f-q148, kind: follow_up, history: ["Nişantaşı Üniversitesi pilotaj bölümünün ücreti ne kadar?"], question: "Burslu kazanırsam uçuş okulu parasını kim ödüyor?", subject: [Nişantaşı]}
+  - {id: s01, kind: switch, history: ["ALES eşit ağırlık puanında sözel testin ağırlığı nedir?"], question: "YKS başvuru ücreti ne kadar?", subject: [YKS]}
+  - {id: s02, kind: switch, history: ["YKS'ye kimler başvurabilir?"], question: "2026 KPSS başvuruları ne zaman başlıyor?", subject: [KPSS]}
+  - {id: s03, kind: switch, history: ["YDS/2 ne zaman yapılacak?"], question: "ALES'te kaç soru sorulur?", subject: [ALES]}
+  - {id: s04, kind: switch, history: ["ALES'te hangi puan türleri var?"], question: "YKS'de sınava giriş belgesi nereden alınır?", subject: [YKS]}
+  - {id: s05, kind: switch, history: ["YKS'de sınav ücreti ne kadar?"], question: "YDS'de geç başvuru ücreti ne kadar?", subject: [YDS]}
+  - {id: s06, kind: switch, history: ["KTÜ Yönetim Bilişim Sistemleri'nin taban puanı ne?"], question: "Koç Üniversitesi bilgisayar mühendisliğinin kontenjanı kaç?", subject: [Koç]}
+  - {id: s07, kind: switch, history: ["Koç Üniversitesi İngilizce elektrik-elektronik mühendisliğinin taban puanı nedir?"], question: "Hacettepe Üniversitesi tıp fakültesinin taban puanı nedir?", subject: [Hacettepe]}
+  - {id: s08, kind: switch, history: ["Diş hekimliğini tercih etmek için başarı sırası şartı nedir?"], question: "ODTÜ'de hazırlık sınıfı zorunlu mu?", subject: [ODTÜ]}
+  - {id: s09, kind: switch, history: ["YKS'de sınav ücreti ne kadar?"], question: "ALES sonuçları ne zaman açıklanır?", subject: [ALES]}
+  - {id: s10, kind: switch, history: ["ALES'te sayısal puanda sayısal testin ağırlığı ne?"], question: "YDS hangi dillerde yapılıyor?", subject: [YDS]}
+  - {id: s11, kind: switch, history: ["Nişantaşı Üniversitesi pilotaj bölümünün ücreti ne kadar?"], question: "Ankara Üniversitesi hukuk fakültesinin kontenjanı kaç?", subject: [Ankara]}
+  - {id: s12, kind: switch, history: ["YDS/2 ne zaman yapılacak?"], question: "YKS'de engelli adaylar için hangi düzenlemeler yapılır?", subject: [YKS]}
+  - {id: a01, kind: same_subject, history: ["YKS'de sınav ücreti ne kadar?"], question: "YKS'de geç başvuru ücreti ne kadar?", subject: [YKS]}
+  - {id: a02, kind: same_subject, history: ["ALES'te hangi puan türleri var?"], question: "Peki ALES'te sözel puanda sözel testin ağırlığı ne?", subject: [ALES]}
