@@ -44,9 +44,17 @@
           </button>
         </div>
         <div class="topbar-right">
+          <label class="model-picker" id="model-picker" hidden>
+            <span class="visually-hidden">Cevabı yazan dil modeli</span>
+            <select id="model-select"></select>
+          </label>
           <button type="button" class="status" id="status" title="Sistem durumu (ayrıntılar için tıkla)"
                   aria-haspopup="dialog" aria-controls="diag">
             <span class="status-dot"></span><span class="status-text">bağlanıyor</span>
+          </button>
+          <button class="icon-button" id="export-chat" type="button"
+                  title="Sohbeti Markdown olarak indir" aria-label="Sohbeti Markdown olarak indir">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
           </button>
           <button class="icon-button" id="new-chat" type="button" title="Yeni sohbet (geçmişi temizle)">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
@@ -189,7 +197,10 @@
       <div class="turn-answer"></div>
       <p class="turn-support" hidden><span class="support-dot"></span><span class="support-text"></span></p>
       <div class="turn-sources"></div>
-      <p class="turn-meta"></p>
+      <div class="turn-foot">
+        <p class="turn-meta"></p>
+        <button type="button" class="turn-copy" hidden title="Cevabı ve kaynak listesini kopyala">kopyala</button>
+      </div>
     </article>
   </template>
 
