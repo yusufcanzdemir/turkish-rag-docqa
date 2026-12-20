@@ -1,7 +1,9 @@
 """API tests with a fake pipeline (no models, no Ollama)."""
 
+import json
 import re
 import threading
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -10,7 +12,7 @@ from fastapi.testclient import TestClient
 from app.api import AppState, UiTexts, create_app
 from rag_assistant.chunking.base import Chunk
 from rag_assistant.generation import LLMUnavailableError
-from rag_assistant.generation.answer import Answer
+from rag_assistant.generation.answer import Answer, AnswerEvent
 from rag_assistant.generation.citations import Citation
 from rag_assistant.generation.ollama_client import LLMResponse
 from rag_assistant.vectorstore import SearchResult
@@ -42,12 +44,18 @@ class FakePipeline:
         self.error = error
         self.histories: list[list] = []
         self.quotes: list[str | None] = []
+        self.llms: list[object | None] = []
 
     def answer(
-        self, question: str, history: list | None = None, quote: str | None = None
+        self,
+        question: str,
+        history: list | None = None,
+        quote: str | None = None,
+        llm: object | None = None,
     ) -> Answer:
         self.histories.append(history or [])
         self.quotes.append(quote)
+        self.llms.append(llm)
         if isinstance(self.error, Exception):
             raise self.error
         if self.error:
@@ -65,7 +73,25 @@ class FakePipeline:
             timings={"retrieval": 0.1, "generation": 2.0, "total": 2.1},
             llm=LLMResponse("...", 100, 10, 2.0),
             support="high",
+            model=getattr(llm, "model", "fake-llm"),
         )
+
+    def answer_events(
+        self,
+        question: str,
+        history: list | None = None,
+        quote: str | None = None,
+        llm: object | None = None,
+        stream: bool = True,
+    ) -> Iterator[AnswerEvent]:
+        yield AnswerEvent("stage", "retrieval")
+        answer = self.answer(question, history, quote, llm=llm)
+        if answer.rewritten_question:
+            yield AnswerEvent("rewritten", answer.rewritten_question)
+        yield AnswerEvent("stage", "generation")
+        for piece in ("Sözel testin ağırlığı ", "0,50'dir [1]."):
+            yield AnswerEvent("token", piece)
+        yield AnswerEvent("done", answer=answer)
 
 
 def _state(tmp_path: Path, pipeline: FakePipeline | None, **extra) -> AppState:
@@ -101,7 +127,8 @@ def test_ask_returns_answer_with_cited_sources(client: TestClient) -> None:
     assert body["question"] == "ALES eşit ağırlık?"
     assert body["answer"] == "Sözel testin ağırlığı 0,50'dir [1]."
     assert [s["number"] for s in body["sources"]] == [1]
-    assert body["sources"][0]["pdf_url"] == "/pdf/ales.pdf#page=26"
+    assert re.fullmatch(r"/pdf/ales\.pdf\?hl=[0-9a-f]{16}#page=26", body["sources"][0]["pdf_url"])
+    assert body["retrieved"][1]["pdf_url"] == "/pdf/ales.pdf#page=4"  # only cited ones are marked
     assert body["sources"][0]["score"] == 0.8912
     assert len(body["retrieved"]) == 2
 
@@ -405,7 +432,8 @@ def test_upload_process_ask_and_delete(tmp_path: Path) -> None:
 
         body = client.post("/api/ask", json={"question": "Fotosentez?", "document": doc_id})
         assert body.status_code == 200
-        assert body.json()["sources"][0]["pdf_url"] == f"/documents/{doc_id}/pdf#page=26"
+        url = body.json()["sources"][0]["pdf_url"]
+        assert re.fullmatch(rf"/documents/{doc_id}/pdf\?hl=[0-9a-f]{{16}}#page=26", url)
         assert len(doc_pipeline.histories) >= 1
         pdf = client.get(f"/documents/{doc_id}/pdf")
         assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF-")
@@ -430,7 +458,8 @@ def test_upload_rejects_non_pdf_and_unknown_documents(tmp_path: Path) -> None:
         assert traversal.status_code == 404
         # The server's own collection is used for document "main".
         main = client.post("/api/ask", json={"question": "x", "document": "main"})
-        assert main.json()["sources"][0]["pdf_url"] == "/pdf/ales.pdf#page=26"
+        url = main.json()["sources"][0]["pdf_url"]
+        assert re.fullmatch(r"/pdf/ales\.pdf\?hl=[0-9a-f]{16}#page=26", url)
 
 
 def test_uploads_disabled_without_a_store(client: TestClient) -> None:
@@ -448,3 +477,144 @@ def test_page_has_the_support_indicator_template(tmp_path: Path) -> None:
     with _client(tmp_path) as client:
         html = client.get("/").text
     assert 'class="turn-support"' in html
+
+
+# --- streamed answers ----------------------------------------------------------------------
+
+
+def _events(response) -> list[dict]:
+    return [json.loads(line) for line in response.text.splitlines() if line.strip()]
+
+
+def test_stream_sends_stages_tokens_and_the_final_answer(client: TestClient) -> None:
+    response = client.post("/api/ask/stream", json={"question": "ALES sözel ağırlık?"})
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("application/x-ndjson")
+
+    events = _events(response)
+    assert [e["type"] for e in events] == ["stage", "stage", "token", "token", "done"]
+    assert "".join(e["text"] for e in events if e["type"] == "token") == (
+        "Sözel testin ağırlığı 0,50'dir [1]."
+    )
+    final = events[-1]["response"]
+    assert final["sources"][0]["number"] == 1
+    assert re.search(r"\?hl=[0-9a-f]{16}#page=26$", final["sources"][0]["pdf_url"])
+    assert final["model"] == "fake-llm"
+
+
+def test_stream_reports_the_rewrite(tmp_path: Path) -> None:
+    history = [{"question": "ALES?", "answer": "Evet [1]."}]
+    with _client(tmp_path) as c:
+        events = _events(
+            c.post("/api/ask/stream", json={"question": "Peki sözel?", "history": history})
+        )
+    assert {"type": "rewritten", "text": REWRITE} in events
+
+
+def test_stream_errors_are_sent_as_an_event(tmp_path: Path) -> None:
+    with _client(tmp_path, FakePipeline(error="Ollama kapalı")) as c:
+        response = c.post("/api/ask/stream", json={"question": "Soru?"})
+    (event,) = [e for e in _events(response) if e["type"] == "error"]
+    assert event["status"] == 503 and "Ollama kapalı" in event["detail"]
+
+
+def test_stream_validates_the_request_before_streaming(client: TestClient) -> None:
+    assert client.post("/api/ask/stream", json={"question": " "}).status_code == 422
+
+
+# --- model picker --------------------------------------------------------------------------
+
+
+class NamedLLM:
+    def __init__(self, model: str) -> None:
+        self.model = model
+
+
+INSTALLED = [
+    {"name": "fake-llm", "size": 3_400_000_000, "details": {"parameter_size": "4.7B"}},
+    {"name": "gemma3:4b", "size": 3_300_000_000, "details": {"parameter_size": "4.3B"}},
+    {
+        "name": "nomic-embed-text:latest",
+        "size": 270_000_000,
+        "details": {"families": ["nomic-bert"]},
+    },
+]
+
+
+def _model_client(tmp_path: Path, pipeline: FakePipeline, built: list[dict]) -> TestClient:
+    def build(backend: str, **options) -> NamedLLM:
+        built.append({"backend": backend, **options})
+        return NamedLLM(options["model"])
+
+    state = _state(
+        tmp_path,
+        pipeline,
+        llm_options={"temperature": 0.0, "seed": 42},
+        list_models=lambda host: INSTALLED,
+        build_llm=build,
+        ui=UiTexts(model_notes={"gemma3:4b": "deneysel"}),
+    )
+    return TestClient(create_app(lambda: state))
+
+
+def test_models_lists_installed_chat_models_default_first(tmp_path: Path) -> None:
+    with _model_client(tmp_path, FakePipeline(), []) as c:
+        body = c.get("/api/models").json()
+    assert body["default"] == "fake-llm" and body["selectable"] is True
+    assert [m["name"] for m in body["models"]] == ["fake-llm", "gemma3:4b"]
+    assert body["models"][1] == {
+        "name": "gemma3:4b",
+        "size_gb": 3.3,
+        "parameters": "4.3B",
+        "default": False,
+        "note": "deneysel",
+    }
+
+
+def test_models_without_ollama_still_offers_the_default(client: TestClient) -> None:
+    body = client.get("/api/models").json()
+    assert [m["name"] for m in body["models"]] == ["fake-llm"]
+    assert body["detail"].startswith("Ollama'ya ulaşılamadı")
+
+
+def test_chosen_model_writes_the_answer_and_is_built_once(tmp_path: Path) -> None:
+    pipeline, built = FakePipeline(), []
+    with _model_client(tmp_path, pipeline, built) as c:
+        first = c.post("/api/ask", json={"question": "Soru?", "model": "gemma3:4b"}).json()
+        c.post("/api/ask/stream", json={"question": "Soru?", "model": "gemma3:4b"})
+        default = c.post("/api/ask", json={"question": "Soru?", "model": "fake-llm"}).json()
+
+    assert first["model"] == "gemma3:4b" and default["model"] == "fake-llm"
+    assert built == [{"backend": "ollama", "temperature": 0.0, "seed": 42, "model": "gemma3:4b"}]
+    assert pipeline.llms[2] is None  # the default model uses the pipeline's own client
+
+
+def test_unknown_model_is_rejected_with_the_pull_command(tmp_path: Path) -> None:
+    with _model_client(tmp_path, FakePipeline(), []) as c:
+        response = c.post("/api/ask", json={"question": "Soru?", "model": "llama9:70b"})
+    assert response.status_code == 422
+    assert "ollama pull llama9:70b" in response.json()["detail"]
+
+
+# --- highlighted PDF -----------------------------------------------------------------------
+
+
+def test_cited_source_pdf_comes_marked_and_unknown_marks_fall_back(tmp_path: Path) -> None:
+    import pymupdf
+
+    state = _state(tmp_path, FakePipeline())
+    doc = pymupdf.open()
+    for _ in range(26):
+        doc.new_page()
+    doc[25].insert_htmlbox(pymupdf.Rect(72, 72, 500, 200), "ALES Eşit Ağırlık Puanı 0,50 0,50")
+    doc.save(tmp_path / PDF_NAME)
+
+    with TestClient(create_app(lambda: state)) as c:
+        url = c.post("/api/ask", json={"question": "Soru?"}).json()["sources"][0]["pdf_url"]
+        marked = c.get(url.split("#")[0])
+        plain = c.get(f"/pdf/{PDF_NAME}?hl=0123456789abcdef")
+
+    assert marked.status_code == plain.status_code == 200
+    page = pymupdf.open(stream=marked.content)[25]
+    assert [a.type[1] for a in page.annots()] == ["Highlight"]
+    assert plain.content == (tmp_path / PDF_NAME).read_bytes()

@@ -7,11 +7,15 @@ The config is chosen with the RAG_CONFIG environment variable
 (default: rag_assistant.pipeline.DEFAULT_CONFIG).
 """
 
+import hashlib
 import html
+import json
 import logging
 import os
+import queue
 import re
 import threading
+from collections import OrderedDict
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field, fields
@@ -20,14 +24,22 @@ from pathlib import Path
 import httpx
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
+from fastapi.responses import (
+    FileResponse,
+    HTMLResponse,
+    JSONResponse,
+    Response,
+    StreamingResponse,
+)
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from rag_assistant.diagnostics import Check, overall_status, run_checks
 from rag_assistant.documents import MAX_PAGES, MAX_UPLOAD_BYTES, DocumentStore, UploadError
 from rag_assistant.evaluation.dashboard import collect_dashboard, read_per_question
-from rag_assistant.generation import Answer, LLMUnavailableError, RAGPipeline, Turn
+from rag_assistant.generation import LLM, Answer, LLMUnavailableError, RAGPipeline, Turn, build_llm
+from rag_assistant.generation.ollama_client import installed_models
+from rag_assistant.highlight import highlight_pdf
 from rag_assistant.ingestion.sources import load_sources
 from rag_assistant.pipeline import (
     DEFAULT_CONFIG,
@@ -48,6 +60,7 @@ MAX_QUESTION_LENGTH = 500
 MAX_ANSWER_LENGTH = 4000
 MAX_HISTORY_TURNS = 10  # request limit; the pipeline uses only the most recent ones
 MAX_QUOTE_LENGTH = 1000
+MAX_HIGHLIGHTS = 2000  # remembered cited chunks that a PDF link can highlight
 
 
 # --- API schemas ---------------------------------------------------------------------------
@@ -74,6 +87,11 @@ class AskRequest(BaseModel):
         default=None,
         max_length=32,
         description="Id of an uploaded document to ask about; None = the server's collection",
+    )
+    model: str | None = Field(
+        default=None,
+        max_length=100,
+        description="Installed Ollama model that writes the answer; None = the config's model",
     )
 
 
@@ -112,6 +130,28 @@ class AskResponse(BaseModel):
         description="How well the best source matches the question: high, medium, low; "
         "None when abstaining or when the config sets no bands (D-036)",
     )
+    model: str | None = Field(
+        default=None, description="LLM that wrote the answer; None if no LLM was called"
+    )
+
+
+class ModelOut(BaseModel):
+    """An installed Ollama model that can write the answers."""
+
+    name: str
+    size_gb: float
+    parameters: str | None = Field(description="Parameter count reported by Ollama, e.g. 4.3B")
+    default: bool = Field(description="The model of the running config (the evaluated one)")
+    note: str | None = Field(description="What the evaluation found about this model, if known")
+
+
+class ModelsResponse(BaseModel):
+    """Models the UI offers for writing answers."""
+
+    default: str
+    selectable: bool = Field(description="False if the config's LLM is not served by Ollama")
+    models: list[ModelOut]
+    detail: str | None = Field(default=None, description="Why the list is incomplete")
 
 
 class HealthResponse(BaseModel):
@@ -207,6 +247,17 @@ class UiTexts:
         "Sınava giriş belgemi kaybedersem ne yapmalıyım?",
         "Ortaöğretim başarı puanı nasıl hesaplanır?",
     )
+    # Shown next to the models in the model picker (results of the 148-question set, D-037).
+    model_notes: dict[str, str] = field(
+        default_factory=lambda: {
+            "gemma3:4b": "Deneysel. 148 soruda doğru cevap oranı 0.28 (varsayılan model 0.48); "
+            "cevaplanamaz 25 sorunun 18'ini reddetti (D-037).",
+            "aya-expanse:8b": "Deneysel. Doğru cevap oranı 0.34; cevaplanamaz 25 sorunun "
+            "yalnızca 11'ini reddetti, cevapların %32'sinde kaynak numarası yok (D-037).",
+            "qwen3.5:9b": "Değerlendirmede hakem olarak kullanıldı; cevap üretici olarak "
+            "ölçülmedi.",
+        }
+    )
 
     @classmethod
     def from_config(cls, section: dict | None) -> "UiTexts":
@@ -217,6 +268,8 @@ class UiTexts:
             raise ValueError(f"Unknown ui keys: {sorted(unknown)}")
         if "examples" in section:
             section["examples"] = tuple(section["examples"])
+        if "model_notes" in section:
+            section["model_notes"] = {str(k): str(v) for k, v in section["model_notes"].items()}
         return cls(**section)
 
 
@@ -275,11 +328,77 @@ class AppState:
     # Hooks replaced in tests: process an upload / build the pipeline of an uploaded document.
     process_upload: Callable[["AppState", str], None] | None = None
     build_doc_pipeline: Callable[["AppState", str], RAGPipeline] | None = None
+    # Model picker: other Ollama models get the config's generation settings (``llm_options``).
+    llm_backend: str = "ollama"
+    llm_options: dict = field(default_factory=dict)
+    llms: dict[str, LLM] = field(default_factory=dict)
+    list_models: Callable[[str], list[dict]] = installed_models  # replaced in tests
+    build_llm: Callable[..., LLM] = build_llm  # replaced in tests
+    highlights: "HighlightRegistry" = field(default_factory=lambda: HighlightRegistry())
 
 
-def _source_out(number: int, result: SearchResult, document: str | None = None) -> SourceOut:
+@dataclass(frozen=True)
+class Highlight:
+    """A cited chunk that a PDF link can mark on its page."""
+
+    source: str
+    document: str | None
+    page: int
+    text: str
+    skip: tuple[str, ...]
+
+
+class HighlightRegistry:
+    """Cited chunks of recent answers, by a short key used in the PDF links (thread-safe).
+
+    Bounded: after a restart or many answers an old link opens the PDF without the mark.
+    """
+
+    def __init__(self, size: int = MAX_HIGHLIGHTS) -> None:
+        """Create an empty registry that keeps the ``size`` most recent entries."""
+        self.size = size
+        self._items: OrderedDict[str, Highlight] = OrderedDict()
+        self._lock = threading.Lock()
+
+    def add(self, result: SearchResult, document: str | None) -> str:
+        """Remember a chunk; return its key."""
+        chunk = result.chunk
+        heading = " ".join(p for p in (chunk.section, chunk.section_title) if p)
+        item = Highlight(
+            chunk.source,
+            document,
+            chunk.page,
+            chunk.text,
+            tuple(s for s in (chunk.title, heading, chunk.section_title) if s),
+        )
+        key = hashlib.sha1(
+            f"{document}|{chunk.source}|{chunk.page}|{chunk.text}".encode()
+        ).hexdigest()[:16]
+        with self._lock:
+            self._items[key] = item
+            self._items.move_to_end(key)
+            while len(self._items) > self.size:
+                self._items.popitem(last=False)
+        return key
+
+    def get(self, key: str | None) -> Highlight | None:
+        """The chunk of a key, or None if unknown (or no key)."""
+        if not key:
+            return None
+        with self._lock:
+            return self._items.get(key)
+
+
+def _source_out(
+    number: int,
+    result: SearchResult,
+    document: str | None = None,
+    highlights: HighlightRegistry | None = None,
+) -> SourceOut:
     chunk = result.chunk
     base = f"/documents/{document}/pdf" if document else f"/pdf/{chunk.source}"
+    if highlights is not None:
+        base += f"?hl={highlights.add(result, document)}"
     return SourceOut(
         number=number,
         title=chunk.title,
@@ -293,8 +412,16 @@ def _source_out(number: int, result: SearchResult, document: str | None = None) 
     )
 
 
-def to_response(answer: Answer, document: str | None = None) -> AskResponse:
-    """Convert a pipeline answer into the API response (PDF links of ``document``, if given)."""
+def to_response(
+    answer: Answer, document: str | None = None, highlights: HighlightRegistry | None = None
+) -> AskResponse:
+    """Convert a pipeline answer into the API response.
+
+    Args:
+        answer: The pipeline's answer.
+        document: Id of the uploaded document the PDF links point to; None = server PDFs.
+        highlights: Register the cited chunks so that their PDF links mark them on the page.
+    """
     return AskResponse(
         question=answer.question,
         quote=answer.quote,
@@ -304,13 +431,14 @@ def to_response(answer: Answer, document: str | None = None) -> AskResponse:
         abstain_reason=answer.abstain_reason,
         truncated=bool(answer.llm and answer.llm.truncated),
         sources=[
-            _source_out(c.number, c.result, document)
+            _source_out(c.number, c.result, document, highlights)
             for c in sorted(answer.citations, key=lambda c: c.number)
         ],
         retrieved=[_source_out(i, r, document) for i, r in enumerate(answer.retrieved, start=1)],
         invalid_citations=answer.invalid_citations,
         timings={k: round(v, 3) for k, v in answer.timings.items()},
         support=answer.support,
+        model=answer.model,
     )
 
 
@@ -353,6 +481,12 @@ def load_state(config_path: str) -> AppState:
         pdf_files=set(load_sources(Path(paths["sources_file"]))),
         llm_host=generation["host"],
         llm_model=generation["model"],
+        llm_backend=generation["backend"],
+        llm_options={
+            k: v
+            for k, v in generation.items()
+            if k not in ("backend", "system_prompt", "auto_start")
+        },
         lock=threading.Lock(),
         config_path=config.path,
         diagnose=lambda: run_checks(config_path),
@@ -438,6 +572,37 @@ def _build_doc_pipeline(state: AppState, doc_id: str) -> RAGPipeline:
     return build_rag_from_config(config, retriever=retriever)
 
 
+def _is_embedding_model(model: dict) -> bool:
+    """Ollama embedding models (e.g. nomic-embed-text) cannot write answers."""
+    families = (model.get("details") or {}).get("families") or []
+    return "embed" in model["name"] or any("bert" in f for f in families)
+
+
+def _pdf_response(path: Path, filename: str, mark: "Highlight | None") -> Response:
+    """The PDF, with the cited chunk marked on its page if a highlight is given."""
+    if mark is not None:
+        try:
+            data = highlight_pdf(path, mark.page, mark.text, mark.skip)
+        except Exception:  # never lose the PDF because of the mark
+            logger.exception("Could not highlight %s p.%d", path.name, mark.page)
+        else:
+            return Response(
+                data,
+                media_type="application/pdf",
+                headers={"Content-Disposition": _inline(filename), "Cache-Control": "no-store"},
+            )
+    return FileResponse(
+        path, media_type="application/pdf", filename=filename, content_disposition_type="inline"
+    )
+
+
+def _inline(filename: str) -> str:
+    """Content-Disposition for showing a PDF in the browser (non-ASCII names allowed)."""
+    from urllib.parse import quote
+
+    return f"inline; filename*=utf-8''{quote(filename)}"
+
+
 def _doc_out(doc) -> DocumentOut:
     return DocumentOut(**doc.to_dict())
 
@@ -502,13 +667,8 @@ def create_app(state_factory: Callable[[], AppState] | None = None) -> FastAPI:
             checks=[CheckOut(**c.to_dict()) for c in checks],
         )
 
-    @app.post("/api/ask")
-    def ask(body: AskRequest, request: Request) -> AskResponse:
-        """Answer a question with cited sources, or abstain."""
-        state: AppState = request.app.state.rag
-        question = body.question.strip()
-        if not question:
-            raise HTTPException(status_code=422, detail="Soru boş olamaz.")
+    def _check_ready(state: AppState) -> None:
+        """Raise the HTTP error the UI shows while the models are not usable."""
         if state.load_error and state.load_retryable:
             _start_loading(state)
             raise HTTPException(
@@ -524,24 +684,161 @@ def create_app(state_factory: Callable[[], AppState] | None = None) -> FastAPI:
                 detail="Modeller yükleniyor, birkaç saniye sonra tekrar deneyin.",
                 headers={"Retry-After": "5"},
             )
+
+    def _prepare(state: AppState, body: AskRequest) -> tuple[str, str | None, LLM | None]:
+        """Validate a question request: (question, document id, LLM override)."""
+        question = body.question.strip()
+        if not question:
+            raise HTTPException(status_code=422, detail="Soru boş olamaz.")
+        _check_ready(state)
         document = body.document if body.document and body.document != "main" else None
         if document:
             _ready_document(state, document)
+        return question, document, _llm_for(state, body.model)
+
+    def _llm_for(state: AppState, model: str | None) -> LLM | None:
+        """The LLM of a model picked in the UI; None = the pipeline's own."""
+        if not model or model == state.llm_model:
+            return None
+        if state.llm_backend != "ollama":
+            raise HTTPException(
+                status_code=422, detail="Bu yapılandırmada cevap modeli değiştirilemez."
+            )
+        if model not in state.llms:
+            try:
+                names = {m["name"] for m in state.list_models(state.llm_host)}
+            except LLMUnavailableError as exc:
+                raise HTTPException(
+                    status_code=503, detail=f"Dil modeline ulaşılamadı. {exc}"
+                ) from exc
+            if model not in names:
+                raise HTTPException(
+                    status_code=422,
+                    detail=f"'{model}' modeli kurulu değil. Kurmak için: ollama pull {model}",
+                )
+            state.llms[model] = state.build_llm("ollama", **{**state.llm_options, "model": model})
+        return state.llms[model]
+
+    def _pipeline_for(state: AppState, document: str | None) -> RAGPipeline:
+        """Main or uploaded-document pipeline; called with ``state.lock`` held."""
+        if not document:
+            return state.pipeline
+        pipeline = state.doc_pipelines.get(document)
+        if pipeline is None:
+            pipeline = state.build_doc_pipeline(state, document)
+            state.doc_pipelines[document] = pipeline
+        return pipeline
+
+    @app.post("/api/ask")
+    def ask(body: AskRequest, request: Request) -> AskResponse:
+        """Answer a question with cited sources, or abstain."""
+        state: AppState = request.app.state.rag
+        question, document, llm = _prepare(state, body)
+        history = [Turn(t.question, t.answer) for t in body.history]
+        quote = body.quote.strip() if body.quote and body.quote.strip() else None
         # One request at a time: the models share a single GPU.
         with state.lock:
             try:
-                pipeline = state.pipeline
-                if document:
-                    pipeline = state.doc_pipelines.get(document)
-                    if pipeline is None:
-                        pipeline = state.build_doc_pipeline(state, document)
-                        state.doc_pipelines[document] = pipeline
-                history = [Turn(t.question, t.answer) for t in body.history]
-                quote = body.quote.strip() if body.quote and body.quote.strip() else None
-                answer = pipeline.answer(question, history, quote)
+                pipeline = _pipeline_for(state, document)
+                answer = pipeline.answer(question, history, quote, llm=llm)
             except Exception as exc:  # turned into a message the UI can show as is
                 raise _answer_error(exc) from exc
-        return to_response(answer, document)
+        return to_response(answer, document, state.highlights)
+
+    @app.post("/api/ask/stream")
+    async def ask_stream(body: AskRequest, request: Request) -> StreamingResponse:
+        """Answer while it is written: one JSON object per line (``application/x-ndjson``).
+
+        Events: ``{"type": "stage", "text": "rewrite" | "retrieval" | "generation"}``,
+        ``{"type": "rewritten", "text": ...}``, ``{"type": "token", "text": ...}``, then
+        ``{"type": "done", "response": <AskResponse>}`` or ``{"type": "error", "detail": ...}``.
+        Closing the connection stops the generation.
+        """
+        state: AppState = request.app.state.rag
+        question, document, llm = await run_in_threadpool(_prepare, state, body)
+        history = [Turn(t.question, t.answer) for t in body.history]
+        quote = body.quote.strip() if body.quote and body.quote.strip() else None
+        events: queue.Queue = queue.Queue()
+        cancel = threading.Event()
+
+        def work() -> None:
+            # A thread of its own, not the response iterator: the GPU lock is released here
+            # even when the client goes away in the middle of the answer.
+            try:
+                with state.lock:
+                    if cancel.is_set():
+                        return
+                    pipeline = _pipeline_for(state, document)
+                    steps = pipeline.answer_events(question, history, quote, llm=llm)
+                    try:
+                        for step in steps:
+                            if cancel.is_set():
+                                break
+                            if step.kind == "done":
+                                response = to_response(step.answer, document, state.highlights)
+                                events.put({"type": "done", "response": response.model_dump()})
+                            else:
+                                events.put({"type": step.kind, "text": step.text})
+                    finally:
+                        steps.close()  # stops a running generation
+            except Exception as exc:
+                error = _answer_error(exc)
+                events.put({"type": "error", "status": error.status_code, "detail": error.detail})
+            finally:
+                events.put(None)
+
+        threading.Thread(target=work, daemon=True).start()
+
+        async def lines() -> AsyncIterator[str]:
+            try:
+                while (event := await run_in_threadpool(events.get)) is not None:
+                    yield json.dumps(event, ensure_ascii=False) + "\n"
+            finally:
+                cancel.set()
+
+        return StreamingResponse(
+            lines(),
+            media_type="application/x-ndjson",
+            headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+        )
+
+    @app.get("/api/models")
+    def models(request: Request) -> ModelsResponse:
+        """Installed Ollama models that can write the answers (``ollama pull`` adds one)."""
+        state: AppState = request.app.state.rag
+        notes = state.ui.model_notes
+        if state.llm_backend != "ollama":
+            return ModelsResponse(
+                default=state.llm_model,
+                selectable=False,
+                models=[
+                    ModelOut(
+                        name=state.llm_model, size_gb=0, parameters=None, default=True, note=None
+                    )
+                ],
+            )
+        detail = None
+        try:
+            installed = state.list_models(state.llm_host)
+        except LLMUnavailableError as exc:
+            installed, detail = [], f"Ollama'ya ulaşılamadı: {exc}"
+        out = [
+            ModelOut(
+                name=m["name"],
+                size_gb=round(m.get("size", 0) / 1e9, 1),
+                parameters=(m.get("details") or {}).get("parameter_size"),
+                default=m["name"] == state.llm_model,
+                note=notes.get(m["name"]),
+            )
+            for m in installed
+            if not _is_embedding_model(m)
+        ]
+        if not any(m.default for m in out):
+            out.append(
+                ModelOut(name=state.llm_model, size_gb=0, parameters=None, default=True, note=None)
+            )
+        out.sort(key=lambda m: (not m.default, m.name))
+        return ModelsResponse(default=state.llm_model, selectable=True, models=out, detail=detail)
 
     def _uploads(state: AppState) -> DocumentStore:
         if state.documents is None:
@@ -616,19 +913,18 @@ def create_app(state_factory: Callable[[], AppState] | None = None) -> FastAPI:
         return Response(status_code=204)
 
     @app.get("/documents/{doc_id}/pdf", include_in_schema=False)
-    def document_pdf(doc_id: str, request: Request) -> FileResponse:
-        """Serve an uploaded PDF."""
-        store = _uploads(request.app.state.rag)
+    def document_pdf(doc_id: str, request: Request, hl: str | None = None) -> Response:
+        """Serve an uploaded PDF (``hl``: key of a cited chunk to mark on its page)."""
+        state: AppState = request.app.state.rag
+        store = _uploads(state)
         try:
             doc = store.get(doc_id)
         except KeyError as exc:
             raise HTTPException(status_code=404, detail="PDF bulunamadı.") from exc
-        return FileResponse(
-            store.pdf_path(doc),
-            media_type="application/pdf",
-            filename=doc.filename,
-            content_disposition_type="inline",
-        )
+        mark = state.highlights.get(hl)
+        if mark is not None and mark.document != doc_id:
+            mark = None
+        return _pdf_response(store.pdf_path(doc), doc.filename, mark)
 
     @app.get("/api/stats")
     def stats(request: Request) -> dict:
@@ -648,16 +944,21 @@ def create_app(state_factory: Callable[[], AppState] | None = None) -> FastAPI:
             raise HTTPException(status_code=404, detail="Çalıştırma bulunamadı.") from exc
 
     @app.get("/pdf/{filename}", include_in_schema=False)
-    def pdf(filename: str, request: Request) -> FileResponse:
-        """Serve a source PDF; only files listed in the config's sources file are allowed."""
+    def pdf(filename: str, request: Request, hl: str | None = None) -> Response:
+        """Serve a source PDF; only files listed in the config's sources file are allowed.
+
+        ``hl`` is the key of a cited chunk (see ``HighlightRegistry``): its text is marked on
+        its page. Unknown keys serve the plain PDF.
+        """
         state: AppState = request.app.state.rag
         path = state.raw_dir / filename
         if filename not in state.pdf_files or not path.is_file():
             raise HTTPException(status_code=404, detail="PDF bulunamadı.")
+        mark = state.highlights.get(hl)
+        if mark is not None and (mark.document is not None or mark.source != filename):
+            mark = None
         # "inline" + filename: the browser shows the PDF instead of downloading it.
-        return FileResponse(
-            path, media_type="application/pdf", filename=filename, content_disposition_type="inline"
-        )
+        return _pdf_response(path, filename, mark)
 
     @app.get("/", include_in_schema=False)
     def index(request: Request) -> HTMLResponse:
