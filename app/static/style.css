@@ -70,6 +70,7 @@ svg {
   flex-direction: column;
   min-width: 0;
   height: 100vh;
+  container-type: inline-size;  /* the top bar adapts to the chat width, not the window */
 }
 
 /* --- top bar ----------------------------------------------------------------------------- */
@@ -78,12 +79,20 @@ svg {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   padding: 14px 20px;
   border-bottom: 1px solid var(--border);
 }
 .brand { font-size: 14px; font-weight: 500; color: var(--muted); letter-spacing: 0.2px; }
-.topbar-left { display: flex; align-items: center; gap: 10px; }
-.topbar-right { display: flex; align-items: center; gap: 12px; }
+.topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.topbar-right { display: flex; align-items: center; gap: 12px; flex: none; }
+/* Narrow chat (PDF panel open): the status keeps only its dot and the model menu shrinks, so
+   the buttons stay inside the chat column instead of running under the panel. */
+@container (max-width: 900px) {
+  .status-text { display: none; }
+  .model-picker select { max-width: 150px; }
+  .topbar-right { gap: 8px; }
+}
 
 .status {
   display: flex; align-items: center; gap: 7px; padding: 4px 8px;
