@@ -2,6 +2,7 @@
 
 import re
 import time
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from typing import Protocol
 
@@ -57,6 +58,7 @@ class Answer:
         support: How strongly the best retrieved chunk matches the question ("high", "medium",
             "low"; see ``support_level``); None when abstaining or when the pipeline has no
             support thresholds.
+        model: Name of the LLM that wrote the answer; None if no LLM was called.
     """
 
     question: str
@@ -71,6 +73,32 @@ class Answer:
     timings: dict[str, float] = field(default_factory=dict)
     llm: LLMResponse | None = None
     support: str | None = None
+    model: str | None = None
+
+
+@dataclass(frozen=True)
+class AnswerEvent:
+    """One step of answering a question, for showing progress while the answer is written.
+
+    Attributes:
+        kind: "stage" (``text`` = "rewrite", "retrieval" or "generation" starts), "rewritten"
+            (``text`` = the standalone question), "token" (``text`` = a piece of the answer)
+            or "done" (``answer`` = the final result, always the last event).
+        text: Payload of "stage", "rewritten" and "token" events.
+        answer: The final answer, only in the "done" event.
+    """
+
+    kind: str
+    text: str | None = None
+    answer: Answer | None = None
+
+
+def _final(events: Iterator[AnswerEvent]) -> Answer:
+    """Run an event stream to its end and return the answer of its "done" event."""
+    for event in events:
+        if event.kind == "done":
+            return event.answer
+    raise RuntimeError("The answer stream ended without a result")
 
 
 def is_no_answer(text: str) -> bool:
@@ -200,7 +228,11 @@ class RAGPipeline:
         return clean_rewrite(response.text, fallback_query(question, recent, quote))
 
     def answer(
-        self, question: str, history: list[Turn] | None = None, quote: str | None = None
+        self,
+        question: str,
+        history: list[Turn] | None = None,
+        quote: str | None = None,
+        llm: LLM | None = None,
     ) -> Answer:
         """Answer a question with citations, or abstain.
 
@@ -208,6 +240,32 @@ class RAGPipeline:
             question: The user's question.
             history: Earlier turns of the conversation, oldest first.
             quote: Text from an earlier answer the user is replying to.
+            llm: Write the answer with this LLM instead of the pipeline's (the rewrite of a
+                follow-up still uses the pipeline's LLM).
+        """
+        return _final(self.answer_events(question, history, quote, llm=llm, stream=False))
+
+    def answer_events(
+        self,
+        question: str,
+        history: list[Turn] | None = None,
+        quote: str | None = None,
+        llm: LLM | None = None,
+        stream: bool = True,
+    ) -> Iterator[AnswerEvent]:
+        """Answer a question step by step (see ``AnswerEvent``); the last event is "done".
+
+        With ``stream`` the answer arrives in "token" events while the LLM writes it (if the
+        LLM has ``chat_stream``; otherwise as one piece). Without it the LLM is called exactly
+        as in ``answer``, which is this method run to its end. Closing the iterator stops a
+        running generation.
+
+        Args:
+            question: The user's question.
+            history: Earlier turns of the conversation, oldest first.
+            quote: Text from an earlier answer the user is replying to.
+            llm: Write the answer with this LLM instead of the pipeline's.
+            stream: Deliver the answer text while it is generated.
         """
         start = time.perf_counter()
         timings: dict[str, float] = {}
@@ -216,20 +274,19 @@ class RAGPipeline:
         query = with_quote(question, quote)
         uses_history = bool(history) and self.max_history_turns > 0
         if (uses_history or quote) and self.rewrite_followups:
+            yield AnswerEvent("stage", "rewrite")
             query = self.rewrite(question, history or [], quote)
             timings["rewrite"] = time.perf_counter() - start
         rewritten = query if query != question else None
+        if rewritten:
+            yield AnswerEvent("rewritten", rewritten)
 
+        yield AnswerEvent("stage", "retrieval")
         stage = time.perf_counter()
         results = self.retriever.retrieve(query, self.top_k)
         timings["retrieval"] = time.perf_counter() - stage
-        return self.answer_from_results(
-            question,
-            results,
-            rewritten_question=rewritten,
-            quote=quote,
-            timings=timings,
-            start=start,
+        yield from self._generate(
+            question, results, rewritten, quote, timings, start, llm or self.llm, stream
         )
 
     def answer_from_results(
@@ -240,6 +297,7 @@ class RAGPipeline:
         quote: str | None = None,
         timings: dict[str, float] | None = None,
         start: float | None = None,
+        llm: LLM | None = None,
     ) -> Answer:
         """Answer from already retrieved chunks: layer-1 check, generation, citations.
 
@@ -254,7 +312,33 @@ class RAGPipeline:
             quote: Quoted text the user replied to, if any.
             timings: Timings of earlier stages; "generation" and "total" are added.
             start: ``time.perf_counter()`` at the start of the request (for "total").
+            llm: Write the answer with this LLM instead of the pipeline's.
         """
+        return _final(
+            self._generate(
+                question,
+                results,
+                rewritten_question,
+                quote,
+                timings,
+                start,
+                llm or self.llm,
+                stream=False,
+            )
+        )
+
+    def _generate(
+        self,
+        question: str,
+        results: list[SearchResult],
+        rewritten_question: str | None,
+        quote: str | None,
+        timings: dict[str, float] | None,
+        start: float | None,
+        llm: LLM,
+        stream: bool,
+    ) -> Iterator[AnswerEvent]:
+        """Layer-1 check, generation (streamed or not) and citations; ends with "done"."""
         start = time.perf_counter() if start is None else start
         timings = dict(timings or {})
         query = rewritten_question or with_quote(question, quote)
@@ -267,32 +351,56 @@ class RAGPipeline:
 
         if not results or abstention_score(results) < self.min_score:
             timings["total"] = time.perf_counter() - start
-            return Answer(
+            answer = Answer(
                 text=NO_ANSWER,
                 abstained=True,
                 abstain_reason="low_score",
                 timings=timings,
                 **base,
             )
+            yield AnswerEvent("done", answer=answer)
+            return
 
+        yield AnswerEvent("stage", "generation")
         stage = time.perf_counter()
-        response = self.llm.chat(build_messages(query, results, self.system_prompt))
+        messages = build_messages(query, results, self.system_prompt)
+        response: LLMResponse | None = None
+        if stream and hasattr(llm, "chat_stream"):
+            pieces = llm.chat_stream(messages)
+            try:
+                for item in pieces:
+                    if isinstance(item, LLMResponse):
+                        response = item
+                    else:
+                        yield AnswerEvent("token", item)
+            finally:
+                pieces.close()  # stops the LLM when the caller closes this stream early
+            if response is None:
+                raise RuntimeError("The LLM stream ended without a final response")
+        else:
+            response = llm.chat(messages)
+            if stream:
+                yield AnswerEvent("token", response.text)
         text = response.text.strip()
+        model = getattr(llm, "model", None)
         timings["generation"] = time.perf_counter() - stage
         timings["total"] = time.perf_counter() - start
 
         if is_no_answer(text):
-            return Answer(
+            answer = Answer(
                 text=NO_ANSWER,
                 abstained=True,
                 abstain_reason="llm",
                 timings=timings,
                 llm=response,
+                model=model,
                 **base,
             )
+            yield AnswerEvent("done", answer=answer)
+            return
 
         citations, invalid = resolve_citations(text, results)
-        return Answer(
+        answer = Answer(
             text=text,
             abstained=False,
             abstain_reason=None,
@@ -301,5 +409,7 @@ class RAGPipeline:
             timings=timings,
             llm=response,
             support=support_level(results[0].score, self.support) if self.support else None,
+            model=model,
             **base,
         )
+        yield AnswerEvent("done", answer=answer)

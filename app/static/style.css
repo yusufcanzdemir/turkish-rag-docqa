@@ -98,6 +98,31 @@ svg {
 .status.error .status-dot { background: var(--red); }
 .status.loading .status-dot { background: var(--amber); animation: pulse 1.2s infinite; }
 
+/* answer-writing model (only shown when more than one is installed) */
+.model-picker[hidden] { display: none; }
+.model-picker select {
+  max-width: 260px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font: 12px var(--mono);
+  cursor: pointer;
+}
+.model-picker select:hover, .model-picker select:focus-visible { border-color: var(--border-strong); color: var(--text); }
+.model-picker select option { background: var(--surface); color: var(--text); }
+.model-picker.experimental select { color: var(--amber); border-color: rgba(210, 153, 34, 0.45); }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
 .icon-button {
   display: inline-grid;
   place-items: center;
@@ -213,7 +238,34 @@ svg {
 .source-label .loc { color: var(--muted); }
 .source-score { font: 11px var(--mono); color: var(--faint); }
 
-.turn-meta { margin: 12px 0 0; font: 11px var(--mono); color: var(--faint); }
+.turn-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+.turn-meta { margin: 0; font: 11px var(--mono); color: var(--faint); }
+.turn-copy {
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--faint);
+  font: 11px var(--mono);
+  cursor: pointer;
+}
+.turn-copy:hover { color: var(--text); border-color: var(--border-strong); }
+
+/* streamed answer: stage label, citation numbers before the sources arrive, cursor */
+.stage { display: inline-flex; align-items: center; gap: 10px; }
+.stage-text { font: 12px var(--mono); color: var(--muted); }
+.cite.pending { border-color: var(--border-strong); background: transparent; color: var(--muted); cursor: default; }
+.stream-cursor {
+  display: inline-block;
+  width: 7px;
+  height: 14px;
+  margin-left: 3px;
+  vertical-align: -2px;
+  background: var(--green);
+  animation: blink 1s steps(2, start) infinite;
+}
+@keyframes blink { to { visibility: hidden; } }
+.stopped-note { font: 11px var(--mono); color: var(--amber); }
 
 /* loading indicator */
 .thinking { display: inline-flex; gap: 5px; padding: 6px 0; }
@@ -283,6 +335,11 @@ svg {
 }
 .send:hover { background: var(--green-hover); }
 .send:disabled { background: var(--border-strong); color: var(--faint); cursor: wait; }
+/* while an answer streams the send button stops it */
+.send.stop { background: var(--surface-2); border: 1px solid var(--border-strong); }
+.send.stop:hover { border-color: var(--red); }
+.send.stop svg { display: none; }
+.send.stop::before { content: ""; width: 11px; height: 11px; border-radius: 2px; background: var(--text); }
 
 /* --- quoting ---------------------------------------------------------------------------- */
 

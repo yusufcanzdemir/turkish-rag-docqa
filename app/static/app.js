@@ -1,4 +1,4 @@
-// UI logic: send questions to /api/ask, render answers with citations, show PDFs on the side.
+// UI logic: stream answers from /api/ask/stream, render citations, show PDFs on the side.
 // All server text is inserted via textContent or escaped before any HTML is built.
 
 const $ = (id) => document.getElementById(id);
@@ -15,6 +15,7 @@ const PANEL_WIDTH_KEY = "pdfPanelWidth";
 const HISTORY_SENT = 6;  // the server uses only the most recent turns (see config)
 let activeSourceButton = null;
 let busy = false;
+let controller = null;  // AbortController of the answer being streamed (the stop button)
 
 // Conversation memory lives in the page only: a reload starts a new conversation.
 const history = [];
@@ -44,11 +45,13 @@ function storageSet(key, value) {
 }
 
 // Minimal Markdown for LLM output: paragraphs, "* " / "- " lists, **bold**, [n] citations.
+// validNumbers null: the answer is still streaming and its sources are not known yet.
 function renderAnswer(text, validNumbers) {
   const inline = (line) => escapeHtml(line)
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
     .replace(/\[(\d+(?:\s*,\s*\d+)*)\]/g, (_, group) => group.split(",").map((n) => {
       const num = Number(n.trim());
+      if (validNumbers === null) return `<span class="cite pending">${num}</span>`;
       return validNumbers.has(num)
         ? `<button type="button" class="cite" data-n="${num}">${num}</button>`
         : `<span class="cite invalid" title="Bu numarada kaynak yok">${num}</span>`;
@@ -80,8 +83,9 @@ function setPanelOpen(open) {
 
 function showSource(source, button) {
   // A changing query string forces the viewer to reload; a new #page alone is often ignored.
+  // Cited sources come with "?hl=..." (the chunk is marked on its page).
   const [path, hash] = source.pdf_url.split("#");
-  frame.src = `${path}?v=${Date.now()}#${hash}`;
+  frame.src = `${path}${path.includes("?") ? "&" : "?"}v=${Date.now()}#${hash}`;
   $("pdf-doc").textContent = source.title;
   $("pdf-meta").textContent = sourceLocation(source) + (source.section_title ? ` ${source.section_title}` : "");
   $("pdf-open").href = source.pdf_url;
@@ -134,7 +138,8 @@ function newTurn(question, quote) {
     block.hidden = false;
   }
   turn.querySelector(".turn-answer").innerHTML =
-    '<span class="thinking" aria-label="Cevap hazırlanıyor"><span></span><span></span><span></span></span>';
+    '<span class="stage"><span class="thinking" aria-hidden="true"><span></span><span></span><span></span></span>' +
+    '<span class="stage-text">Cevap hazırlanıyor…</span></span>';
   messages.appendChild(turn);
   turn.scrollIntoView({ block: "end" });
   return turn;
@@ -220,7 +225,34 @@ function renderResult(turn, data) {
   parts.push(`arama ${t.retrieval.toFixed(2)}`);
   if (t.generation !== undefined) parts.push(`üretim ${t.generation.toFixed(2)}`);
   if (data.truncated) parts.push("cevap kesildi");
+  if (data.model) parts.push(data.model);
   turn.querySelector(".turn-meta").textContent = parts.join(" · ");
+
+  const copy = turn.querySelector(".turn-copy");
+  if (copy) {
+    copy.hidden = false;
+    copy.onclick = () => copyText(copy, answerAsText(data));
+  }
+}
+
+function answerAsText(data) {
+  const lines = [data.answer.trim()];
+  if (data.sources.length) {
+    lines.push("", "Kaynaklar:");
+    for (const s of data.sources) lines.push(`[${s.number}] ${s.title}, ${sourceLocation(s)}`);
+  }
+  return lines.join("\n");
+}
+
+async function copyText(button, text) {
+  const label = button.textContent;
+  try {
+    await navigator.clipboard.writeText(text);
+    button.textContent = "kopyalandı";
+  } catch {
+    button.textContent = "kopyalanamadı";
+  }
+  setTimeout(() => { button.textContent = label; }, 1500);
 }
 
 function renderError(turn, message) {
@@ -229,39 +261,125 @@ function renderError(turn, message) {
   answer.textContent = message;
 }
 
+// Stage labels of the streamed answer (see RAGPipeline.answer_events).
+const STAGE_LABEL = {
+  rewrite: "Soru yeniden yazılıyor…",
+  retrieval: "Belgelerde aranıyor…",
+  generation: "Cevap yazılıyor…",
+};
+
+function setBusy(on) {
+  busy = on;
+  sendButton.classList.toggle("stop", on);
+  sendButton.title = on ? "Durdur (Esc)" : "Gönder (Enter)";
+  sendButton.setAttribute("aria-label", on ? "Durdur" : "Gönder");
+}
+
+function nearBottom() {
+  return messages.scrollHeight - messages.scrollTop - messages.clientHeight < 160;
+}
+
+// Shows the text written so far: citation numbers are neutral until the sources arrive.
+function renderPartial(turn, text, stopped = false) {
+  const answer = turn.querySelector(".turn-answer");
+  const follow = nearBottom();
+  answer.innerHTML = renderAnswer(text, null);
+  let last = answer.lastElementChild;
+  if (last && last.tagName === "UL") last = last.lastElementChild;
+  const tail = document.createElement("span");
+  tail.className = stopped ? "stopped-note" : "stream-cursor";
+  if (stopped) tail.textContent = text ? " — durduruldu" : "Durduruldu.";
+  (last || answer).appendChild(tail);
+  if (follow) messages.scrollTop = messages.scrollHeight;
+}
+
+// Reads the NDJSON event stream of /api/ask/stream and calls onEvent for every line.
+async function readEvents(response, onEvent) {
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split("\n");
+    buffer = lines.pop();
+    for (const line of lines) if (line.trim()) onEvent(JSON.parse(line));
+  }
+  if (buffer.trim()) onEvent(JSON.parse(buffer));
+}
+
 async function ask(question) {
   if (busy) return;
-  busy = true;
-  sendButton.disabled = true;
+  setBusy(true);
+  controller = new AbortController();
   const quote = pendingQuote;
   clearQuote();
   const turn = newTurn(question, quote);
+  let text = "";
+  let finished = false;
+  let redraw = 0;  // pending animation frame of the partial answer
   try {
-    const response = await fetch("/api/ask", {
+    const response = await fetch("/api/ask/stream", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      signal: controller.signal,
       body: JSON.stringify({
         question, quote, history: history.slice(-HISTORY_SENT), document: currentDoc.id,
+        model: selectedModel(),
       }),
     });
-    const data = await response.json().catch(() => ({}));
     if (!response.ok) {
-      // The server sends a complete message (models loading, GPU memory, LLM unreachable, ...).
-      const detail = typeof data.detail === "string" ? data.detail : "İstek geçersiz.";
-      renderError(turn, detail);
-    } else {
-      renderResult(turn, data);
-      history.push(historyEntry(question, quote, data.answer));
-      saveTurn(question, quote, data);
+      // Checked before streaming: models loading, unknown model, invalid request, ...
+      const data = await response.json().catch(() => ({}));
+      renderError(turn, typeof data.detail === "string" ? data.detail : "İstek geçersiz.");
+      finished = true;
+      return;
     }
-  } catch {
-    renderError(turn, "Sunucuya ulaşılamadı. Uygulamanın çalıştığından emin ol.");
+    await readEvents(response, (event) => {
+      if (event.type === "stage") {
+        const label = turn.querySelector(".stage-text");
+        if (label) label.textContent = STAGE_LABEL[event.text] || "Çalışıyor…";
+      } else if (event.type === "rewritten") {
+        const rewrite = turn.querySelector(".turn-rewrite");
+        rewrite.textContent = event.text;
+        rewrite.hidden = false;
+      } else if (event.type === "token") {
+        text += event.text;
+        // At most one redraw per frame: tokens arrive faster than the screen refreshes.
+        if (!redraw) redraw = requestAnimationFrame(() => { redraw = 0; if (!finished) renderPartial(turn, text); });
+      } else if (event.type === "done") {
+        finished = true;
+        const data = event.response;
+        renderResult(turn, data);
+        history.push(historyEntry(question, quote, data.answer));
+        saveTurn(question, quote, data);
+      } else if (event.type === "error") {
+        finished = true;
+        renderError(turn, event.detail || "Cevap üretilemedi.");
+      }
+    });
+    if (!finished) renderError(turn, "Bağlantı yarıda kesildi; soruyu yeniden gönder.");
+  } catch (error) {
+    if (error.name === "AbortError") {
+      // A stopped answer is not saved and not sent as history: it is incomplete.
+      finished = true;
+      turn.classList.add("stopped");
+      renderPartial(turn, text, true);
+    } else if (!finished) {
+      renderError(turn, "Sunucuya ulaşılamadı. Uygulamanın çalıştığından emin ol.");
+    }
   } finally {
-    busy = false;
-    sendButton.disabled = false;
-    turn.scrollIntoView({ block: "end" });
+    finished = true;
+    controller = null;
+    setBusy(false);
+    if (nearBottom()) turn.scrollIntoView({ block: "end" });
     input.focus();
   }
+}
+
+function stopAnswer() {
+  if (controller) controller.abort();
 }
 
 // --- quoting: select text in an answer, click "Alıntıla", ask about it ----------------------
@@ -325,6 +443,11 @@ $("quote-remove").addEventListener("click", () => {
 messages.addEventListener("scroll", hideQuoteButton);
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
+    if (busy && !document.querySelector("dialog[open]")) {
+      event.preventDefault();
+      stopAnswer();
+      return;
+    }
     hideQuoteButton();
     if (document.activeElement === input && pendingQuote) clearQuote();
   }
@@ -349,6 +472,13 @@ form.addEventListener("submit", (event) => {
   ask(question);
 });
 
+// While an answer streams the send button stops it (and does not submit the form).
+sendButton.addEventListener("click", (event) => {
+  if (!busy) return;
+  event.preventDefault();
+  stopAnswer();
+});
+
 input.addEventListener("input", autoGrow);
 input.addEventListener("keydown", (event) => {
   // Enter sends, Shift+Enter adds a new line.
@@ -361,6 +491,8 @@ input.addEventListener("keydown", (event) => {
 $("new-chat").addEventListener("click", () => {
   if (!busy) startNewConversation();
 });
+
+$("export-chat").addEventListener("click", exportConversation);
 
 // Delegated: the example buttons are re-created with the empty state of every new chat.
 messages.addEventListener("click", (event) => {
@@ -424,6 +556,42 @@ function saveTurn(question, quote, data) {
   conversations = [current, ...conversations.filter((c) => c.id !== current.id)].slice(0, MAX_CONVERSATIONS);
   persistConversations();
   renderConversationList();
+}
+
+// The open conversation as a Markdown file (questions, answers, sources, model and time).
+function conversationMarkdown(conversation) {
+  const out = [`# ${conversation.document?.title || MAIN_DOC.title}`, ""];
+  out.push(`_${new Date(conversation.updated || Date.now()).toLocaleString("tr-TR")}_`, "");
+  conversation.turns.forEach((t, i) => {
+    out.push(`## ${i + 1}. ${t.question}`, "");
+    if (t.quote) out.push(`> ${t.quote}`, "");
+    if (t.data.rewritten_question) out.push(`_Şöyle anlaşıldı: ${t.data.rewritten_question}_`, "");
+    out.push(t.data.answer.trim(), "");
+    if (t.data.sources?.length) {
+      out.push("**Kaynaklar**", "");
+      for (const s of t.data.sources) out.push(`- [${s.number}] ${s.title}, ${sourceLocation(s)}`);
+      out.push("");
+    }
+    const meta = [`${t.data.timings.total.toFixed(1)} sn`];
+    if (t.data.model) meta.push(t.data.model);
+    out.push(`_${meta.join(" · ")}_`, "");
+  });
+  return out.join("\n");
+}
+
+function exportConversation() {
+  if (!current || !current.turns.length) {
+    window.alert("Dışa aktarılacak bir cevap yok: önce bir soru sor.");
+    return;
+  }
+  const blob = new Blob([conversationMarkdown(current)], { type: "text/markdown;charset=utf-8" });
+  const link = document.createElement("a");
+  const day = new Date().toISOString().slice(0, 10);
+  const slug = current.title.toLocaleLowerCase("tr-TR").replace(/[^a-z0-9çğıöşü]+/g, "-").slice(0, 40);
+  link.href = URL.createObjectURL(blob);
+  link.download = `sohbet-${day}-${slug.replace(/^-|-$/g, "") || "kayit"}.md`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
 function formatDate(ms) {
@@ -743,6 +911,70 @@ try {
   }
 } catch { /* ignore a broken value */ }
 loadDocuments();
+
+// --- model picker: which installed Ollama model writes the answers (/api/models) -----------
+
+// Only the answer-writing model changes; retrieval, reranking and the question rewrite stay the
+// same. The default is the evaluated model (D-037); others are marked experimental.
+const MODEL_KEY = "llmModel";
+const LARGE_MODEL_GB = 6;  // above this an answer is noticeably slower on an 8 GB GPU
+const modelPicker = $("model-picker");
+const modelSelect = $("model-select");
+let defaultModel = null;
+
+function selectedModel() {
+  return modelPicker.hidden ? null : modelSelect.value || null;
+}
+
+function modelLabel(m) {
+  const size = m.parameters || (m.size_gb ? `${m.size_gb} GB` : "");
+  const tag = m.default ? "varsayılan" : "deneysel";
+  const slow = !m.default && m.size_gb >= LARGE_MODEL_GB ? " · yavaş" : "";
+  return `${m.name}${size ? ` (${size})` : ""} · ${tag}${slow}`;
+}
+
+function modelHint(m) {
+  if (m.default) return "Değerlendirmede en iyi sonucu veren model (D-037).";
+  const parts = [m.note || "Değerlendirme setinde ölçülmedi; deneysel."];
+  if (m.size_gb >= LARGE_MODEL_GB) parts.push(`Büyük model (${m.size_gb} GB): cevaplar yavaşlar.`);
+  return parts.join(" ");
+}
+
+function updateModelPicker() {
+  const option = modelSelect.selectedOptions[0];
+  modelPicker.classList.toggle("experimental", Boolean(option) && option.value !== defaultModel);
+  modelSelect.title = option ? option.dataset.hint : "";
+}
+
+async function loadModels() {
+  let data;
+  try {
+    const response = await fetch("/api/models");
+    if (!response.ok) return;
+    data = await response.json();
+  } catch {
+    return;
+  }
+  defaultModel = data.default;
+  modelSelect.replaceChildren(...data.models.map((m) => {
+    const option = document.createElement("option");
+    option.value = m.name;
+    option.textContent = modelLabel(m);
+    option.dataset.hint = modelHint(m);
+    return option;
+  }));
+  const stored = storageGet(MODEL_KEY);
+  modelSelect.value = data.models.some((m) => m.name === stored) ? stored : data.default;
+  modelPicker.hidden = !data.selectable || data.models.length < 2;
+  updateModelPicker();
+}
+
+modelSelect.addEventListener("change", () => {
+  storageSet(MODEL_KEY, modelSelect.value);
+  updateModelPicker();
+  input.focus();
+});
+loadModels();
 
 // --- health indicator ----------------------------------------------------------------------
 

@@ -236,8 +236,10 @@ python scripts/search.py "Sınav ücretini hangi bankalara yatırabilirim?" -k 5
 #    (Ollama must be running: start the Ollama app or `ollama serve` first)
 python scripts/ask.py "ALES eşit ağırlık puanında sözel testin ağırlığı kaç?"
 # 7. Start the API + web UI, then open http://127.0.0.1:8000 (API explorer: /docs)
-#    The UI remembers the conversation (follow-up questions), lets you quote part of an
-#    answer and opens cited PDF pages in a side panel.
+#    The UI streams the answer (stop with the button or Esc), remembers the conversation
+#    (follow-up questions), lets you quote part of an answer and opens cited PDF pages in a
+#    side panel with the cited passage marked in yellow. Answers can be copied with their
+#    sources; the download button saves the conversation as Markdown.
 #    The statistics view (left rail, or http://127.0.0.1:8000/#stats) shows every result in
 #    results/ as charts and tables, read from the files on each load: summary, project
 #    progression, retrieval and answer runs, experiment matrices, abstention threshold,
@@ -252,6 +254,11 @@ Each answer shows a **source-support** badge (high / medium / low) from the rera
 best source. It says how well the sources match the question, not whether the answer is right:
 on the 148 ÖSYM questions, answers with high support were correct 66% of the time and wrong 7%;
 with medium support 37% and 32%; the 6 low-support answers were all partial or wrong (D-036).
+
+**Answer model:** the menu at the top right lists the models installed in Ollama; `ollama pull
+<model>` is enough to add one (restart not needed, reload the page). Only the model that writes
+the answer changes; the evaluated default (`qwen3.5:4b`) is labelled "varsayılan", others
+"deneysel", with their D-037 results as a tooltip. The model is shown under every answer.
 
 **Your own PDF:** click the assistant name at the top of the chat ("ÖSYM Kılavuz Asistanı ▾"),
 then drop a PDF into the dialog (or click to choose one). The server extracts, chunks and indexes

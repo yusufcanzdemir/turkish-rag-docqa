@@ -106,6 +106,15 @@ settings share files; a changed setting never reuses stale ones (D-022).
   uses). `GET /api/documents` lists them with their stage; `POST /api/ask` takes
   `document: <id>`; `DELETE /api/documents/<id>` drops the collection and the folder;
   `GET /documents/<id>/pdf` serves the file for the PDF panel.
+- Streaming and model choice (D-038): `POST /api/ask/stream` takes the same body as `/api/ask`
+  and returns NDJSON lines `{"type": "stage" | "rewritten" | "token" | "done" | "error", ...}`;
+  `done` carries the full `AskResponse`, `error` a status and the same Turkish message. The
+  request is validated before streaming (422/503 as JSON). Both endpoints take
+  `model: <ollama model>`; `GET /api/models` lists the installed chat models. The chosen model
+  only writes the answer (rewrite and retrieval unchanged); clients are cached per model.
+- Marked sources: cited sources get `pdf_url` with `?hl=<key>`; `GET /pdf/{file}?hl=` and
+  `GET /documents/<id>/pdf?hl=` return the PDF with the chunk highlighted on its page
+  (`highlight.py`, PyMuPDF); unknown keys or errors serve the plain PDF.
 - Statistics view of the web UI (left rail, `#stats`): `GET /api/stats` returns every finished run
   under `results/` (including matrix runs), the matrix tables, the abstention-signal reports, the
   labelled runs of `results/final/report_spec.yaml`, the question set and the drafts, read from
