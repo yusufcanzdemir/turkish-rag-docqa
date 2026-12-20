@@ -1119,3 +1119,26 @@ to add a model; no config or code change.
 
 **Not done:** downloading models from the UI (a long, large download better done with
 `ollama pull`), streaming in the evaluation scripts (latency is measured for whole answers).
+
+## D-039: A follow-up rewrite may not replace the subject the question names
+
+**Date:** 2026-12-20
+
+**Decision:** `choose_query` (`generation/answer.py`) checks the LLM's rewrite of a follow-up
+against the names the question gives itself: acronyms (YKS, KTÜ), words with an apostrophe
+suffix (Hacettepe'de) and capitalised words after the first (a capitalised first word only when
+another capitalised word follows, never "Peki"/"Ya"). Names are compared by their first five
+letters, so Turkish suffixes do not matter. The question is used as written if the rewrite
+drops one of these names, or if the question moves to a subject the conversation has not
+mentioned and the rewrite brings back an acronym of the earlier subject. Otherwise the rewrite is
+used as before; an unusable rewrite still falls back to D-035.
+
+**Why:** the 4B rewriter sometimes ignores the prompt's "new topic: keep the question" rule.
+On 21 rewrite cases (experiments.md, Phase 17) 4 of 12 topic switches retrieved from the earlier
+exam's guide; with the guard all 12 keep their subject and the 9 follow-up/same-subject cases are
+untouched. A question that names its subject is standalone, so using it as written cannot lose
+context. Rules from Turkish orthography need no extra model call and no extra latency.
+
+**Limits:** carried-over program names are not rejected (they are right for short follow-ups
+like "Peki Hacettepe'de?"); a single unsuffixed name at the start of a question is not
+recognised.

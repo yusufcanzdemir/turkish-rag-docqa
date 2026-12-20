@@ -946,3 +946,56 @@ unanswerable). qwen: 1 answer not judged (q055, context limit).
   both models behind qwen (42 and 52 vs 59).
 - **Latency:** gemma3:4b is the fastest generator tried (3.4 s), aya-expanse:8b the slowest
   Ollama model (8.3 s; 8B parameters).
+
+## Phase 17: Subject guard for follow-up rewrites (2026-12-20)
+
+During the browser test of Phase 16, "YKS başvuru ücreti ne kadar?" asked after an ALES question
+was rewritten by qwen3.5:4b into the earlier ALES question; the answer came from the ALES guide.
+The rewrite prompt already says that a question on a new topic must stay unchanged (rule 3 and
+example 2); the 4B model does not always follow it.
+
+### Setup
+
+`data/eval/rewrite_cases.yaml`, 21 cases: the 7 recorded ÖSYM multi-turn questions
+(`follow_up`), 12 topic switches that name a new exam or university (`switch`), 2 questions that
+name the conversation's subject again (`same_subject`). `scripts/eval_rewrites.py` answers the
+history question with the full pipeline (as in the UI), rewrites the last question once
+(`final_struct_rerank`, temperature 0, seed 42) and scores the same rewrite twice: *before* =
+usable-question check only (D-035), *after* = `choose_query` with the subject guard (D-039).
+A query is correct if it contains the case's subject names. The top retrieved file of both
+queries is recorded.
+
+### Results
+
+Run `results/20261220-162237_final_struct_rerank_rewrites`:
+
+| kind | n | correct subject before | after | guard used |
+|---|---|---|---|---|
+| follow_up | 7 | 7 | 7 | 0 |
+| switch | 12 | 9 | **12** | 4 |
+| same_subject | 2 | 2 | 2 | 0 |
+
+The four guarded cases:
+
+| case | question (after) | rewrite (before) | top guide before → after |
+|---|---|---|---|
+| s01 | YKS başvuru ücreti ne kadar? | ALES eşit ağırlık puanında sözel testin ağırlığı nedir? | ALES → YKS |
+| s04 | YKS'de sınava giriş belgesi nereden alınır? | ALES ve YKS sınavlarına giriş belgesi nasıl alınır? | ALES → YKS |
+| s05 | YDS'de geç başvuru ücreti ne kadar? | YKS'de geç başvuru ücreti ne kadar? | YKS → YDS |
+| s10 | YDS hangi dillerde yapılıyor? | ALES'te sayısal testin ağırlığı ne kadar? | ALES → YDS |
+
+### Observations
+
+- A quarter of the topic switches (3/12) lost their subject to the earlier conversation, and one
+  more (s04) got the earlier exam added next to the new one; in all four, retrieval went to the
+  wrong exam's guide. With the guard all four retrieve the right guide.
+- The guard never fired on a real follow-up or a same-subject question, so the 148-question
+  results are unchanged: none of their 7 follow-ups names a subject of its own.
+- A first idea, "the rewrite must keep most words of the question", was dropped before any run:
+  the recorded good rewrites paraphrase freely ("kaç kişi alıyor" → "kabul edilen öğrenci
+  sayısı"), so names are the only part that must survive.
+- Not caught: s08 "ODTÜ'de hazırlık sınıfı zorunlu mu?" after a dentistry question became
+  "ODTÜ Diş Hekimliği programında …?" (a program name carried over; the same carry-over is right
+  for a short follow-up like "Peki Hacettepe'de?"), and a name that is a single unsuffixed first
+  word ("Hacettepe tıp kaç kişi alıyor?") is not recognised. 21 hand-written cases are a small
+  set; the result shows the failure and the fix, not a rate.

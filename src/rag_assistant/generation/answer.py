@@ -1,5 +1,6 @@
 """Question answering: retrieve, abstain if needed, generate and resolve citations."""
 
+import logging
 import re
 import time
 from collections.abc import Iterator
@@ -18,6 +19,8 @@ from rag_assistant.generation.prompts import (
 from rag_assistant.retrieval.base import Retriever
 from rag_assistant.utils.text import turkish_lower
 from rag_assistant.vectorstore.base import SearchResult, abstention_score
+
+logger = logging.getLogger(__name__)
 
 # Paraphrased abstentions: the first sentence refers to the documents and negates presence.
 _SENTENCE_END = re.compile(r"(?<=[.!?])\s")
@@ -175,6 +178,97 @@ def fallback_query(question: str, history: list[Turn], quote: str | None = None)
     return f"{history[-1].question} {query}" if history else query
 
 
+_WORD = re.compile(r"\w+")
+_APOSTROPHES = "'’"
+_OPENERS = {"peki", "ya", "ve", "ama"}  # follow-up openers, never names
+_NAME_PREFIX = 5  # Turkish suffixes change word endings: "Hacettepe'de" ~ "Hacettepe Üniversitesi"
+
+
+def question_names(question: str) -> list[str]:
+    """Names the question gives itself: the subject a rewrite must not replace.
+
+    In Turkish orthography these are recognisable without a model: acronyms (YKS, KTÜ),
+    proper nouns that take a suffix after an apostrophe ("Hacettepe'de", "ALES'te") and
+    capitalised words after the first one ("... Koç Üniversitesi ..."). The capitalised first
+    word is a name only when a capitalised word follows ("Koç Üniversitesi ..."), unless it is a
+    follow-up opener ("Peki", "Ya").
+    """
+    matches = [m for m in _WORD.finditer(question) if not m.group().isdigit()]
+    names = []
+    for i, match in enumerate(matches):
+        word = match.group()
+        next_char = question[match.end() : match.end() + 1]
+        acronym = len(word) >= 2 and word.isupper()
+        suffixed = bool(next_char) and next_char in _APOSTROPHES
+        if i == 0:
+            following = matches[1].group() if len(matches) > 1 else ""
+            capitalised = (
+                word[0].isupper()
+                and turkish_lower(word) not in _OPENERS
+                and following[:1].isupper()
+                and not following.isupper()
+            )
+        else:
+            capitalised = word[0].isupper()
+        if acronym or suffixed or capitalised:
+            names.append(word)
+    return names
+
+
+def _keeps(name: str, words: list[str]) -> bool:
+    """True if a word starts with the first letters of ``name`` (suffixes differ)."""
+    key = turkish_lower(name)[:_NAME_PREFIX]
+    return any(word.startswith(key) for word in words)
+
+
+def _words(text: str) -> list[str]:
+    return [turkish_lower(w) for w in _WORD.findall(text)]
+
+
+def choose_query(
+    question: str, rewrite_text: str, history: list[Turn], quote: str | None = None
+) -> str:
+    """Pick the retrieval query from the LLM's rewrite of a follow-up.
+
+    1. A rewrite that is not a usable question falls back to the user's own words
+       (``fallback_query``, D-035).
+    2. A rewrite that drops a name the question gave itself replaced the subject: after an ALES
+       conversation, "YKS başvuru ücreti ne kadar?" came back as the earlier ALES question.
+    3. If the question moves to a subject the conversation has not mentioned, the rewrite must
+       not bring back an acronym of the earlier subject ("YKS'de giriş belgesi ...?" after ALES
+       became "ALES ve YKS sınavlarına ...?"). Only acronyms: a short follow-up such as
+       "Peki Hacettepe'de?" rightly takes the program name from the conversation.
+
+    In cases 2 and 3 the question names its own subject, so it is used as written (D-039).
+    """
+    fallback = fallback_query(question, history, quote)
+    candidate = clean_rewrite(rewrite_text, fallback)
+    if candidate == fallback:
+        return candidate
+    names = question_names(question)
+    rewrite_words = _words(candidate)
+    missing = [name for name in names if not _keeps(name, rewrite_words)]
+    if missing:
+        logger.info("Rewrite %r dropped %s; using the question as written", candidate, missing)
+        return with_quote(question, quote)
+    earlier = _words(" ".join(f"{t.question} {t.answer}" for t in history))
+    if names and not any(_keeps(name, earlier) for name in names):
+        own = _words(question)
+        carried = [
+            name
+            for name in question_names(candidate)
+            if name.isupper() and not _keeps(name, own) and _keeps(name, earlier)
+        ]
+        if carried:
+            logger.info(
+                "Rewrite %r brought back %s from the conversation; using the question as written",
+                candidate,
+                carried,
+            )
+            return with_quote(question, quote)
+    return candidate
+
+
 class RAGPipeline:
     """Conversational question answering with a two-layer "I don't know".
 
@@ -221,11 +315,12 @@ class RAGPipeline:
         """Turn a follow-up (or a reply to a quote) into a standalone question.
 
         If the rewrite is unusable, the previous question and the quote are combined with the
-        question instead (``fallback_query``), so their context still reaches retrieval.
+        question instead (``fallback_query``), so their context still reaches retrieval; if it
+        drops a name the question gave itself, the question is used as written (``choose_query``).
         """
         recent = history[-self.max_history_turns :] if self.max_history_turns > 0 else []
         response = self.llm.chat(build_rewrite_messages(question, recent, quote))
-        return clean_rewrite(response.text, fallback_query(question, recent, quote))
+        return choose_query(question, response.text, recent, quote)
 
     def answer(
         self,

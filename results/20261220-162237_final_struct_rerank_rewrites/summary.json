@@ -1,0 +1,22 @@
+{
+  "cases": 21,
+  "follow_up": {
+    "n": 7,
+    "before_ok": 7,
+    "after_ok": 7,
+    "guard_used": 0
+  },
+  "same_subject": {
+    "n": 2,
+    "before_ok": 2,
+    "after_ok": 2,
+    "guard_used": 0
+  },
+  "switch": {
+    "n": 12,
+    "before_ok": 9,
+    "after_ok": 12,
+    "guard_used": 4
+  },
+  "guard_used_total": 4
+}

@@ -323,6 +323,8 @@ python scripts/analyze_gate.py --run results/<ts>_final_struct_rerank_nogate_ans
 python scripts/replay_answers.py --config configs/bilge9b_fewshot_v2.yaml --source-run results/<ts>_final_struct_rerank_nogate_answers
 # Final report: tables and charts from labelled runs of all phases
 python scripts/final_report.py --spec results/final/report_spec.yaml
+# Follow-up rewriting with and without the subject guard (D-039)
+python scripts/eval_rewrites.py
 # Extending the question set: seeded page sample, LLM drafts, human review, merge (D-026)
 python scripts/sample_pages.py --out data/eval/drafts/page_sample.yaml
 python scripts/accept_drafts.py --drafts data/eval/drafts/batch1.yaml --check-only
@@ -358,9 +360,12 @@ Known limitations of the final system:
   miscalculates (ages, dates), even when the right page is in the context.
 - **Multi-hop questions**: programme conditions are numbers ("Bk. 320") explained ~400 pages
   later; the explanation is usually not retrieved (2 of 9 correct).
-- **Follow-up rewriting** can replace an entity of the new question with one from the
-  conversation (KPSS → YKS seen in the UI). When the rewrite is rejected (not a question), the
-  previous question is searched together with the follow-up (D-035).
+- **Follow-up rewriting** could replace the subject of a new question with the earlier one
+  (YKS → ALES). A rewrite that drops a name the question gives itself (YKS, KTÜ, Hacettepe'de)
+  or brings back the earlier exam is now replaced by the question as written (D-039: 4 of 12
+  topic switches fixed, no follow-up changed). Carried-over program names are not caught. When
+  the rewrite is not a question, the previous question is searched together with the
+  follow-up (D-035).
 - **Fee tables** of foundation universities have no grid lines and are extracted as fragmented text.
 - **Evaluation**: 148 questions from one institution, 83 of them LLM-drafted and human-checked;
   no human labels for the extended-set answers; the LLM judge agrees only moderately with humans.
