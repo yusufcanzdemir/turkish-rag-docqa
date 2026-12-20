@@ -1082,3 +1082,40 @@ registry (Gemma Terms of Use; CC BY-NC 4.0). Both are open weights, not OSI open
 **Consequence:** with three instruction-tuned generators and one base model compared on the same
 contexts, the generator choice (D-029) is no longer a single-model assumption. A larger model
 than 8B cannot be tested on this GPU without offloading to the CPU.
+
+## D-038: Streamed answers, marked sources and an answer-model picker in the web UI
+
+**Date:** 2026-12-20
+
+**Decision:** the web UI streams answers (`POST /api/ask/stream`, NDJSON events), can stop an
+answer (stop button or Esc, which also stops the Ollama generation), opens cited sources with the
+chunk marked in yellow on its PDF page, and lets the user choose which installed Ollama model
+writes the answer. Answers can be copied with their source list and a conversation can be
+downloaded as Markdown.
+
+**Why:** a 4B model needs 5–10 s per answer; showing the stage ("Belgelerde aranıyor…") and the
+text as it is written makes the wait understandable, and a long answer can be stopped. Opening
+the cited page was not enough on dense pages (tables, two columns): the mark shows which lines
+the answer is based on, so a citation can be checked in seconds. The model picker turns the
+generator comparison of D-037 into something a user can see, and `ollama pull <model>` is enough
+to add a model; no config or code change.
+
+**How:**
+- `OllamaClient.chat_stream` reads Ollama's streamed `/api/chat`; `RAGPipeline.answer_events`
+  yields `stage`, `rewritten`, `token` and `done` events. `answer()` is the same code without
+  streaming and calls `llm.chat` exactly as before, so evaluation runs are unchanged. The API runs
+  the pipeline in a worker thread; when the browser disconnects, the generator is closed between
+  events, which closes the HTTP stream to Ollama.
+- Marking (`src/rag_assistant/highlight.py`): the chunk text is split into lines, table cells and
+  sentences (headings and the title are skipped) and searched on the page with PyMuPDF. Pieces of
+  15+ characters are marked wherever found; shorter ones (numbers like "0,50") only next to them,
+  so a number repeated elsewhere on the page is not marked. One highlight annotation per PDF;
+  0.05–0.16 s on real pages. Only cited sources get a mark (`?hl=<key>`, the key points to a
+  server-side registry, so the URL cannot inject text); if anything fails the plain PDF is served.
+- Model picker: `GET /api/models` lists installed Ollama chat models (embedding models filtered),
+  default first, with notes from `ui.model_notes`. Only the answer-writing model changes; the
+  question rewrite and retrieval stay on the evaluated setup. Other models are labelled
+  "deneysel"; models over 6 GB are marked slow. The model name is shown under every answer.
+
+**Not done:** downloading models from the UI (a long, large download better done with
+`ollama pull`), streaming in the evaluation scripts (latency is measured for whole answers).
