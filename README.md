@@ -238,13 +238,17 @@ python scripts/ask.py "ALES eşit ağırlık puanında sözel testin ağırlığ
 # 7. Start the API + web UI, then open http://127.0.0.1:8000 (API explorer: /docs)
 #    The UI streams the answer (stop with the button or Esc), remembers the conversation
 #    (follow-up questions), lets you quote part of an answer and opens cited PDF pages in a
-#    side panel with the cited passage marked in yellow. Answers can be copied with their
+#    side panel, scrolled to the cited passage marked in yellow (scrolling works in Chrome's
+#    PDF viewer; other viewers open the page). Answers can be copied with their
 #    sources; the download button saves the conversation as Markdown.
 #    The statistics view (left rail, or http://127.0.0.1:8000/#stats) shows every result in
 #    results/ as charts and tables, read from the files on each load: summary, project
 #    progression, retrieval and answer runs, experiment matrices, abstention threshold,
 #    per-question comparison of up to 4 runs (shareable as #stats&compare=...), question set.
 uvicorn app.api:app
+# 8. Check the running server against the examples of the user guide (in another terminal):
+#    a cited answer from ALES page 26 and a refusal for an off-topic question
+python scripts/smoke_test.py
 ```
 
 Conversations are saved in the browser (localStorage, one list per config) and can be reopened
@@ -363,7 +367,9 @@ Known limitations of the final system:
 - **Follow-up rewriting** could replace the subject of a new question with the earlier one
   (YKS → ALES). A rewrite that drops a name the question gives itself (YKS, KTÜ, Hacettepe'de)
   or brings back the earlier exam is now replaced by the question as written (D-039: 4 of 12
-  topic switches fixed, no follow-up changed). Carried-over program names are not caught. When
+  topic switches fixed, no follow-up changed). A follow-up that is only a new name ("Peki
+ALES'te?") then asks the earlier question about that name (D-040: 5 of 5 cases).
+Carried-over program names are not caught. When
   the rewrite is not a question, the previous question is searched together with the
   follow-up (D-035).
 - **Fee tables** of foundation universities have no grid lines and are extracted as fragmented text.

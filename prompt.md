@@ -45,7 +45,7 @@ Run `uname -sm` (macOS/Linux) or check the Windows version. Use the matching com
 ## Step 1: Get the code
 
 ```bash
-git clone https://github.com/yusufcanzdemir/turkish-rag-docqa.git
+git clone --branch v1.0.0 https://github.com/yusufcanzdemir/turkish-rag-docqa.git
 cd turkish-rag-docqa
 ```
 
@@ -164,11 +164,18 @@ top right shows "model yükleniyor" and turns green with the model name (`qwen3.
 is ready. Clicking the status shows the same checks
 as doctor.py.
 
-**Expected (smoke test):** click the example question
-"ALES eşit ağırlık puanında sözel testin ağırlığı kaç?". The answer says **0,50** and cites
-the ALES guide, **page 26**; clicking the citation opens the PDF at that page. A question
-outside the documents (e.g. "Türkiye'nin başkenti neresi?") is answered with
-"Bu bilgi dokümanlarda yer almıyor."
+**Expected (smoke test, the example of the user guide `Kullanim_Kilavuzu_*.pdf`, sections 4
+and 8):** ask "ALES sonuçlarını nereden öğrenebilirim?". The answer names
+`https://sonuc.osym.gov.tr` and cites the ALES guide, **page 26** (§3.10) and page 27, with source
+support "yüksek"; clicking citation 1 opens page 26 with the passage marked in yellow. In a new
+chat, "Futbolda ofsayt kuralı nedir?" is answered with "Bu bilgi dokümanlarda yer almıyor." in
+under a second (no LLM call).
+
+The same check without a browser, in a second terminal while the server runs:
+
+```bash
+python scripts/smoke_test.py      # five "[ OK ]" lines, then "Kılavuzdaki örnekler doğrulandı."
+```
 
 Other things to show the user: follow-up questions ("Peki sayısal puanda?"), selecting part
 of an answer to ask about it, saved conversations (☰ at the top left), and the statistics view

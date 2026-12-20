@@ -1142,3 +1142,33 @@ context. Rules from Turkish orthography need no extra model call and no extra la
 **Limits:** carried-over program names are not rejected (they are right for short follow-ups
 like "Peki Hacettepe'de?"); a single unsuffixed name at the start of a question is not
 recognised.
+
+## D-040: Final delivery details: elliptical follow-ups, PDF scrolling, smoke test
+
+**Date:** 2026-12-20
+
+**Decision:**
+- **Elliptical follow-ups.** When the D-039 guard rejects a rewrite and the question is only one
+  name plus filler words ("Peki ALES'te?", "Ya KPSS?"), `swap_subject` asks the last earlier
+  non-elliptical question with its one missing name replaced ("YKS başvuru ücreti ne kadar?" →
+  "ALES başvuru ücreti ne kadar?"). Otherwise, and always with a quote, the question is used as
+  written.
+- **Cited PDF pages open at the mark.** The source link is
+  `…pdf#page=N&navpanes=0&view=FitH,<top>`, where `<top>` is 40 pt above the first highlighted
+  rectangle (`highlight_top`). `navpanes=0` hides the thumbnail column so the page is wider.
+- **Top bar in a narrow chat column.** The chat column is a CSS size container; below 900 px the
+  status text is hidden and the model list is narrower, so the buttons never slide under the
+  PDF panel.
+- **`scripts/smoke_test.py`** checks a running server against the user guide's examples (cited
+  answer from ALES page 26 with `sonuc.osym.gov.tr`; refusal for an off-topic question), with the
+  standard library only, so the delivery instructions can be verified in one command.
+
+**Why:** the bare follow-up lost the topic and the answer drifted (experiments.md, "Elliptical
+follow-ups": 3/5 → 5/5, no change in the other 21 cases). The highlight was below the fold at
+100 % zoom, so users did not see it. The overlap and the smoke test came up while preparing the
+user guide and the clean-install test of `prompt.md`.
+
+**Limits:** the scroll position follows the PDF open parameters of Chrome's viewer (FitH top is
+measured from the top of the page there); other viewers open the right page without scrolling.
+`swap_subject` replaces one name only; questions comparing two subjects are used as written.
+
