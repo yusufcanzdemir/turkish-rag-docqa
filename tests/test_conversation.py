@@ -3,7 +3,13 @@
 import pytest
 
 from rag_assistant.chunking.base import Chunk
-from rag_assistant.generation.answer import RAGPipeline, choose_query, clean_rewrite, question_names
+from rag_assistant.generation.answer import (
+    RAGPipeline,
+    choose_query,
+    clean_rewrite,
+    question_names,
+    swap_subject,
+)
 from rag_assistant.generation.ollama_client import LLMResponse
 from rag_assistant.generation.prompts import Turn, build_rewrite_messages
 from rag_assistant.vectorstore.base import SearchResult
@@ -234,3 +240,39 @@ def test_same_subject_may_repeat_the_conversation_acronym() -> None:
     history = [Turn("YKS'de sınav ücreti ne kadar?", "... [1].")]
     rewrite = "YKS'de geç başvuru ücreti ne kadar?"
     assert choose_query("YKS'de geç başvuru ücreti ne kadar?", rewrite, history) == rewrite
+
+
+def test_elliptical_follow_up_asks_the_earlier_question_about_the_new_subject() -> None:
+    history = [Turn("YKS başvuru ücreti ne kadar?", "... [1].")]
+    bad_rewrite = "2026 YKS sınavında ALES'e girecek adayların başvuru ücreti ne kadar?"
+    query = choose_query("Peki ALES'te?", bad_rewrite, history)
+    assert query == "ALES başvuru ücreti ne kadar?"
+
+
+def test_subject_swap_drops_the_old_name_suffix() -> None:
+    history = [Turn("ALES'te sözel testin ağırlığı kaç?", "... [1].")]
+    assert swap_subject("Peki YKS'de durum ne?", history) == "YKS sözel testin ağırlığı kaç?"
+
+
+def test_subject_swap_skips_earlier_elliptical_questions() -> None:
+    history = [
+        Turn("YKS başvuru ücreti ne kadar?", "... [1]."),
+        Turn("Peki ALES'te?", "... [1]."),
+    ]
+    assert swap_subject("Ya YDS?", history) == "YDS başvuru ücreti ne kadar?"
+
+
+@pytest.mark.parametrize(
+    "question",
+    ["ALES ne zaman yapılır?", "Peki ALES'te ücret iadesi var mı?", "Peki bu ne demek?"],
+)
+def test_subject_swap_leaves_full_questions_alone(question: str) -> None:
+    history = [Turn("YKS başvuru ücreti ne kadar?", "... [1].")]
+    assert swap_subject(question, history) is None
+
+
+def test_quoted_follow_up_is_not_swapped() -> None:
+    history = [Turn("YKS başvuru ücreti ne kadar?", "... [1].")]
+    bad_rewrite = "2026 YKS sınavında ALES'e girecek adayların başvuru ücreti ne kadar?"
+    query = choose_query("Peki ALES'te?", bad_rewrite, history, quote="ALES ücreti")
+    assert query.startswith("Peki ALES'te?")

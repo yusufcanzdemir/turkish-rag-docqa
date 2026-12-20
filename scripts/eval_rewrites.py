@@ -4,8 +4,8 @@ For every case of ``--cases`` the history questions are answered by the pipeline
 UI), then the last question is rewritten once by the LLM. The same rewrite is scored twice:
 ``before`` = usable-question check only (D-035), ``after`` = ``choose_query`` with the guard
 that rejects rewrites dropping a name the question gave itself. A query is correct if it
-contains every name in the case's ``subject``. The top retrieved file of both queries is
-recorded too. Output: results/<timestamp>_<config>_rewrites/.
+contains every name in the case's ``subject`` and none of its ``absent``. The top retrieved
+file of both queries is recorded too. Output: results/<timestamp>_<config>_rewrites/.
 
 Usage:
     python scripts/eval_rewrites.py [--config configs/final_struct_rerank.yaml]
@@ -30,10 +30,17 @@ from rag_assistant.utils.text import turkish_lower
 logger = logging.getLogger("eval_rewrites")
 
 
-def has_subject(query: str, subject: list[str]) -> bool:
-    """True if every name of ``subject`` starts a word of ``query`` (first 5 letters)."""
+def has_subject(query: str, subject: list[str], absent: list[str] | None = None) -> bool:
+    """True if every name of ``subject`` starts a word of ``query``, and none of ``absent``.
+
+    Names match by their first 5 letters, as in ``choose_query``.
+    """
     words = [turkish_lower(w) for w in re.findall(r"\w+", query)]
-    return all(any(w.startswith(turkish_lower(s)[:5]) for w in words) for s in subject)
+
+    def found(name: str) -> bool:
+        return any(w.startswith(turkish_lower(name)[:5]) for w in words)
+
+    return all(map(found, subject)) and not any(map(found, absent or []))
 
 
 def main() -> int:
@@ -72,8 +79,8 @@ def main() -> int:
             "raw_rewrite": raw.strip(),
             "before": before,
             "after": after,
-            "before_ok": has_subject(before, case["subject"]),
-            "after_ok": has_subject(after, case["subject"]),
+            "before_ok": has_subject(before, case["subject"], case.get("absent")),
+            "after_ok": has_subject(after, case["subject"], case.get("absent")),
             "guard_used": before != after,
             "before_top_file": top_file(before),
             "after_top_file": top_file(after),

@@ -999,3 +999,29 @@ The four guarded cases:
   for a short follow-up like "Peki Hacettepe'de?"), and a name that is a single unsuffixed first
   word ("Hacettepe tıp kaç kişi alıyor?") is not recognised. 21 hand-written cases are a small
   set; the result shows the failure and the fix, not a rate.
+
+### Elliptical follow-ups (D-040)
+
+While writing the user guide, "Peki ALES'te?" after "YKS başvuru ücreti ne kadar?" was rewritten
+to "2026 YKS sınavında ALES'e girecek adayların başvuru ücreti ne kadar?". The guard rejected it
+correctly (it brings back YKS), but the fallback was the bare "Peki ALES'te?", which has no topic.
+`swap_subject` now handles a question that is only one name plus filler words ("Peki", "Ya",
+"durum ne"): it takes the last earlier question that is not itself elliptical and replaces its
+one name that the new question does not keep ("ALES başvuru ücreti ne kadar?"). It runs only
+where the guard has already rejected the rewrite, and never with a quote.
+
+5 `elliptical` cases were added; a case may now list `absent` names (the earlier subject) that
+the query must not contain. Run `results/20261220-182309_final_struct_rerank_rewrites`:
+
+| kind | n | correct before | after | guard used |
+|---|---|---|---|---|
+| follow_up | 7 | 7 | 7 | 0 |
+| switch | 12 | 7 | **12** | 5 |
+| same_subject | 2 | 2 | 2 | 0 |
+| elliptical | 5 | 3 | **5** | 2 |
+
+The swapped cases: e01 → "ALES başvuru ücreti ne kadar?", e03 (after "YDS/2 ne zaman
+yapılacak?", "Ya ALES?") → "ALES ne zaman yapılacak?". In e02, e04 and e05 the model's own
+rewrite was correct and was kept. The *before* column of the switches changed from 9 to 7
+between the two runs: the history answers are generated again in each run and the raw rewrite
+depends on them; the guarded result is 12/12 in both.
