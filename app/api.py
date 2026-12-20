@@ -39,7 +39,7 @@ from rag_assistant.documents import MAX_PAGES, MAX_UPLOAD_BYTES, DocumentStore, 
 from rag_assistant.evaluation.dashboard import collect_dashboard, read_per_question
 from rag_assistant.generation import LLM, Answer, LLMUnavailableError, RAGPipeline, Turn, build_llm
 from rag_assistant.generation.ollama_client import installed_models
-from rag_assistant.highlight import highlight_pdf
+from rag_assistant.highlight import highlight_pdf, highlight_top
 from rag_assistant.ingestion.sources import load_sources
 from rag_assistant.pipeline import (
     DEFAULT_CONFIG,
@@ -389,16 +389,25 @@ class HighlightRegistry:
             return self._items.get(key)
 
 
+# The viewer opens a cited page scrolled to the mark, a little above its first line.
+# Chrome/Edge read the FitH position from the top of the page (other viewers just show the page).
+_MARK_OFFSET = 40.0  # points
+
+
 def _source_out(
     number: int,
     result: SearchResult,
     document: str | None = None,
     highlights: HighlightRegistry | None = None,
+    pdf_file: Callable[[str], Path | None] | None = None,
 ) -> SourceOut:
     chunk = result.chunk
     base = f"/documents/{document}/pdf" if document else f"/pdf/{chunk.source}"
+    view = ""
     if highlights is not None:
-        base += f"?hl={highlights.add(result, document)}"
+        key = highlights.add(result, document)
+        base += f"?hl={key}"
+        view = _mark_view(highlights.get(key), pdf_file)
     return SourceOut(
         number=number,
         title=chunk.title,
@@ -408,12 +417,31 @@ def _source_out(
         section_title=chunk.section_title,
         score=round(result.score, 4),
         text=chunk.text,
-        pdf_url=f"{base}#page={chunk.page}",
+        # navpanes=0: no thumbnail column, the page fills the narrow panel
+        pdf_url=f"{base}#page={chunk.page}&navpanes=0{view}",
     )
 
 
+def _mark_view(mark: "Highlight | None", pdf_file: Callable[[str], Path | None] | None) -> str:
+    """``&view=FitH,<top>`` for a mark found on its page, else ``""`` (never raises)."""
+    if mark is None or pdf_file is None:
+        return ""
+    path = pdf_file(mark.source)
+    if path is None or not path.is_file():
+        return ""
+    try:
+        top = highlight_top(path, mark.page, mark.text, mark.skip)
+    except Exception:  # the link still opens the right page
+        logger.exception("Could not locate the mark on %s p.%d", path.name, mark.page)
+        return ""
+    return "" if top is None else f"&view=FitH,{max(0, round(top - _MARK_OFFSET))}"
+
+
 def to_response(
-    answer: Answer, document: str | None = None, highlights: HighlightRegistry | None = None
+    answer: Answer,
+    document: str | None = None,
+    highlights: HighlightRegistry | None = None,
+    pdf_file: Callable[[str], Path | None] | None = None,
 ) -> AskResponse:
     """Convert a pipeline answer into the API response.
 
@@ -421,6 +449,7 @@ def to_response(
         answer: The pipeline's answer.
         document: Id of the uploaded document the PDF links point to; None = server PDFs.
         highlights: Register the cited chunks so that their PDF links mark them on the page.
+        pdf_file: Path of a source PDF by file name, to open cited pages scrolled to the mark.
     """
     return AskResponse(
         question=answer.question,
@@ -431,7 +460,7 @@ def to_response(
         abstain_reason=answer.abstain_reason,
         truncated=bool(answer.llm and answer.llm.truncated),
         sources=[
-            _source_out(c.number, c.result, document, highlights)
+            _source_out(c.number, c.result, document, highlights, pdf_file)
             for c in sorted(answer.citations, key=lambda c: c.number)
         ],
         retrieved=[_source_out(i, r, document) for i, r in enumerate(answer.retrieved, start=1)],
@@ -719,6 +748,17 @@ def create_app(state_factory: Callable[[], AppState] | None = None) -> FastAPI:
             state.llms[model] = state.build_llm("ollama", **{**state.llm_options, "model": model})
         return state.llms[model]
 
+    def _pdf_locator(state: AppState, document: str | None) -> Callable[[str], Path | None]:
+        """Source PDF path by file name, for the server's PDFs or an uploaded document."""
+        if document:
+            try:
+                store = _uploads(state)
+                path = store.pdf_path(store.get(document))
+            except (HTTPException, KeyError):
+                return lambda _source: None
+            return lambda _source: path
+        return lambda source: state.raw_dir / source if source in state.pdf_files else None
+
     def _pipeline_for(state: AppState, document: str | None) -> RAGPipeline:
         """Main or uploaded-document pipeline; called with ``state.lock`` held."""
         if not document:
@@ -743,7 +783,7 @@ def create_app(state_factory: Callable[[], AppState] | None = None) -> FastAPI:
                 answer = pipeline.answer(question, history, quote, llm=llm)
             except Exception as exc:  # turned into a message the UI can show as is
                 raise _answer_error(exc) from exc
-        return to_response(answer, document, state.highlights)
+        return to_response(answer, document, state.highlights, _pdf_locator(state, document))
 
     @app.post("/api/ask/stream")
     async def ask_stream(body: AskRequest, request: Request) -> StreamingResponse:
@@ -775,7 +815,12 @@ def create_app(state_factory: Callable[[], AppState] | None = None) -> FastAPI:
                             if cancel.is_set():
                                 break
                             if step.kind == "done":
-                                response = to_response(step.answer, document, state.highlights)
+                                response = to_response(
+                                    step.answer,
+                                    document,
+                                    state.highlights,
+                                    _pdf_locator(state, document),
+                                )
                                 events.put({"type": "done", "response": response.model_dump()})
                             else:
                                 events.put({"type": step.kind, "text": step.text})

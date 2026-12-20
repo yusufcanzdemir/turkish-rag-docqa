@@ -5,7 +5,7 @@ from pathlib import Path
 import pymupdf
 import pytest
 
-from rag_assistant.highlight import highlight_pdf, text_pieces
+from rag_assistant.highlight import highlight_pdf, highlight_top, text_pieces
 
 CHUNK = (
     "2026 ALES Kılavuzu\n"
@@ -64,3 +64,10 @@ def test_nothing_found_returns_the_document_unmarked(pdf: Path) -> None:
 def test_page_out_of_range(pdf: Path) -> None:
     with pytest.raises(ValueError):
         highlight_pdf(pdf, 3, "metin")
+
+
+def test_top_of_the_mark_is_measured_from_the_top_of_the_page(pdf: Path) -> None:
+    text = "Sinavdan sonra OSYM tarafindan adaylarin puanlari hesaplanir."
+    top = highlight_top(pdf, 2, text)
+    assert top is not None and 100 < top < 120  # baseline at y=120, 11 pt text
+    assert highlight_top(pdf, 2, "Bu metin sayfada yok, hiç geçmiyor.") is None

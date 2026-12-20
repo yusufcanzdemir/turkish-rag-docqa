@@ -69,6 +69,15 @@ def highlight_rects(page: pymupdf.Page, pieces: list[str]) -> list[pymupdf.Rect]
     return long_rects + short
 
 
+def _page_rects(
+    doc: pymupdf.Document, path: Path, page_number: int, text: str, skip: tuple[str, ...]
+) -> tuple[pymupdf.Page, list[pymupdf.Rect]]:
+    if not 1 <= page_number <= doc.page_count:
+        raise ValueError(f"Page {page_number} is not in {path.name} ({doc.page_count} pages)")
+    page = doc[page_number - 1]
+    return page, highlight_rects(page, text_pieces(text, skip))
+
+
 def highlight_pdf(path: Path, page_number: int, text: str, skip: tuple[str, ...] = ()) -> bytes:
     """The PDF with the chunk's text marked on one page (unchanged if nothing is found).
 
@@ -82,13 +91,22 @@ def highlight_pdf(path: Path, page_number: int, text: str, skip: tuple[str, ...]
         The bytes of the whole document, so the viewer can still scroll to other pages.
     """
     with pymupdf.open(path) as doc:
-        if not 1 <= page_number <= doc.page_count:
-            raise ValueError(f"Page {page_number} is not in {path.name} ({doc.page_count} pages)")
-        page = doc[page_number - 1]
-        rects = highlight_rects(page, text_pieces(text, skip))
+        page, rects = _page_rects(doc, path, page_number, text, skip)
         if rects:
             annotation = page.add_highlight_annot(rects)
             annotation.set_info(title="RAG", content="Cevapta kullanılan kaynak metin")
             annotation.update()
         logger.debug("Highlighted %d areas on %s p.%d", len(rects), path.name, page_number)
         return doc.tobytes()
+
+
+def highlight_top(
+    path: Path, page_number: int, text: str, skip: tuple[str, ...] = ()
+) -> float | None:
+    """Distance in points from the top of the page to the first marked line; None if none.
+
+    Used to open the viewer scrolled to the mark instead of at the top of the page.
+    """
+    with pymupdf.open(path) as doc:
+        _, rects = _page_rects(doc, path, page_number, text, skip)
+    return min(r.y0 for r in rects) if rects else None
