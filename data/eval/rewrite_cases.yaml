@@ -4,7 +4,9 @@
 #   follow_up     needs the history; the recorded multi-turn questions of questions.yaml
 #   switch        names a new subject; the query must keep `subject`, not the earlier one
 #   same_subject  names the subject of the history again; the rewrite should be accepted
-# `subject`: names the final query must contain (prefix match, as in choose_query).
+#   elliptical    only a new name ("Peki ALES'te?"): the earlier question about the new subject
+# `subject`: names (and topic words) the final query must contain (prefix match, as in
+# choose_query). `absent` (optional): names of the earlier subject the query must not contain.
 cases:
   - {id: f-q003, kind: follow_up, history: ["ALES'te hangi puan türleri var?"], question: "Bunlardan sayısal puanda sayısal testin ağırlığı ne?", subject: [ALES]}
   - {id: f-q025, kind: follow_up, history: ["YDS/2 ne zaman yapılacak?"], question: "Başvurular ne zaman bitiyor?", subject: [YDS]}
@@ -27,3 +29,8 @@ cases:
   - {id: s12, kind: switch, history: ["YDS/2 ne zaman yapılacak?"], question: "YKS'de engelli adaylar için hangi düzenlemeler yapılır?", subject: [YKS]}
   - {id: a01, kind: same_subject, history: ["YKS'de sınav ücreti ne kadar?"], question: "YKS'de geç başvuru ücreti ne kadar?", subject: [YKS]}
   - {id: a02, kind: same_subject, history: ["ALES'te hangi puan türleri var?"], question: "Peki ALES'te sözel puanda sözel testin ağırlığı ne?", subject: [ALES]}
+  - {id: e01, kind: elliptical, history: ["YKS başvuru ücreti ne kadar?"], question: "Peki ALES'te?", subject: [ALES, ücret], absent: [YKS]}
+  - {id: e02, kind: elliptical, history: ["ALES'te sayısal puanda sayısal testin ağırlığı ne?"], question: "Peki YKS'de durum ne?", subject: [YKS, ağırlık], absent: [ALES]}
+  - {id: e03, kind: elliptical, history: ["YDS/2 ne zaman yapılacak?"], question: "Ya ALES?", subject: [ALES, zaman], absent: [YDS]}
+  - {id: e04, kind: elliptical, history: ["ALES sonuçlarını nereden öğrenebilirim?"], question: "Peki YDS'de?", subject: [YDS, sonuç], absent: [ALES]}
+  - {id: e05, kind: elliptical, history: ["YKS'de sınav ücreti ne kadar?"], question: "Ya KPSS?", subject: [KPSS, ücret], absent: [YKS]}

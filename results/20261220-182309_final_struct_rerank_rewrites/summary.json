@@ -1,0 +1,28 @@
+{
+  "cases": 26,
+  "elliptical": {
+    "n": 5,
+    "before_ok": 3,
+    "after_ok": 5,
+    "guard_used": 2
+  },
+  "follow_up": {
+    "n": 7,
+    "before_ok": 7,
+    "after_ok": 7,
+    "guard_used": 0
+  },
+  "same_subject": {
+    "n": 2,
+    "before_ok": 2,
+    "after_ok": 2,
+    "guard_used": 0
+  },
+  "switch": {
+    "n": 12,
+    "before_ok": 7,
+    "after_ok": 12,
+    "guard_used": 5
+  },
+  "guard_used_total": 7
+}

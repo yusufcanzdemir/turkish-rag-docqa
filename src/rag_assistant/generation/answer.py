@@ -225,6 +225,44 @@ def _words(text: str) -> list[str]:
     return [turkish_lower(w) for w in _WORD.findall(text)]
 
 
+# Words that do not ask anything of their own in a short follow-up ("Peki ALES'te durum ne?").
+_FILLER = _OPENERS | {"ne", "nasıl", "nedir", "durum", "için", "mi", "mı", "mu", "mü", "de", "da"}
+_SUFFIX = re.compile(r"[\'’]\w+")
+
+
+def _elliptical(question: str) -> bool:
+    """True if the question is only names and filler words: "Peki ALES'te?", "Ya YKS?"."""
+    names = question_names(question)
+    rest = [
+        word
+        for word in _words(_SUFFIX.sub("", question))
+        if word not in _FILLER and not any(_keeps(name, [word]) for name in names)
+    ]
+    return bool(names) and not rest
+
+
+def swap_subject(question: str, history: list[Turn]) -> str | None:
+    """The earlier question asked about this question's subject, for an elliptical follow-up.
+
+    "Peki ALES'te?" after "YKS başvuru ücreti ne kadar?" asks the same about another exam: the
+    earlier question with its name replaced, "ALES başvuru ücreti ne kadar?". The earlier
+    question is the last one that was not elliptical itself. Returns None unless the question
+    has exactly one name and exactly one name of the earlier question is missing from it.
+    """
+    names = question_names(question)
+    if len(names) != 1 or not _elliptical(question):
+        return None
+    earlier = next((t.question for t in reversed(history) if not _elliptical(t.question)), None)
+    if earlier is None:
+        return None
+    own = _words(question)
+    old = [name for name in question_names(earlier) if not _keeps(name, own)]
+    if len(old) != 1:
+        return None
+    pattern = re.compile(re.escape(old[0]) + r"(?:/\d+)?(?:['’]\w+)?")
+    return pattern.sub(names[0], earlier, count=1)
+
+
 def choose_query(
     question: str, rewrite_text: str, history: list[Turn], quote: str | None = None
 ) -> str:
@@ -239,7 +277,9 @@ def choose_query(
        became "ALES ve YKS sınavlarına ...?"). Only acronyms: a short follow-up such as
        "Peki Hacettepe'de?" rightly takes the program name from the conversation.
 
-    In cases 2 and 3 the question names its own subject, so it is used as written (D-039).
+    In cases 2 and 3 the question names its own subject, so it is used as written (D-039);
+    an elliptical one ("Peki ALES'te?") becomes the earlier question about the new subject
+    (``swap_subject``, D-040).
     """
     fallback = fallback_query(question, history, quote)
     candidate = clean_rewrite(rewrite_text, fallback)
@@ -250,7 +290,7 @@ def choose_query(
     missing = [name for name in names if not _keeps(name, rewrite_words)]
     if missing:
         logger.info("Rewrite %r dropped %s; using the question as written", candidate, missing)
-        return with_quote(question, quote)
+        return _own_words(question, history, quote)
     earlier = _words(" ".join(f"{t.question} {t.answer}" for t in history))
     if names and not any(_keeps(name, earlier) for name in names):
         own = _words(question)
@@ -265,8 +305,17 @@ def choose_query(
                 candidate,
                 carried,
             )
-            return with_quote(question, quote)
+            return _own_words(question, history, quote)
     return candidate
+
+
+def _own_words(question: str, history: list[Turn], quote: str | None) -> str:
+    """Query from the user's words when the rewrite replaced the subject (D-039, D-040)."""
+    swapped = None if quote else swap_subject(question, history)
+    if swapped:
+        logger.info("Elliptical follow-up %r: asking %r", question, swapped)
+        return swapped
+    return with_quote(question, quote)
 
 
 class RAGPipeline:

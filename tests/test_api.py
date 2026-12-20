@@ -127,8 +127,12 @@ def test_ask_returns_answer_with_cited_sources(client: TestClient) -> None:
     assert body["question"] == "ALES eşit ağırlık?"
     assert body["answer"] == "Sözel testin ağırlığı 0,50'dir [1]."
     assert [s["number"] for s in body["sources"]] == [1]
-    assert re.fullmatch(r"/pdf/ales\.pdf\?hl=[0-9a-f]{16}#page=26", body["sources"][0]["pdf_url"])
-    assert body["retrieved"][1]["pdf_url"] == "/pdf/ales.pdf#page=4"  # only cited ones are marked
+    assert re.fullmatch(
+        r"/pdf/ales\.pdf\?hl=[0-9a-f]{16}#page=26&navpanes=0", body["sources"][0]["pdf_url"]
+    )
+    assert (
+        body["retrieved"][1]["pdf_url"] == "/pdf/ales.pdf#page=4&navpanes=0"
+    )  # only cited ones are marked
     assert body["sources"][0]["score"] == 0.8912
     assert len(body["retrieved"]) == 2
 
@@ -433,7 +437,9 @@ def test_upload_process_ask_and_delete(tmp_path: Path) -> None:
         body = client.post("/api/ask", json={"question": "Fotosentez?", "document": doc_id})
         assert body.status_code == 200
         url = body.json()["sources"][0]["pdf_url"]
-        assert re.fullmatch(rf"/documents/{doc_id}/pdf\?hl=[0-9a-f]{{16}}#page=26", url)
+        assert re.fullmatch(
+            rf"/documents/{doc_id}/pdf\?hl=[0-9a-f]{{16}}#page=26&navpanes=0(&view=FitH,\d+)?", url
+        )
         assert len(doc_pipeline.histories) >= 1
         pdf = client.get(f"/documents/{doc_id}/pdf")
         assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF-")
@@ -459,7 +465,7 @@ def test_upload_rejects_non_pdf_and_unknown_documents(tmp_path: Path) -> None:
         # The server's own collection is used for document "main".
         main = client.post("/api/ask", json={"question": "x", "document": "main"})
         url = main.json()["sources"][0]["pdf_url"]
-        assert re.fullmatch(r"/pdf/ales\.pdf\?hl=[0-9a-f]{16}#page=26", url)
+        assert re.fullmatch(r"/pdf/ales\.pdf\?hl=[0-9a-f]{16}#page=26&navpanes=0", url)
 
 
 def test_uploads_disabled_without_a_store(client: TestClient) -> None:
@@ -498,7 +504,7 @@ def test_stream_sends_stages_tokens_and_the_final_answer(client: TestClient) -> 
     )
     final = events[-1]["response"]
     assert final["sources"][0]["number"] == 1
-    assert re.search(r"\?hl=[0-9a-f]{16}#page=26$", final["sources"][0]["pdf_url"])
+    assert re.search(r"\?hl=[0-9a-f]{16}#page=26&navpanes=0$", final["sources"][0]["pdf_url"])
     assert final["model"] == "fake-llm"
 
 
@@ -615,6 +621,9 @@ def test_cited_source_pdf_comes_marked_and_unknown_marks_fall_back(tmp_path: Pat
         plain = c.get(f"/pdf/{PDF_NAME}?hl=0123456789abcdef")
 
     assert marked.status_code == plain.status_code == 200
+    # The viewer opens scrolled to the mark (text box at y=72, opened a little above it).
+    top = int(re.search(r"#page=26&navpanes=0&view=FitH,(\d+)$", url).group(1))
+    assert 0 <= top < 72
     page = pymupdf.open(stream=marked.content)[25]
     assert [a.type[1] for a in page.annots()] == ["Highlight"]
     assert plain.content == (tmp_path / PDF_NAME).read_bytes()
