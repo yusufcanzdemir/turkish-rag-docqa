@@ -3,7 +3,7 @@
 import pytest
 
 from rag_assistant.chunking.base import Chunk
-from rag_assistant.generation.answer import RAGPipeline, clean_rewrite
+from rag_assistant.generation.answer import RAGPipeline, choose_query, clean_rewrite, question_names
 from rag_assistant.generation.ollama_client import LLMResponse
 from rag_assistant.generation.prompts import Turn, build_rewrite_messages
 from rag_assistant.vectorstore.base import SearchResult
@@ -152,3 +152,85 @@ def test_fallback_uses_only_the_most_recent_question() -> None:
     llm = ScriptedLLM("geçersiz", "Cevap [1].")
     RAGPipeline(retriever, llm).answer("Peki bu?", history, quote="alıntı")
     assert retriever.queries == ["Son soru? Peki bu? (Alıntı: alıntı)"]
+
+
+# --- names the question gives itself (D-039) -----------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("question", "names"),
+    [
+        ("YKS başvuru ücreti ne kadar?", ["YKS"]),
+        ("2026 KPSS başvuruları ne zaman başlıyor?", ["KPSS"]),
+        ("Hacettepe'de tıp kaç kişi alıyor?", ["Hacettepe"]),
+        ("Koç Üniversitesi tıp taban puanı?", ["Koç", "Üniversitesi"]),
+        ("Peki Koç'ta hazırlık var mı?", ["Koç"]),
+        ("YDS/2 ne zaman yapılacak?", ["YDS"]),
+        # follow-ups of the evaluation sets: no names of their own
+        ("Peki kaç kişi alıyor?", []),
+        ("Orada hazırlık okumak zorunlu mu?", []),
+        ("Bunlardan hangisi çekirdeği bulundurur?", []),
+        ("Ya eczacılık için?", []),
+    ],
+)
+def test_question_names(question: str, names: list[str]) -> None:
+    assert question_names(question) == names
+
+
+ALES = [Turn("ALES eşit ağırlık puanında sözel testin ağırlığı nedir?", "0,50'dir [1].")]
+
+
+def test_rewrite_that_replaces_the_subject_is_not_used() -> None:
+    # Seen in the UI (Phase 16): a new YKS question came back as the earlier ALES question.
+    rewrite = "2026 ALES eşit ağırlık puan türünde sözel testin ağırlığı nedir?"
+    assert choose_query("YKS başvuru ücreti ne kadar?", rewrite, ALES) == (
+        "YKS başvuru ücreti ne kadar?"
+    )
+
+
+@pytest.mark.parametrize(
+    ("question", "rewrite"),
+    [
+        # names kept with other suffixes or extra context: accepted
+        ("YKS başvuru ücreti ne kadar?", "2026 YKS başvuru ücreti ne kadar?"),
+        ("Hacettepe'de tıp kaç kişi alıyor?", "Hacettepe Üniversitesi Tıp kaç öğrenci alıyor?"),
+        # recorded rewrites of the evaluation sets: unchanged
+        ("Peki kaç kişi alıyor?", "KTÜ Yönetim Bilişim Sistemleri'ne kabul edilen öğrenci sayısı?"),
+        ("Ya eczacılık için?", "Eczacılık programları için başarı sırası şartı nedir?"),
+    ],
+)
+def test_rewrite_that_keeps_the_names_is_used(question: str, rewrite: str) -> None:
+    assert choose_query(question, rewrite, ALES) == rewrite
+
+
+def test_subject_guard_keeps_the_quote() -> None:
+    query = choose_query("KPSS'de bu nasıl?", "YKS'de form nasıl doldurulur?", ALES, quote="form")
+    assert query == "KPSS'de bu nasıl? (Alıntı: form)"
+
+
+def test_pipeline_retrieves_with_the_question_when_the_rewrite_drops_its_name() -> None:
+    retriever = RecordingRetriever()
+    llm = ScriptedLLM("2026 ALES sözel testin ağırlığı nedir?", "Cevap [1].")
+    answer = RAGPipeline(retriever, llm).answer("YKS başvuru ücreti ne kadar?", ALES)
+    assert retriever.queries == ["YKS başvuru ücreti ne kadar?"]
+    assert answer.rewritten_question is None  # nothing changed, nothing to report
+
+
+def test_rewrite_that_brings_back_the_earlier_exam_is_not_used() -> None:
+    # Rewrite run of D-039 (s04): the earlier subject was added next to the new one.
+    history = [Turn("ALES'te hangi puan türleri var?", "Sayısal, sözel ve eşit ağırlık [1].")]
+    question = "YKS'de sınava giriş belgesi nereden alınır?"
+    rewrite = "ALES ve YKS sınavlarına giriş belgesi nasıl alınır?"
+    assert choose_query(question, rewrite, history) == question
+
+
+def test_short_follow_up_with_a_new_name_may_take_context_from_the_conversation() -> None:
+    history = [Turn("Koç Üniversitesi diş hekimliği taban puanı nedir?", "Puan ... [1].")]
+    rewrite = "Hacettepe Üniversitesi Diş Hekimliği taban puanı nedir?"
+    assert choose_query("Peki Hacettepe'de?", rewrite, history) == rewrite
+
+
+def test_same_subject_may_repeat_the_conversation_acronym() -> None:
+    history = [Turn("YKS'de sınav ücreti ne kadar?", "... [1].")]
+    rewrite = "YKS'de geç başvuru ücreti ne kadar?"
+    assert choose_query("YKS'de geç başvuru ücreti ne kadar?", rewrite, history) == rewrite
